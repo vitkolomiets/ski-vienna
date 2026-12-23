@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Горнолыжка рядом с Веной / Ski Resorts Near Vienna — v2.2 (2026-12-23)</title>
+<title>Лыжи рядом с Веной / Skiing Near Vienna — v3.4 (2026-12-23)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#0d1526,#eef2f8);--mute:light-dark(#5a6476,#9aa6b8);--line:light-dark(#e3e7ee,#1f2a3d);--card:light-dark(#ffffff,#111a2c);--blue:#1747e6;--blue2:light-dark(#e9efff,#16245a);--red:#e2231a;--ok:light-dark(#0f8a4a,#3fcf86);--warn:light-dark(#b86a00,#f2b14a);--bad:light-dark(#c0262d,#ff6b6b);--trip:#6b21a8;--trip-bg:light-dark(#f3e8ff,#2e1065);--alt:#0369a1;--alt-bg:light-dark(#e0f2fe,#082f49);--wx:#0f766e;--wx-bg:light-dark(#ccfbf1,#042f2e);--wx-cell:light-dark(#f4f7fb,#162238)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#0d1526,#eef2f8);--mute:light-dark(#5a6476,#9aa6b8);--line:light-dark(#e3e7ee,#1f2a3d);--card:light-dark(#ffffff,#111a2c);--blue:#1747e6;--blue2:light-dark(#e9efff,#16245a);--red:#e2231a;--ok:light-dark(#0f8a4a,#3fcf86);--warn:light-dark(#b86a00,#f2b14a);--bad:light-dark(#c0262d,#ff6b6b);--trip:#6b21a8;--trip-bg:light-dark(#f3e8ff,#2e1065);--alt:#0369a1;--alt-bg:light-dark(#e0f2fe,#082f49);--wx:#0f766e;--wx-bg:light-dark(#ccfbf1,#042f2e);--wx-cell:light-dark(#f4f7fb,#162238);--xc:#0f766e;--xc2:light-dark(#e6fffa,#042f2e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -15,7 +15,8 @@ h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.hero{background:var(--blue);color:#fff;position:relative;overflow:hidden}
+.hero{background:var(--blue);color:#fff;position:relative;overflow:hidden;transition:background .25s ease}
+body[data-mode=xc] .hero{background:#0f766e}
 .hero .wrap{position:relative;z-index:1;padding-top:20px;padding-bottom:26px}
 .hero svg.mtn{position:absolute;inset:auto 0 0 0;width:100%;height:46%;z-index:0}
 .hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
@@ -25,13 +26,27 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset
 .tbtn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32);border-radius:18px;padding:5px 12px;font-size:13px;font-weight:600}
 .tbtn:hover{background:rgba(255,255,255,.26)}
 .tbtn.active{background:#fff;color:var(--blue)}
-.hero h1{font-size:clamp(32px,7vw,52px);font-weight:800;max-width:18ch}
+body[data-mode=xc] .tbtn.active{color:#0f766e}
+.mode-tabs{display:inline-flex;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);border-radius:22px;padding:3px;gap:3px;margin:10px 0 12px}
+.mtab{background:transparent;border:none;color:#fff;padding:6px 14px;border-radius:18px;font-size:14px;font-weight:600;transition:background .15s,color .15s}
+.mtab.active{background:#fff;color:var(--blue)}
+body[data-mode=xc] .mtab.active{color:#0f766e}
+.hero h1{font-size:clamp(30px,6.5vw,50px);font-weight:800;max-width:20ch}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:18px}
 .kpi{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px}
-.kpi .big{font-size:30px;font-weight:700}
+.kpi .big{font-size:28px;font-weight:700}
 .kpi span{display:block;font-size:13px;opacity:.9}
-.fam{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
-.fam .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-top:10px;padding-bottom:10px}
+
+/* Collapsible Sticky Filter Bar */
+.fam{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.fam-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:6px 0}
+.fam-summary{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fam-toggle{flex:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.fam-toggle:hover{background:var(--blue2)}
+.fam-panel{overflow:hidden;max-height:0;opacity:0;transition:max-height .24s ease,opacity .2s ease}
+.fam.open .fam-panel{max-height:420px;opacity:1;border-top:1px solid var(--line)}
+.fam-inner{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0 12px}
+
 .step{display:flex;align-items:center;gap:6px;font-size:14px}
 .step b{min-width:1.4em;text-align:center;font-size:17px}
 .step button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1}
@@ -59,10 +74,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset
 .st.closed{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
 .trip-badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;white-space:nowrap;color:var(--trip);background:var(--trip-bg);border:1px solid color-mix(in srgb,var(--trip) 30%,transparent)}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.n .big{font-size:26px;font-weight:700}
+.n .big{font-size:24px;font-weight:700}
 .n small{display:block;font-size:13px;color:var(--mute)}
 .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}
 .bar i{display:block;height:100%;background:var(--blue)}
+body[data-mode=xc] .bar i{background:#0f766e}
 .wx-strip-wrap{background:var(--wx-cell);border:1px solid var(--line);border-radius:10px;padding:7px 8px 6px}
 .wx-strip-lbl{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center}
 .wx-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
@@ -72,26 +88,34 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset
 .wx-slot .tp{display:block;font-size:12px;font-weight:700;color:var(--ink)}
 .wx-slot .wn{display:block;font-size:10px;color:var(--mute);margin-top:1px}
 .price{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 12px;border-radius:10px;background:var(--blue2)}
+body[data-mode=xc] .price{background:var(--xc2)}
 .price .big{font-size:30px;font-weight:800;color:light-dark(var(--blue),#9db4ff)}
-.price .sub{font-size:13px;color:var(--mute);text-align:right}
+body[data-mode=xc] .price .big{color:light-dark(#0f766e,#5eead4)}
+/* Fix: uniform font size & case for "Бесплатно" / "Free" */
+.price .big.is-free{font-family:Barlow,system-ui,sans-serif;font-size:20px;font-weight:700;text-transform:none;letter-spacing:0;line-height:1.2}
+.price .sub{font-size:13px;color:var(--mute);text-align:right;text-transform:none}
 .chgline{font-size:14px;font-weight:600;color:var(--warn)}
 .chgline.ok{color:var(--ok)}
 .chgline.bad{color:var(--bad)}
 .note{font-size:14px;color:var(--mute);margin:0}
 .tags{font-size:13px;color:var(--mute)}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;padding-top:4px}
-.abtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-size:13px;font-weight:600;padding:9px 10px;border-radius:9px;border:none;color:#fff;transition:background .15s}
+.abtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-size:13px;font-weight:600;padding:9px 10px;border-radius:9px;border:none;color:#fff;transition:background .15s;white-space:nowrap}
 .abtn.drive{background:#1747e6}
 .abtn.drive:hover{background:#1238ba}
 .abtn.tickets{background:#0f8a4a}
 .abtn.tickets:hover{background:#0b6e3a}
+.abtn.free{background:#475569}
+.abtn.free:hover{background:#334155}
 .cmp{background:var(--blue2);margin-top:18px}
+body[data-mode=xc] .cmp{background:var(--xc2)}
 .cmp .wrap{padding-top:24px;padding-bottom:26px}
 .cmp h2{font-size:clamp(26px,5vw,36px);font-weight:700;margin-bottom:4px}
 .cmp p{margin:0 0 14px;color:var(--mute);font-size:14px}
-.br{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+.br{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.8em;gap:8px;align-items:center;padding:5px 0;font-size:14px}
 .br .t{height:22px;border-radius:4px;background:var(--line);overflow:hidden}
 .br .t i{display:block;height:100%;background:var(--blue)}
+body[data-mode=xc] .br .t i{background:#0f766e}
 .br.off .t i{background:var(--mute);opacity:.5}
 .br.best .t i{background:var(--red)}
 .br b{text-align:right;font-variant-numeric:tabular-nums}
@@ -100,7 +124,7 @@ footer .wrap{padding-top:18px;padding-bottom:34px;font-size:13px;color:var(--mut
 footer p{margin:0 0 6px}
 </style>
 </head>
-<body>
+<body data-mode="dl">
 
 <header class="hero">
   <svg class="mtn" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
@@ -110,31 +134,30 @@ footer p{margin:0 0 6px}
   </svg>
   <div class="wrap">
     <div class="hero-top">
-      <p class="upd"><span id="upd"></span> <span class="ver-pill" id="verPill">v2.2</span></p>
+      <p class="upd"><span id="upd"></span> <span class="ver-pill" id="verPill">v3.4</span></p>
       <div class="toggles">
         <button class="tbtn" id="langRu">RU</button>
         <button class="tbtn" id="langEn">EN</button>
         <button class="tbtn" id="themeBtn" aria-label="Toggle theme">🌙</button>
       </div>
     </div>
+    <div class="mode-tabs" role="tablist">
+      <button class="mtab" id="tabDl" role="tab">⛷ Горные (13)</button>
+      <button class="mtab" id="tabXc" role="tab">🎿 Беговые (12)</button>
+    </div>
     <h1 id="headline"></h1>
     <div class="kpis" id="kpis"></div>
   </div>
 </header>
 
-<nav class="fam" aria-label="Family and sorting">
+<nav class="fam" id="famNav" aria-label="Filters and sorting">
   <div class="wrap">
-    <div class="step"><span id="lblA"></span> <button data-k="a" data-d="-1">−</button><b id="na"></b><button data-k="a" data-d="1">+</button></div>
-    <div class="step"><span id="lblK"></span> <button data-k="k" data-d="-1">−</button><b id="nk"></b><button data-k="k" data-d="1">+</button></div>
-    <div class="step"><span id="lblS"></span> <button data-k="s" data-d="-1">−</button><b id="ns"></b><button data-k="s" data-d="1">+</button></div>
-    <div class="row2">
-      <span class="lbl" id="lblSort"></span>
-      <button class="chip" data-sort="price" id="sPrice"></button>
-      <button class="chip" data-sort="drive" id="sDrive"></button>
-      <button class="chip" data-sort="snow" id="sSnow"></button>
-      <button class="chip" data-sort="alt" id="sAlt"></button>
-      <button class="chip" data-sort="lifts" id="sLifts"></button>
-      <button class="chip" id="onlyOpen"></button>
+    <div class="fam-bar">
+      <span class="fam-summary" id="famSummary"></span>
+      <button class="fam-toggle" id="famToggle" aria-expanded="false">Фильтры ▾</button>
+    </div>
+    <div class="fam-panel" id="famPanel">
+      <div class="fam-inner" id="famInner"></div>
     </div>
   </div>
 </nav>
@@ -159,54 +182,81 @@ footer p{margin:0 0 6px}
 </footer>
 
 <script>
-const VERSION = "v2.2";
+const VERSION = "v3.4";
 const I18N = {
   ru: {
-    upd: "Обновлено: среда, 23 декабря 2026 · v2.2 (прогноз 08–16)",
-    headline: (o,t) => `${o} из ${t} курортов открыты сегодня`,
+    upd: "Обновлено: среда, 23 декабря 2026 · v3.4 (единый дашборд)",
+    tabDl: "⛷ Горные (13)", tabXc: "🎿 Беговые (12)",
+    filtersOpen: "Фильтры ▾", filtersClose: "Готово ▴",
+    headlineDl: (o,t) => `${o} из ${t} горнолыжек открыты сегодня`,
+    headlineXc: (o,t) => `${o} из ${t} беговых трасс открыты/доступны`,
     kpiBest: n => `дешевле всего: ${n}`,
     kpiLifts: "подъёмников работает",
     kpiAlt: n => `самая высокая точка: ${n}`,
     kpiSnow: n => `больше всего снега: ${n}`,
+    kpiXcKm: "открыто / всего км",
+    kpiXcBest: n => `лучший билет: ${n}`,
     adults: "Взрослые", kids: "Дети 6–15", small: "Дети до 6", sort: "Сортировать:",
     sPrice: "Дешевле", sDrive: "Ближе", sSnow: "Больше снега", sAlt: "Выше горы", sLifts: "Больше открыто", onlyOpen: "Только открытые",
+    xcStyleLbl: "Стиль:", xcAll: "Все", xcClassic: "Классика", xcBoth: "Классика + Конёк",
+    xcEntryLbl: "Вход:", xcEntryAll: "Все", xcEntryFree: "Бесплатно", xcEntryPaid: "Платно",
+    xcSortKm: "Длиннее сеть", xcKm: "км открыто / всего", xcCheckStatus: "уточнить статус",
     minFrom: "мин от Вены", vert: "перепад", longTrip: "🚗 Долгая дорога 2ч+",
     lifts: "подъёмников", snowM: "см на горе", snowV: "см в долине",
-    wxStripLbl: "Погода на склоне (08:00–16:00)", wxWindUnit: "км/ч",
+    wxStripLbl: "Погода (08:00–16:00)", wxWindUnit: "км/ч",
     famOnline: "семья онлайн, от", inclKC: "с KeyCard", walkup: "касса/пик",
+    xcTicket: "Loipenticket (взр.)", xcFree: "Бесплатно", xcPaid: "Платный вход",
     adult: "Взрослый", kid: "ребёнок 6–15", under6: "до 6", free: "бесплатно",
-    chgPrefix: "Изменение: ", driveBtn: "🚗 Маршрут (Google Maps)", ticketsBtn: "🎟️ Билеты онлайн",
-    cmpTitle: "Сколько стоит день катания для вашей семьи",
-    cmpSub: "Минимальная онлайн-цена дневного ски-пасса для выбранного состава семьи. Красным — самый выгодный из открытых сегодня, серым — закрытые. Курорты с дорогой от 2 часов отмечены пометкой «2ч+».",
-    foot: "Версия v2.2 · Данные на 23 декабря 2026. Залог KeyCard — €2,50 с человека. Для Lackenhof и Hochkar указаны ориентировочные динамические онлайн-цены.",
-    foot2: "Цены «от» — минимальные онлайн-тарифы; в кассе и в пиковые дни дороже. Перед поездкой проверяйте статус на сайте курорта.",
-    st: {open:["open","Открыт"], weekend:["we","Только выходные"], closed:["closed","Закрыт"]}
+    chgPrefix: "Изменение: ",
+    driveBtn: "🚗 Маршрут (Google Maps)",
+    ticketsBtn: "🎟️ Билеты онлайн",
+    freeStatusBtn: "ℹ️ Бесплатно / Статус",
+    cmpTitleDl: "Сколько стоит день катания для вашей семьи",
+    cmpSubDl: "Минимальная онлайн-цена дневного ски-пасса для выбранного состава семьи. Красным — самый выгодный из открытых сегодня, серым — закрытые.",
+    cmpTitleXc: "Протяжённость сети беговых трасс (км)",
+    cmpSubXc: "Общая заявленная длина лыжни в регионе (км). Красным — самая длинная открытая сеть рядом с Веной.",
+    foot: "Версия v3.4 · Данные на 23 декабря 2026. Залог KeyCard — €2,50 с человека (горные лыжи). В беговых лыжах километраж и тарифы Loipenticket ориентировочные.",
+    foot2: "Перед поездкой всегда проверяйте актуальный статус подъёмников и подготовки лыжни на сайте региона.",
+    st: {open:["open","Открыт"], weekend:["we","Только выходные"], closed:["closed","Закрыт"], check:["we","Проверить"]}
   },
   en: {
-    upd: "Updated: Wednesday, December 23, 2026 · v2.2 (08–16 forecast)",
-    headline: (o,t) => `${o} of ${t} resorts open today`,
+    upd: "Updated: Wednesday, December 23, 2026 · v3.4 (unified dashboard)",
+    tabDl: "⛷ Downhill (13)", tabXc: "🎿 Cross-country (12)",
+    filtersOpen: "Filters ▾", filtersClose: "Done ▴",
+    headlineDl: (o,t) => `${o} of ${t} ski resorts open today`,
+    headlineXc: (o,t) => `${o} of ${t} cross-country areas open/available`,
     kpiBest: n => `cheapest: ${n}`,
     kpiLifts: "lifts operating",
     kpiAlt: n => `highest peak: ${n}`,
     kpiSnow: n => `deepest snow: ${n}`,
+    kpiXcKm: "open / total km",
+    kpiXcBest: n => `best ticket: ${n}`,
     adults: "Adults", kids: "Kids 6–15", small: "Kids under 6", sort: "Sort by:",
     sPrice: "Cheapest", sDrive: "Closest", sSnow: "Most snow", sAlt: "Highest peak", sLifts: "Most open", onlyOpen: "Open only",
+    xcStyleLbl: "Style:", xcAll: "All", xcClassic: "Classic", xcBoth: "Classic + Skate",
+    xcEntryLbl: "Entry:", xcEntryAll: "All", xcEntryFree: "Free", xcEntryPaid: "Paid",
+    xcSortKm: "Longest network", xcKm: "km open / total", xcCheckStatus: "check status",
     minFrom: "min from Vienna", vert: "vertical", longTrip: "🚗 Longer trip 2h+",
     lifts: "lifts", snowM: "cm mountain", snowV: "cm valley",
-    wxStripLbl: "Slope weather (08:00–16:00)", wxWindUnit: "km/h",
+    wxStripLbl: "Weather (08:00–16:00)", wxWindUnit: "km/h",
     famOnline: "family online, from", inclKC: "incl. KeyCard", walkup: "desk/peak",
+    xcTicket: "Loipenticket (adult)", xcFree: "Free", xcPaid: "Paid ticket",
     adult: "Adult", kid: "kid 6–15", under6: "under 6", free: "free",
-    chgPrefix: "Change: ", driveBtn: "🚗 Drive (Google Maps)", ticketsBtn: "🎟️ Buy Tickets",
-    cmpTitle: "How much a ski day costs for your family",
-    cmpSub: 'Minimum online day-pass price for your selected family size. Red marks the best value among resorts open today; gray marks closed resorts. Resorts requiring a 2h+ drive are marked "(2h+)".',
-    foot: "Version v2.2 · Data for December 23, 2026. KeyCard deposit — €2.50 per person. Lackenhof & Hochkar use approximate dynamic online pricing.",
-    foot2: '"From" prices are minimum online tariffs; ticket-office and peak-day rates are higher. Always check lift status on the resort website before heading out.',
-    st: {open:["open","Open"], weekend:["we","Weekends only"], closed:["closed","Closed"]}
+    chgPrefix: "Change: ",
+    driveBtn: "🚗 Drive (Google Maps)",
+    ticketsBtn: "🎟️ Buy Tickets",
+    freeStatusBtn: "ℹ️ Free / Status",
+    cmpTitleDl: "How much a ski day costs for your family",
+    cmpSubDl: "Minimum online day-pass price for your selected family size. Red marks the best value among resorts open today; gray marks closed resorts.",
+    cmpTitleXc: "Cross-country trail network length (km)",
+    cmpSubXc: "Total nominal trail length in each area (km). Red marks the longest open network near Vienna.",
+    foot: "Version v3.4 · Data for December 23, 2026. KeyCard deposit — €2.50 per person (downhill). Cross-country open km and Loipenticket prices are approximate.",
+    foot2: "Always check live lift and grooming status on the official resort website before heading out.",
+    st: {open:["open","Open"], weekend:["we","Weekends only"], closed:["closed","Closed"], check:["we","Check status"]}
   }
 };
 
-// wxSlots: 2-hour intervals from 08:00 to 16:00 -> [hour, icon, tempC, windKmh]
-const DATA = [
+const DATA_DL = [
   {id:"corona", name:"St. Corona Familienskiland", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:70, altMin:840, altMax:1039, open:5, lifts:6, snowM:50, snowV:50, adult:34, child:34, small:34, walkup:144, status:"open", chg:"ok",
    wx:{ru:"☁️ 1…4°C · ветер ~13 км/ч",en:"☁️ 1…4°C · wind ~13 km/h"},
    wxSlots:[["08:00","☁️",1,11],["10:00","☁️",2,12],["12:00","⛅",4,13],["14:00","☁️",3,13],["16:00","🌨️",2,12]],
@@ -287,113 +337,364 @@ const DATA = [
    maps:"https://www.google.com/maps/dir/?api=1&destination=Hochkar+Bergbahnen+G%C3%B6stling", tickets:"https://shop.hochkar.com/hochkar"}
 ];
 
+const DATA_XC = [
+  {id:"wechsel", name:"Wechsel Panoramaloipe", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:70, altMin:1300, altMax:1700, openKm:65, totalKm:100, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:true, ticket:10, status:"open",
+   wx:{ru:"🌨️ −2…2°C · снег",en:"🌨️ −2…2°C · snow"},
+   wxSlots:[["08:00","☁️",-2,11],["10:00","🌨️",0,12],["12:00","🌨️",2,14],["14:00","🌨️",1,13],["16:00","☁️",-1,11]],
+   note:{ru:"Высокогорная панорамная лыжня (~100 км в общей сети Векселя). Старт от Steyersberger Schwaig, есть прокат. Нужен Loipenticket (~€10).",en:"High-altitude panoramic trail (~100 km in the Wechsel network). Start at Steyersberger Schwaig, rentals available. Loipenticket (~€10) required."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Steyersberger+Schwaig+Wechsel", info:"https://www.wechsel-loipe.at/loipenticket"},
+  {id:"feistritz", name:"Feistritzsattel (Wechsel)", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:75, altMin:1290, altMax:1500, openKm:18, totalKm:30, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:true, ticket:10, status:"open",
+   wx:{ru:"☁️ −2…2°C · ветер ~12 км/ч",en:"☁️ −2…2°C · wind ~12 km/h"},
+   wxSlots:[["08:00","☁️",-2,10],["10:00","☁️",0,12],["12:00","⛅",2,13],["14:00","☁️",1,12],["16:00","☁️",-1,10]],
+   note:{ru:"Удобный старт прямо с перевала (1 290 м) с подключением к сети Wechsel Panoramaloipe. Лёгкие и средние лесные участки.",en:"Easy access straight from the mountain pass (1,290 m) connecting to the Wechsel Panoramaloipe. Gentle and moderate forest sections."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Feistritzsattel+Parkplatz", info:"https://www.wechsel-loipe.at/loipenticket"},
+  {id:"rax", name:"Rax / Preiner Gscheid", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:75, altMin:1070, altMax:1540, openKm:null, totalKm:10, kmKnown:false, style:"classic", styleLbl:{ru:"Классика",en:"Classic"}, paid:false, ticket:0, status:"check",
+   wx:{ru:"☁️ 0…3°C · облачно",en:"☁️ 0…3°C · cloudy"},
+   wxSlots:[["08:00","☁️",0,9],["10:00","☁️",1,10],["12:00","⛅",3,12],["14:00","☁️",2,11],["16:00","☁️",1,9]],
+   note:{ru:"При хорошем снеге прокладывают классическую лыжню у перевала. Атмосфера высокогорья без толп, прокат лучше брать в Вене.",en:"Classic tracks set near the pass when snow is sufficient. Quiet alpine atmosphere; best to rent gear in Vienna."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Preiner+Gscheid", info:"https://www.wieneralpen.at/langlaufen"},
+  {id:"hohewand", name:"Hohe Wand / Maiersdorf", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:60, altMin:900, altMax:1000, openKm:null, totalKm:8, kmKnown:false, style:"classic", styleLbl:{ru:"Классика",en:"Classic"}, paid:false, ticket:0, status:"check",
+   wx:{ru:"☁️ 1…5°C · облачно",en:"☁️ 1…5°C · cloudy"},
+   wxSlots:[["08:00","☁️",1,8],["10:00","⛅",3,10],["12:00","⛅",5,11],["14:00","☁️",4,10],["16:00","☁️",2,8]],
+   note:{ru:"Самое близкое плато (~60 мин). Короткие видовые круги при достаточном натуральном снеге; отличный вариант на 2–3 часа.",en:"Closest plateau to Vienna (~60 min). Short scenic loops when natural snow allows; ideal for a quick 2–3 hour outing."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Hohe+Wand+Naturpark", info:"https://www.naturpark-hohewand.at/"},
+  {id:"puchberg_xc", name:"Puchberg am Schneeberg", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:70, altMin:580, altMax:650, openKm:8, totalKm:12, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:false, ticket:0, status:"open",
+   wx:{ru:"🌨️ 1…4°C · снег",en:"🌨️ 1…4°C · snow"},
+   wxSlots:[["08:00","☁️",1,9],["10:00","🌨️",2,10],["12:00","🌨️",4,12],["14:00","🌨️",3,11],["16:00","☁️",2,9]],
+   note:{ru:"Пологие кольцевые трассы у подножия Шнееберга — отличный вариант для новичков и прогулки с детьми. Вход свободный.",en:"Gentle valley loops at the foot of Mt. Schneeberg — great for beginners and families with kids. Free entry."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Puchberg+am+Schneeberg+Langlaufloipe", info:"https://www.puchberg.at/langlaufen"},
+  {id:"moenich_xc", name:"Mönichkirchen – Mariensee", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:75, altMin:980, altMax:1300, openKm:12, totalKm:20, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:true, ticket:10, status:"open",
+   wx:{ru:"🌨️ 0…3°C · снег",en:"🌨️ 0…3°C · snow"},
+   wxSlots:[["08:00","☁️",0,11],["10:00","🌨️",1,12],["12:00","🌨️",3,14],["14:00","🌨️",2,13],["16:00","🌨️",1,11]],
+   note:{ru:"Подключение к сети Векселя с лесными участками. Удобно совместить беговые лыжи с горнолыжным днём для семьи.",en:"Connects into the Wechsel trail network through forest. Easy to combine with a downhill ski day for the family."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=M%C3%B6nichkirchen+Langlaufloipe", info:"https://www.wechsel-loipe.at/loipenticket"},
+  {id:"corona_xc", name:"St. Corona / Wexl Trails", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:68, altMin:850, altMax:1300, openKm:10, totalKm:15, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:true, ticket:10, status:"open",
+   wx:{ru:"☁️ 1…4°C · ветер ~12 км/ч",en:"☁️ 1…4°C · wind ~12 km/h"},
+   wxSlots:[["08:00","☁️",1,11],["10:00","☁️",2,12],["12:00","⛅",4,13],["14:00","☁️",3,13],["16:00","🌨️",2,12]],
+   note:{ru:"Учебная лыжня рядом с Wexl Arena и выход к панорамной сети выше. Удобный прокат снаряжения прямо на месте.",en:"Training loop next to Wexl Arena with access to the higher panoramic network. Convenient on-site gear rental."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Wexl+Trails+St.+Corona+am+Wechsel", info:"https://wexlarena.axess.shop/"},
+  {id:"staegyd", name:"St. Aegyd am Neuwalde", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:100, altMin:600, altMax:1000, openKm:45, totalKm:80, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:true, ticket:9, status:"open",
+   wx:{ru:"🌨️ −2…2°C · снег",en:"🌨️ −2…2°C · snow"},
+   wxSlots:[["08:00","☁️",-2,8],["10:00","🌨️",0,9],["12:00","🌨️",2,10],["14:00","🌨️",1,9],["16:00","☁️",-1,8]],
+   note:{ru:"Один из главных центров беговых лыж Нижней Австрии (~80 км в сети). Есть освещённый вечерний круг и прокат.",en:"One of Lower Austria's premier cross-country hubs (~80 km network). Features a lit evening loop and on-site rentals."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Nordisches+Zentrum+St.+Aegyd+am+Neuwalde", info:"https://www.staegyd.at/langlaufen"},
+  {id:"annaberg_xc", name:"Annaberg – Reith / Joachimsberg", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:95, altMin:850, altMax:1000, openKm:18, totalKm:25, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:true, ticket:8, status:"open",
+   wx:{ru:"🌨️ −2…2°C · лёгкий снег",en:"🌨️ −2…2°C · light snow"},
+   wxSlots:[["08:00","☁️",-2,8],["10:00","🌨️",0,10],["12:00","🌨️",2,11],["14:00","🌨️",1,10],["16:00","☁️",-1,9]],
+   note:{ru:"Живописные петли вдоль горных лугов и лесов (~25 км). Хорошо держит снег благодаря высоте; рядом горнолыжка.",en:"Scenic loops across mountain meadows and forests (~25 km). Reliable snow thanks to elevation; right next to the ski area."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Joachimsberg+Langlaufloipe+Annaberg", info:"https://www.annaberg.info/langlaufen"},
+  {id:"mariazell_xc", name:"Mariazell / Mitterbach", reg:{ru:"Штирия / Н. Австрия",en:"Styria / Lower Austria"}, drive:105, altMin:800, altMax:900, openKm:20, totalKm:30, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:true, ticket:8, status:"open",
+   wx:{ru:"🌨️ −3…2°C · снег",en:"🌨️ −3…2°C · snow"},
+   wxSlots:[["08:00","☁️",-3,9],["10:00","🌨️",-1,10],["12:00","🌨️",2,12],["14:00","🌨️",1,11],["16:00","🌨️",-1,9]],
+   note:{ru:"Красивая сеть (~30 км) вокруг Мариацелля, озера Эрлауфзее и Миттербаха с видами на базилику и горы.",en:"Scenic trail network (~30 km) around Mariazell, Lake Erlaufsee and Mitterbach with views of the basilica and peaks."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Erlaufsee+Mitterbach+Langlaufloipe", info:"https://www.mariazellerland-blog.at/"},
+  {id:"hochreit", name:"Hochreit (Göstling / Hochkar)", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:120, longTrip:true, altMin:1000, altMax:1400, openKm:18, totalKm:25, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:true, ticket:10, status:"open",
+   wx:{ru:"🌨️ −5…−1°C · снег",en:"🌨️ −5…−1°C · snow"},
+   wxSlots:[["08:00","☁️",-5,6],["10:00","🌨️",-3,7],["12:00","🌨️",-1,8],["14:00","🌨️",-2,7],["16:00","☁️",-4,6]],
+   note:{ru:"Знаменитое снежное плато между Гёстлингом и Хохкаром (~25 км). Очень стабильный натуральный снег, есть освещённый круг.",en:"Famous high plateau between Göstling and Hochkar (~25 km). Very reliable natural snow plus a lit evening loop."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Langlaufzentrum+Hochreit+G%C3%B6stling", info:"https://www.goestling-hochkar.at/langlaufen"},
+  {id:"lackenhof_xc", name:"Lackenhof am Ötscher (XC)", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:120, longTrip:true, altMin:810, altMax:950, openKm:14, totalKm:20, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:true, ticket:9, status:"open",
+   wx:{ru:"🌨️ −4…0°C · лёгкий снег",en:"🌨️ −4…0°C · light snow"},
+   wxSlots:[["08:00","☁️",-4,9],["10:00","🌨️",-2,10],["12:00","🌨️",0,11],["14:00","🌨️",-1,10],["16:00","☁️",-3,9]],
+   note:{ru:"Ухоженные петли у подножия горы Эчер (~20 км). Тихо и живописно, есть прокат и лыжные школы.",en:"Well-groomed loops at the foot of Mt. Ötscher (~20 km). Quiet and scenic with rentals and ski schools."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Lackenhof+am+%C3%96tscher+Langlaufloipe", info:"https://www.oetscher.at/langlaufen"}
+];
+
 const KC = 2.5;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let st = {a:2,k:1,s:1,sort:"price",only:false,lang:"ru",theme:""};
-try { st = Object.assign(st, JSON.parse(localStorage.getItem("ski-vienna-dl") || "{}")); } catch(e) {}
+let st = {mode:"dl", a:2, k:1, s:1, sort:"price", only:false, xcStyle:"all", xcEntry:"all", xcSort:"drive", lang:"ru", theme:""};
+try { st = Object.assign(st, JSON.parse(localStorage.getItem("ski-vienna-unified") || "{}")); } catch(e) {}
 if (st.theme) document.documentElement.setAttribute("data-theme", st.theme);
+
+let menuOpen = false;
+function setMenuOpen(v) {
+  menuOpen = v;
+  const nav = $("famNav");
+  nav.classList.toggle("open", menuOpen);
+  const L = I18N[st.lang];
+  const btn = $("famToggle");
+  btn.setAttribute("aria-expanded", String(menuOpen));
+  btn.textContent = menuOpen ? L.filtersClose : L.filtersOpen;
+}
+function closeMenuIfOpen() {
+  if (menuOpen) setMenuOpen(false);
+}
 
 const eur = v => "€" + (Math.round(v*100)/100).toLocaleString(st.lang==="ru"?"ru-RU":"en-US",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
 const fam = r => st.a*r.adult + st.k*r.child + st.s*r.small;
 const persons = () => st.a + st.k + st.s;
 const fmtTemp = t => (t > 0 ? `+${t}°` : `${t}°`);
 
+function renderWxBar(r, L) {
+  if (!r.wxSlots) return "";
+  return `<div class="wx-strip-wrap">
+    <div class="wx-strip-lbl"><span>${L.wxStripLbl}</span><span>💨 ${L.wxWindUnit}</span></div>
+    <div class="wx-strip">${r.wxSlots.map(([hr,ic,tp,wn]) => `<div class="wx-slot"><span class="hr">${hr}</span><span class="ic">${ic}</span><span class="tp">${fmtTemp(tp)}</span><span class="wn">${wn}</span></div>`).join("")}</div>
+  </div>`;
+}
+
+function updateSummary(L) {
+  if (st.mode === "dl") {
+    const sortMap = {price:L.sPrice, drive:L.sDrive, snow:L.sSnow, alt:L.sAlt, lifts:L.sLifts};
+    const parts = [
+      st.lang === "ru" ? "⛷ Горные" : "⛷ Downhill",
+      `${st.a}+${st.k}+${st.s}`,
+      sortMap[st.sort] || L.sPrice
+    ];
+    if (st.only) parts.push(L.onlyOpen);
+    $("famSummary").textContent = parts.join(" · ");
+  } else {
+    const styleMap = {all:L.xcAll, classic:L.xcClassic, both:L.xcBoth};
+    const entryMap = {all:L.xcEntryAll, free:L.xcEntryFree, paid:L.xcEntryPaid};
+    const sortMap = {drive:L.sDrive, km:L.xcSortKm, alt:L.sAlt};
+    const parts = [
+      st.lang === "ru" ? "🎿 Беговые" : "🎿 Cross-country",
+      styleMap[st.xcStyle],
+      entryMap[st.xcEntry],
+      sortMap[st.xcSort]
+    ];
+    $("famSummary").textContent = parts.join(" · ");
+  }
+}
+
+function renderFilters(L) {
+  if (st.mode === "dl") {
+    $("famInner").innerHTML = `
+      <div class="step"><span>${L.adults}</span> <button data-k="a" data-d="-1">−</button><b>${st.a}</b><button data-k="a" data-d="1">+</button></div>
+      <div class="step"><span>${L.kids}</span> <button data-k="k" data-d="-1">−</button><b>${st.k}</b><button data-k="k" data-d="1">+</button></div>
+      <div class="step"><span>${L.small}</span> <button data-k="s" data-d="-1">−</button><b>${st.s}</b><button data-k="s" data-d="1">+</button></div>
+      <div class="row2">
+        <span class="lbl">${L.sort}</span>
+        <button class="chip" data-sort="price" aria-pressed="${st.sort==='price'}">${L.sPrice}</button>
+        <button class="chip" data-sort="drive" aria-pressed="${st.sort==='drive'}">${L.sDrive}</button>
+        <button class="chip" data-sort="snow" aria-pressed="${st.sort==='snow'}">${L.sSnow}</button>
+        <button class="chip" data-sort="alt" aria-pressed="${st.sort==='alt'}">${L.sAlt}</button>
+        <button class="chip" data-sort="lifts" aria-pressed="${st.sort==='lifts'}">${L.sLifts}</button>
+        <button class="chip" id="onlyOpen" aria-pressed="${st.only}">${L.onlyOpen}</button>
+      </div>`;
+    $("famInner").querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const k = b.dataset.k, min = k==="a" ? 1 : 0;
+      st[k] = Math.max(min, Math.min(8, st[k] + Number(b.dataset.d))); render();
+    }));
+    $("famInner").querySelectorAll("[data-sort]").forEach(b => b.addEventListener("click", () => {
+      st.sort = b.dataset.sort; render(); closeMenuIfOpen();
+    }));
+    $("onlyOpen").addEventListener("click", () => {
+      st.only = !st.only; render(); closeMenuIfOpen();
+    });
+  } else {
+    $("famInner").innerHTML = `
+      <div class="row2">
+        <span class="lbl">${L.xcStyleLbl}</span>
+        <button class="chip" data-xcs="all" aria-pressed="${st.xcStyle==='all'}">${L.xcAll}</button>
+        <button class="chip" data-xcs="classic" aria-pressed="${st.xcStyle==='classic'}">${L.xcClassic}</button>
+        <button class="chip" data-xcs="both" aria-pressed="${st.xcStyle==='both'}">${L.xcBoth}</button>
+      </div>
+      <div class="row2">
+        <span class="lbl">${L.xcEntryLbl}</span>
+        <button class="chip" data-xce="all" aria-pressed="${st.xcEntry==='all'}">${L.xcEntryAll}</button>
+        <button class="chip" data-xce="free" aria-pressed="${st.xcEntry==='free'}">${L.xcEntryFree}</button>
+        <button class="chip" data-xce="paid" aria-pressed="${st.xcEntry==='paid'}">${L.xcEntryPaid}</button>
+        <span class="lbl" style="margin-left:8px">${L.sort}</span>
+        <button class="chip" data-xco="drive" aria-pressed="${st.xcSort==='drive'}">${L.sDrive}</button>
+        <button class="chip" data-xco="km" aria-pressed="${st.xcSort==='km'}">${L.xcSortKm}</button>
+        <button class="chip" data-xco="alt" aria-pressed="${st.xcSort==='alt'}">${L.sAlt}</button>
+      </div>`;
+    $("famInner").querySelectorAll("[data-xcs]").forEach(b => b.addEventListener("click", () => {
+      st.xcStyle = b.dataset.xcs; render(); closeMenuIfOpen();
+    }));
+    $("famInner").querySelectorAll("[data-xce]").forEach(b => b.addEventListener("click", () => {
+      st.xcEntry = b.dataset.xce; render(); closeMenuIfOpen();
+    }));
+    $("famInner").querySelectorAll("[data-xco]").forEach(b => b.addEventListener("click", () => {
+      st.xcSort = b.dataset.xco; render(); closeMenuIfOpen();
+    }));
+  }
+}
+
 function render() {
   const L = I18N[st.lang];
+  const mUnit = st.lang==="ru"?"м":"m";
   document.documentElement.lang = st.lang;
+  document.body.dataset.mode = st.mode;
   $("langRu").classList.toggle("active", st.lang==="ru");
   $("langEn").classList.toggle("active", st.lang==="en");
   $("themeBtn").textContent = st.theme==="dark" ? "☀️" : "🌙";
   $("upd").textContent = L.upd;
   $("verPill").textContent = VERSION;
-  $("lblA").textContent = L.adults; $("lblK").textContent = L.kids; $("lblS").textContent = L.small;
-  $("lblSort").textContent = L.sort;
-  $("sPrice").textContent = L.sPrice; $("sDrive").textContent = L.sDrive; $("sSnow").textContent = L.sSnow;
-  $("sAlt").textContent = L.sAlt; $("sLifts").textContent = L.sLifts; $("onlyOpen").textContent = L.onlyOpen;
-  $("cmpTitle").textContent = L.cmpTitle; $("cmpSub").textContent = L.cmpSub;
-  $("foot").textContent = L.foot; $("foot2").textContent = L.foot2;
-  $("na").textContent = st.a; $("nk").textContent = st.k; $("ns").textContent = st.s;
-  document.querySelectorAll("[data-sort]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sort === st.sort));
-  $("onlyOpen").setAttribute("aria-pressed", st.only);
+  $("tabDl").textContent = L.tabDl;
+  $("tabXc").textContent = L.tabXc;
+  $("tabDl").classList.toggle("active", st.mode==="dl");
+  $("tabXc").classList.toggle("active", st.mode==="xc");
+  $("foot").textContent = L.foot;
+  $("foot2").textContent = L.foot2;
+  $("famToggle").textContent = menuOpen ? L.filtersClose : L.filtersOpen;
 
-  const openR = DATA.filter(r => r.status === "open");
-  const best = openR.slice().sort((x,y) => fam(x)-fam(y) || y.snowM-x.snowM)[0];
-  const oL = DATA.reduce((s,r)=>s+r.open,0), tL = DATA.reduce((s,r)=>s+r.lifts,0);
-  const maxAlt = DATA.slice().sort((x,y)=>y.altMax-x.altMax)[0];
-  const maxSnow = DATA.slice().sort((x,y)=>y.snowM-x.snowM)[0];
+  renderFilters(L);
+  updateSummary(L);
 
-  $("headline").textContent = L.headline(openR.length, DATA.length);
-  $("kpis").innerHTML = [
-    [best ? eur(fam(best)) : "—", L.kpiBest(best ? best.name.split(" (")[0] : "—")],
-    [`${oL} / ${tL}`, L.kpiLifts],
-    [`${maxAlt.altMax} ${st.lang==="ru"?"м":"m"}`, L.kpiAlt(maxAlt.name.split(" (")[0])],
-    [`${maxSnow.snowM} ${st.lang==="ru"?"см":"cm"}`, L.kpiSnow(maxSnow.name)]
-  ].map(([v,l]) => `<div class="kpi"><div class="big">${esc(v)}</div><span>${esc(l)}</span></div>`).join("");
+  if (st.mode === "dl") {
+    const openR = DATA_DL.filter(r => r.status === "open");
+    const best = openR.slice().sort((x,y) => fam(x)-fam(y) || y.snowM-x.snowM)[0];
+    const oL = DATA_DL.reduce((s,r)=>s+r.open,0), tL = DATA_DL.reduce((s,r)=>s+r.lifts,0);
+    const maxAlt = DATA_DL.slice().sort((x,y)=>y.altMax-x.altMax)[0];
+    const maxSnow = DATA_DL.slice().sort((x,y)=>y.snowM-x.snowM)[0];
 
-  const key = {price:(x,y)=>fam(x)-fam(y), drive:(x,y)=>x.drive-y.drive, snow:(x,y)=>y.snowM-x.snowM, alt:(x,y)=>y.altMax-x.altMax, lifts:(x,y)=>(y.open/y.lifts)-(x.open/x.lifts)}[st.sort];
-  const rank = r => r.status==="open"?0:r.status==="weekend"?1:2;
-  const list = DATA.filter(r => !st.only || r.status==="open").sort((x,y) => (st.sort==="drive"||st.sort==="alt"?0:rank(x)-rank(y)) || key(x,y));
-  const isDefault = st.a===2 && st.k===1 && st.s===1;
-  const mUnit = st.lang==="ru"?"м":"m";
+    $("headline").textContent = L.headlineDl(openR.length, DATA_DL.length);
+    $("kpis").innerHTML = [
+      [best ? eur(fam(best)) : "—", L.kpiBest(best ? best.name.split(" (")[0] : "—")],
+      [`${oL} / ${tL}`, L.kpiLifts],
+      [`${maxAlt.altMax} ${mUnit}`, L.kpiAlt(maxAlt.name.split(" (")[0])],
+      [`${maxSnow.snowM} ${st.lang==="ru"?"см":"cm"}`, L.kpiSnow(maxSnow.name)]
+    ].map(([v,l]) => `<div class="kpi"><div class="big">${esc(v)}</div><span>${esc(l)}</span></div>`).join("");
 
-  $("list").innerHTML = list.map(r => {
-    const [cls,lab] = L.st[r.status];
-    const pct = r.lifts ? Math.round(r.open/r.lifts*100) : 0;
-    const f = fam(r), tot = f + persons()*KC;
-    const chgCls = r.chg==="ok"?"chg-ok":r.chg==="bad"?"chg-bad":r.chg?"chg":"";
-    const ctxt = r.chgText[st.lang];
-    const wxBar = r.wxSlots ? `<div class="wx-strip-wrap">
-      <div class="wx-strip-lbl"><span>${L.wxStripLbl}</span><span>💨 ${L.wxWindUnit}</span></div>
-      <div class="wx-strip">${r.wxSlots.map(([hr,ic,tp,wn]) => `<div class="wx-slot"><span class="hr">${hr}</span><span class="ic">${ic}</span><span class="tp">${fmtTemp(tp)}</span><span class="wn">${wn}</span></div>`).join("")}</div>
-    </div>` : "";
-    return `<article class="c ${r.longTrip?"longtrip":""} ${chgCls} ${r.status!=="open"?"off":""}">
-      <div class="top">
-        <div>
-          <h3>${esc(r.name)}</h3>
-          <div class="meta">${esc(r.reg[st.lang])} · ~${r.drive} ${L.minFrom}</div>
-          <div class="badge-row">
-            <span class="alt-badge">⛰️ ${r.altMin}–${r.altMax} ${mUnit} (${L.vert} ${r.altMax-r.altMin} ${mUnit})</span>
-            ${r.wx?`<span class="wx-badge">${esc(r.wx[st.lang])}</span>`:""}
+    const key = {price:(x,y)=>fam(x)-fam(y), drive:(x,y)=>x.drive-y.drive, snow:(x,y)=>y.snowM-x.snowM, alt:(x,y)=>y.altMax-x.altMax, lifts:(x,y)=>(y.open/y.lifts)-(x.open/x.lifts)}[st.sort];
+    const rank = r => r.status==="open"?0:r.status==="weekend"?1:2;
+    const list = DATA_DL.filter(r => !st.only || r.status==="open").sort((x,y) => (st.sort==="drive"||st.sort==="alt"?0:rank(x)-rank(y)) || key(x,y));
+    const isDefault = st.a===2 && st.k===1 && st.s===1;
+
+    $("list").innerHTML = list.map(r => {
+      const [cls,lab] = L.st[r.status];
+      const pct = r.lifts ? Math.round(r.open/r.lifts*100) : 0;
+      const f = fam(r), tot = f + persons()*KC;
+      const chgCls = r.chg==="ok"?"chg-ok":r.chg==="bad"?"chg-bad":r.chg?"chg":"";
+      const ctxt = r.chgText[st.lang];
+      return `<article class="c ${r.longTrip?"longtrip":""} ${chgCls} ${r.status!=="open"?"off":""}">
+        <div class="top">
+          <div>
+            <h3>${esc(r.name)}</h3>
+            <div class="meta">${esc(r.reg[st.lang])} · ~${r.drive} ${L.minFrom}</div>
+            <div class="badge-row">
+              <span class="alt-badge">⛰️ ${r.altMin}–${r.altMax} ${mUnit} (${L.vert} ${r.altMax-r.altMin} ${mUnit})</span>
+              ${r.wx?`<span class="wx-badge">${esc(r.wx[st.lang])}</span>`:""}
+            </div>
+          </div>
+          <div class="badges">
+            <span class="st ${cls}">${lab}</span>
+            ${r.longTrip?`<span class="trip-badge">${L.longTrip}</span>`:""}
           </div>
         </div>
-        <div class="badges">
-          <span class="st ${cls}">${lab}</span>
-          ${r.longTrip?`<span class="trip-badge">${L.longTrip}</span>`:""}
+        <div class="nums">
+          <div class="n"><div class="big">${r.open}/${r.lifts}</div><small>${L.lifts}</small><div class="bar"><i style="width:${pct}%"></i></div></div>
+          <div class="n"><div class="big">${r.snowM}</div><small>${L.snowM}</small></div>
+          <div class="n"><div class="big">${r.snowV}</div><small>${L.snowV}</small></div>
         </div>
-      </div>
-      <div class="nums">
-        <div class="n"><div class="big">${r.open}/${r.lifts}</div><small>${L.lifts}</small><div class="bar"><i style="width:${pct}%"></i></div></div>
-        <div class="n"><div class="big">${r.snowM}</div><small>${L.snowM}</small></div>
-        <div class="n"><div class="big">${r.snowV}</div><small>${L.snowV}</small></div>
-      </div>
-      ${wxBar}
-      <div class="price"><div><div class="big">${eur(f)}</div><div class="meta">${L.famOnline}</div></div>
-        <div class="sub">${L.inclKC} ${eur(tot)}${isDefault?`<br>${L.walkup} ${eur(r.walkup)}`:""}</div></div>
-      <div class="tags">${L.adult} ${eur(r.adult)} · ${L.kid} ${r.child?eur(r.child):L.free} · ${L.under6} ${r.small?eur(r.small):L.free}</div>
-      ${ctxt?`<div class="chgline ${r.chg==="ok"?"ok":r.chg==="bad"?"bad":""}" style="${r.chg?"":"color:var(--mute);font-weight:500"}">${r.chg?L.chgPrefix:""}${esc(ctxt)}</div>`:""}
-      <p class="note">${esc(r.note[st.lang])}</p>
-      <div class="actions">
-        <a class="abtn drive" href="${r.maps}" target="_blank" rel="noopener noreferrer">${L.driveBtn}</a>
-        <a class="abtn tickets" href="${r.tickets}" target="_blank" rel="noopener noreferrer">${L.ticketsBtn}</a>
-      </div>
-    </article>`;
-  }).join("");
+        ${renderWxBar(r, L)}
+        <div class="price"><div><div class="big">${eur(f)}</div><div class="meta">${L.famOnline}</div></div>
+          <div class="sub">${L.inclKC} ${eur(tot)}${isDefault?`<br>${L.walkup} ${eur(r.walkup)}`:""}</div></div>
+        <div class="tags">${L.adult} ${eur(r.adult)} · ${L.kid} ${r.child?eur(r.child):L.free} · ${L.under6} ${r.small?eur(r.small):L.free}</div>
+        ${ctxt?`<div class="chgline ${r.chg==="ok"?"ok":r.chg==="bad"?"bad":""}" style="${r.chg?"":"color:var(--mute);font-weight:500"}">${r.chg?L.chgPrefix:""}${esc(ctxt)}</div>`:""}
+        <p class="note">${esc(r.note[st.lang])}</p>
+        <div class="actions">
+          <a class="abtn drive" href="${r.maps}" target="_blank" rel="noopener noreferrer">${L.driveBtn}</a>
+          <a class="abtn tickets" href="${r.tickets}" target="_blank" rel="noopener noreferrer">${L.ticketsBtn}</a>
+        </div>
+      </article>`;
+    }).join("");
 
-  const byP = DATA.slice().sort((x,y) => fam(x)-fam(y));
-  const mx = Math.max(...byP.map(fam)) || 1;
-  $("bars").innerHTML = byP.map(r => `<div class="br ${r.status!=="open"?"off":""} ${best&&r.id===best.id?"best":""}">
-    <span class="nm">${esc(r.name)}${r.longTrip?(st.lang==="ru"?" (2ч+)":" (2h+)") :""}</span><span class="t"><i style="width:${fam(r)/mx*100}%"></i></span><b>${eur(fam(r))}</b></div>`).join("");
+    $("cmpTitle").textContent = L.cmpTitleDl;
+    $("cmpSub").textContent = L.cmpSubDl;
+    const byP = DATA_DL.slice().sort((x,y) => fam(x)-fam(y));
+    const mx = Math.max(...byP.map(fam)) || 1;
+    $("bars").innerHTML = byP.map(r => `<div class="br ${r.status!=="open"?"off":""} ${best&&r.id===best.id?"best":""}">
+      <span class="nm">${esc(r.name)}${r.longTrip?(st.lang==="ru"?" (2ч+)":" (2h+)") :""}</span><span class="t"><i style="width:${fam(r)/mx*100}%"></i></span><b>${eur(fam(r))}</b></div>`).join("");
+  } else {
+    const openXc = DATA_XC.filter(r => r.status === "open");
+    const totalOpenKm = DATA_XC.reduce((s,r)=>s+(r.kmKnown ? r.openKm : 0),0);
+    const totalNomKm = DATA_XC.reduce((s,r)=>s+r.totalKm,0);
+    const maxAlt = DATA_XC.slice().sort((x,y)=>y.altMax-x.altMax)[0];
+    const maxKm = DATA_XC.slice().sort((x,y)=>y.totalKm-x.totalKm)[0];
 
-  try { localStorage.setItem("ski-vienna-dl", JSON.stringify(st)); } catch(e) {}
+    $("headline").textContent = L.headlineXc(openXc.length, DATA_XC.length);
+    $("kpis").innerHTML = [
+      [`~${totalOpenKm} / ${totalNomKm}`, L.kpiXcKm],
+      [`${maxAlt.altMax} ${mUnit}`, L.kpiAlt(maxAlt.name.split(" (")[0])],
+      [`${maxKm.totalKm} км`, maxKm.name.split(" (")[0]],
+      [`${DATA_XC.filter(r=>!r.paid).length} ${st.lang==="ru"?"беспл.":"free"}`, L.xcTicket]
+    ].map(([v,l]) => `<div class="kpi"><div class="big">${esc(v)}</div><span>${esc(l)}</span></div>`).join("");
+
+    const filtered = DATA_XC.filter(r => {
+      if (st.xcStyle !== "all" && r.style !== st.xcStyle) return false;
+      if (st.xcEntry === "free" && r.paid) return false;
+      if (st.xcEntry === "paid" && !r.paid) return false;
+      return true;
+    }).sort((x,y) => {
+      if (st.xcSort === "km") return y.totalKm - x.totalKm;
+      if (st.xcSort === "alt") return y.altMax - x.altMax;
+      return x.drive - y.drive;
+    });
+
+    $("list").innerHTML = filtered.map(r => {
+      const [cls,lab] = L.st[r.status];
+      const kmText = r.kmKnown ? `~${r.openKm}/${r.totalKm}` : `—/${r.totalKm}`;
+      const kmPct = r.kmKnown ? Math.round((r.openKm / r.totalKm) * 100) : 0;
+      const kmSub = r.kmKnown ? L.xcKm : L.xcCheckStatus;
+      const btnCls = r.paid ? "tickets" : "free";
+      const btnLbl = r.paid ? L.ticketsBtn : L.freeStatusBtn;
+      const priceBigCls = r.paid ? "big" : "big is-free";
+      const priceText = r.paid ? `~${eur(r.ticket)}` : L.xcFree;
+      return `<article class="c ${r.longTrip?"longtrip":""} ${r.status!=="open"?"off":""}">
+        <div class="top">
+          <div>
+            <h3>${esc(r.name)}</h3>
+            <div class="meta">${esc(r.reg[st.lang])} · ~${r.drive} ${L.minFrom}</div>
+            <div class="badge-row">
+              <span class="alt-badge">⛰️ ${r.altMin}–${r.altMax} ${mUnit}</span>
+              ${r.wx?`<span class="wx-badge">${esc(r.wx[st.lang])}</span>`:""}
+            </div>
+          </div>
+          <div class="badges">
+            <span class="st ${cls}">${lab}</span>
+            ${r.longTrip?`<span class="trip-badge">${L.longTrip}</span>`:""}
+          </div>
+        </div>
+        <div class="nums">
+          <div class="n"><div class="big">${kmText}</div><small>${kmSub}</small><div class="bar"><i style="width:${kmPct}%"></i></div></div>
+          <div class="n"><div class="big">${r.drive}'</div><small>${L.minFrom}</small></div>
+          <div class="n"><div class="big" style="font-size:18px;padding-top:4px">${esc(r.styleLbl[st.lang])}</div><small>${L.xcStyleLbl.replace(":","")}</small></div>
+        </div>
+        ${renderWxBar(r, L)}
+        <div class="price">
+          <div><div class="${priceBigCls}">${priceText}</div><div class="meta">${r.paid?L.xcPaid:L.xcFree}</div></div>
+          <div class="sub">${L.xcTicket}</div>
+        </div>
+        <p class="note">${esc(r.note[st.lang])}</p>
+        <div class="actions">
+          <a class="abtn drive" href="${r.maps}" target="_blank" rel="noopener noreferrer">${L.driveBtn}</a>
+          <a class="abtn ${btnCls}" href="${r.info}" target="_blank" rel="noopener noreferrer">${btnLbl}</a>
+        </div>
+      </article>`;
+    }).join("");
+
+    $("cmpTitle").textContent = L.cmpTitleXc;
+    $("cmpSub").textContent = L.cmpSubXc;
+    const byKm = DATA_XC.slice().sort((x,y) => y.totalKm - x.totalKm);
+    const mxKm = Math.max(...byKm.map(r=>r.totalKm)) || 1;
+    $("bars").innerHTML = byKm.map(r => `<div class="br ${r.status!=="open"?"off":""} ${r.id==="wechsel"?"best":""}">
+      <span class="nm">${esc(r.name)}${r.longTrip?(st.lang==="ru"?" (2ч+)":" (2h+)") :""}</span><span class="t"><i style="width:${r.totalKm/mxKm*100}%"></i></span><b>${r.kmKnown?`~${r.openKm}/`:""}${r.totalKm} км</b></div>`).join("");
+  }
+
+  try { localStorage.setItem("ski-vienna-unified", JSON.stringify(st)); } catch(e) {}
 }
 
-document.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => {
-  const k = b.dataset.k, min = k==="a" ? 1 : 0;
-  st[k] = Math.max(min, Math.min(8, st[k] + Number(b.dataset.d))); render();
-}));
-document.querySelectorAll("[data-sort]").forEach(b => b.addEventListener("click", () => { st.sort = b.dataset.sort; render(); }));
-$("onlyOpen").addEventListener("click", () => { st.only = !st.only; render(); });
+$("famToggle").addEventListener("click", (e) => {
+  e.stopPropagation();
+  setMenuOpen(!menuOpen);
+});
+document.addEventListener("click", (e) => {
+  if (menuOpen && !$("famNav").contains(e.target)) setMenuOpen(false);
+});
+let lastScrollY = window.scrollY;
+window.addEventListener("scroll", () => {
+  const y = window.scrollY;
+  if (menuOpen && y > lastScrollY + 40 && y > 180) setMenuOpen(false);
+  lastScrollY = y;
+}, {passive:true});
+
+$("tabDl").addEventListener("click", () => { st.mode = "dl"; render(); closeMenuIfOpen(); });
+$("tabXc").addEventListener("click", () => { st.mode = "xc"; render(); closeMenuIfOpen(); });
 $("langRu").addEventListener("click", () => { st.lang = "ru"; render(); });
 $("langEn").addEventListener("click", () => { st.lang = "en"; render(); });
 $("themeBtn").addEventListener("click", () => {
