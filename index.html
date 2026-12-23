@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Горнолыжка рядом с Веной / Ski Resorts Near Vienna — 2026-12-23</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#0d1526,#eef2f8);--mute:light-dark(#5a6476,#9aa6b8);--line:light-dark(#e3e7ee,#1f2a3d);--card:light-dark(#ffffff,#111a2c);--blue:#1747e6;--blue2:light-dark(#e9efff,#16245a);--red:#e2231a;--ok:light-dark(#0f8a4a,#3fcf86);--warn:light-dark(#b86a00,#f2b14a);--bad:light-dark(#c0262d,#ff6b6b);--trip:#6b21a8;--trip-bg:light-dark(#f3e8ff,#2e1065);--alt:#0369a1;--alt-bg:light-dark(#e0f2fe,#082f49)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hero{background:var(--blue);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{position:relative;z-index:1;padding-top:20px;padding-bottom:26px}
+.hero svg.mtn{position:absolute;inset:auto 0 0 0;width:100%;height:46%;z-index:0}
+.hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.upd{font-size:14px;opacity:.88;margin:0}
+.toggles{display:flex;gap:8px;align-items:center}
+.tbtn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32);border-radius:18px;padding:5px 12px;font-size:13px;font-weight:600}
+.tbtn:hover{background:rgba(255,255,255,.26)}
+.tbtn.active{background:#fff;color:var(--blue)}
+.hero h1{font-size:clamp(32px,7vw,52px);font-weight:800;max-width:18ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:18px}
+.kpi{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px}
+.kpi .big{font-size:30px;font-weight:700}
+.kpi span{display:block;font-size:13px;opacity:.9}
+.fam{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+.fam .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-top:10px;padding-bottom:10px}
+.step{display:flex;align-items:center;gap:6px;font-size:14px}
+.step b{min-width:1.4em;text-align:center;font-size:17px}
+.step button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1}
+.chip{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row2{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.row2 .lbl{font-size:13px;color:var(--mute);align-self:center;margin-right:2px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px;padding:18px 0 8px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px}
+.c.longtrip{border-color:color-mix(in srgb,var(--trip) 45%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--trip-bg) 42%,var(--card)) 0%,var(--card) 56px)}
+.c.chg{border-color:var(--warn);box-shadow:0 0 0 2px color-mix(in srgb,var(--warn) 30%,transparent)}
+.c.chg-ok{border-color:var(--ok);box-shadow:0 0 0 2px color-mix(in srgb,var(--ok) 30%,transparent)}
+.c.chg-bad{border-color:var(--bad);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 30%,transparent)}
+.c.off{opacity:.82}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.c h3{font-size:24px;font-weight:700}
+.meta{font-size:13px;color:var(--mute)}
+.alt-badge{display:inline-flex;align-items:center;gap:4px;margin-top:4px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;color:var(--alt);background:var(--alt-bg)}
+.badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex:none}
+.st{flex:none;font-size:13px;font-weight:600;padding:3px 9px;border-radius:10px;white-space:nowrap}
+.st.open{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.st.we{color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.st.closed{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.trip-badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px;white-space:nowrap;color:var(--trip);background:var(--trip-bg);border:1px solid color-mix(in srgb,var(--trip) 30%,transparent)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.n .big{font-size:26px;font-weight:700}
+.n small{display:block;font-size:13px;color:var(--mute)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--blue)}
+.price{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 12px;border-radius:10px;background:var(--blue2)}
+.price .big{font-size:30px;font-weight:800;color:light-dark(var(--blue),#9db4ff)}
+.price .sub{font-size:13px;color:var(--mute);text-align:right}
+.chgline{font-size:14px;font-weight:600;color:var(--warn)}
+.chgline.ok{color:var(--ok)}
+.chgline.bad{color:var(--bad)}
+.note{font-size:14px;color:var(--mute);margin:0}
+.tags{font-size:13px;color:var(--mute)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;padding-top:4px}
+.abtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-size:13px;font-weight:600;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);transition:background .15s}
+.abtn:hover{background:var(--blue2)}
+.abtn.tickets{background:var(--blue);color:#fff;border-color:var(--blue)}
+.abtn.tickets:hover{opacity:.92}
+.cmp{background:var(--blue2);margin-top:18px}
+.cmp .wrap{padding-top:24px;padding-bottom:26px}
+.cmp h2{font-size:clamp(26px,5vw,36px);font-weight:700;margin-bottom:4px}
+.cmp p{margin:0 0 14px;color:var(--mute);font-size:14px}
+.br{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.2em;gap:8px;align-items:center;padding:5px 0;font-size:14px}
+.br .t{height:22px;border-radius:4px;background:var(--line);overflow:hidden}
+.br .t i{display:block;height:100%;background:var(--blue)}
+.br.off .t i{background:var(--mute);opacity:.5}
+.br.best .t i{background:var(--red)}
+.br b{text-align:right;font-variant-numeric:tabular-nums}
+.br .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+footer .wrap{padding-top:18px;padding-bottom:34px;font-size:13px;color:var(--mute)}
+footer p{margin:0 0 6px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg class="mtn" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 200 L0 120 L140 60 L230 110 L360 20 L470 100 L560 70 L700 140 L820 40 L940 110 L1060 70 L1200 130 L1200 200Z" fill="rgba(255,255,255,.10)"/>
+    <path d="M0 200 L0 160 L180 110 L300 150 L430 90 L560 150 L690 110 L820 160 L960 100 L1100 150 L1200 130 L1200 200Z" fill="rgba(255,255,255,.16)"/>
+    <path d="M360 20 L395 46 L378 44 L360 56 L344 44 L326 46Z M820 40 L850 62 L834 60 L820 70 L806 60 L790 62Z" fill="rgba(255,255,255,.55)"/>
+  </svg>
+  <div class="wrap">
+    <div class="hero-top">
+      <p class="upd" id="upd"></p>
+      <div class="toggles">
+        <button class="tbtn" id="langRu">RU</button>
+        <button class="tbtn" id="langEn">EN</button>
+        <button class="tbtn" id="themeBtn" aria-label="Toggle theme">🌙</button>
+      </div>
+    </div>
+    <h1 id="headline"></h1>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</header>
+
+<nav class="fam" aria-label="Family and sorting">
+  <div class="wrap">
+    <div class="step"><span id="lblA"></span> <button data-k="a" data-d="-1">−</button><b id="na"></b><button data-k="a" data-d="1">+</button></div>
+    <div class="step"><span id="lblK"></span> <button data-k="k" data-d="-1">−</button><b id="nk"></b><button data-k="k" data-d="1">+</button></div>
+    <div class="step"><span id="lblS"></span> <button data-k="s" data-d="-1">−</button><b id="ns"></b><button data-k="s" data-d="1">+</button></div>
+    <div class="row2">
+      <span class="lbl" id="lblSort"></span>
+      <button class="chip" data-sort="price" id="sPrice"></button>
+      <button class="chip" data-sort="drive" id="sDrive"></button>
+      <button class="chip" data-sort="snow" id="sSnow"></button>
+      <button class="chip" data-sort="alt" id="sAlt"></button>
+      <button class="chip" data-sort="lifts" id="sLifts"></button>
+      <button class="chip" id="onlyOpen"></button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="list" id="list"></div>
+</main>
+
+<section class="cmp">
+  <div class="wrap">
+    <h2 id="cmpTitle"></h2>
+    <p id="cmpSub"></p>
+    <div id="bars"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p id="foot"></p>
+    <p id="foot2"></p>
+  </div>
+</footer>
+
+<script>
+const I18N = {
+  ru: {
+    upd: "Обновлено: среда, 23 декабря 2026 · сравнение со вторником, 22 декабря",
+    headline: (o,t) => `${o} из ${t} курортов открыты сегодня`,
+    kpiBest: n => `дешевле всего: ${n}`,
+    kpiLifts: "подъёмников работает",
+    kpiAlt: n => `самая высокая точка: ${n}`,
+    kpiSnow: n => `больше всего снега: ${n}`,
+    adults: "Взрослые", kids: "Дети 6–15", small: "Дети до 6", sort: "Сортировать:",
+    sPrice: "Дешевле", sDrive: "Ближе", sSnow: "Больше снега", sAlt: "Выше горы", sLifts: "Больше открыто", onlyOpen: "Только открытые",
+    minFrom: "мин от Вены", vert: "перепад", longTrip: "🚗 Долгая дорога 2ч+",
+    lifts: "подъёмников", snowM: "см на горе", snowV: "см в долине",
+    famOnline: "семья онлайн, от", inclKC: "с KeyCard", walkup: "касса/пик",
+    adult: "Взрослый", kid: "ребёнок 6–15", under6: "до 6", free: "бесплатно",
+    chgPrefix: "Изменение: ", driveBtn: "🚗 Маршрут (Google Maps)", ticketsBtn: "🎟️ Билеты онлайн",
+    cmpTitle: "Сколько стоит день катания для вашей семьи",
+    cmpSub: "Минимальная онлайн-цена дневного ски-пасса для выбранного состава семьи. Красным — самый выгодный из открытых сегодня, серым — закрытые. Курорты с дорогой от 2 часов отмечены пометкой «2ч+».",
+    foot: "Данные на 23 декабря 2026. Залог KeyCard — €2,50 с человека. Для Lackenhof и Hochkar указаны ориентировочные динамические онлайн-цены.",
+    foot2: "Цены «от» — минимальные онлайн-тарифы; в кассе и в пиковые дни дороже. Перед поездкой проверяйте статус на сайте курорта.",
+    st: {open:["open","Открыт"], weekend:["we","Только выходные"], closed:["closed","Закрыт"]}
+  },
+  en: {
+    upd: "Updated: Wednesday, December 23, 2026 · vs. Tuesday, December 22",
+    headline: (o,t) => `${o} of ${t} resorts open today`,
+    kpiBest: n => `cheapest: ${n}`,
+    kpiLifts: "lifts operating",
+    kpiAlt: n => `highest peak: ${n}`,
+    kpiSnow: n => `deepest snow: ${n}`,
+    adults: "Adults", kids: "Kids 6–15", small: "Kids under 6", sort: "Sort by:",
+    sPrice: "Cheapest", sDrive: "Closest", sSnow: "Most snow", sAlt: "Highest peak", sLifts: "Most open", onlyOpen: "Open only",
+    minFrom: "min from Vienna", vert: "vertical", longTrip: "🚗 Longer trip 2h+",
+    lifts: "lifts", snowM: "cm mountain", snowV: "cm valley",
+    famOnline: "family online, from", inclKC: "incl. KeyCard", walkup: "desk/peak",
+    adult: "Adult", kid: "kid 6–15", under6: "under 6", free: "free",
+    chgPrefix: "Change: ", driveBtn: "🚗 Drive (Google Maps)", ticketsBtn: "🎟️ Buy Tickets",
+    cmpTitle: "How much a ski day costs for your family",
+    cmpSub: 'Minimum online day-pass price for your selected family size. Red marks the best value among resorts open today; gray marks closed resorts. Resorts requiring a 2h+ drive are marked "(2h+)".',
+    foot: "Data for December 23, 2026. KeyCard deposit — €2.50 per person. Lackenhof & Hochkar use approximate dynamic online pricing.",
+    foot2: '"From" prices are minimum online tariffs; ticket-office and peak-day rates are higher. Always check lift status on the resort website before heading out.',
+    st: {open:["open","Open"], weekend:["we","Weekends only"], closed:["closed","Closed"]}
+  }
+};
+
+const DATA = [
+  {id:"corona", name:"St. Corona Familienskiland", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:70, altMin:840, altMax:1039, open:5, lifts:6, snowM:50, snowV:50, adult:34, child:34, small:34, walkup:144, status:"open", chg:"ok",
+   chgText:{ru:"Открыт: 5/6 подъёмников (Skiresort / Snow-Forecast)",en:"Open: 5/6 lifts (Skiresort / Snow-Forecast)"},
+   note:{ru:"5/6 подъёмников, 2/2 км трасс и 1 км санной трассы открыты. Единый тариф 2026/27 с 3 лет: €34 онлайн, €36 в кассе.",en:"5/6 lifts, 2/2 km slopes & 1 km sledding run open. Flat 2026/27 rate from age 3: €34 online, €36 desk."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Wexl+Arena+St.+Corona+am+Wechsel", tickets:"https://wexlarena.axess.shop/"},
+  {id:"moenich", name:"Schischaukel Mönichkirchen-Mariensee", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:75, altMin:865, altMax:1432, open:7, lifts:7, snowM:80, snowV:60, adult:32.9, child:19.2, small:0, walkup:135, status:"open", chg:"",
+   chgText:{ru:"",en:""},
+   note:{ru:"Ежедневно 09:00–16:00 (24.12 до 14:00). Динамические онлайн-цены: взрослый от €32,90; до 6 лет бесплатно. Открыто 13 из 13,5 км трасс.",en:"Daily 09:00–16:00 (Dec 24 until 14:00). Dynamic online pricing: adult from €32.90; under 6 free. 13 of 13.5 km slopes open."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Schischaukel+M%C3%B6nichkirchen+Mariensee", tickets:"https://shop.erlebnisalm.com/en/moenichkirchen"},
+  {id:"stuhleck", name:"Stuhleck (Spital am Semmering)", reg:{ru:"Штирия",en:"Styria"}, drive:70, altMin:777, altMax:1782, open:6, lifts:11, snowM:70, snowV:40, adult:67, child:33.5, small:0, walkup:167.5, status:"open", chg:"",
+   chgText:{ru:"",en:""},
+   note:{ru:"Все кресельные подъёмники и Schieferwiese открыты (08:30–16:00; 24.12 до 14:00). Официальный дневной 2026/27: €67 взрослый, €33,50 ребёнок; до 6 лет бесплатно.",en:"All chairlifts & Schieferwiese open (08:30–16:00; Dec 24 until 14:00). Official 2026/27 day pass: €67 adult, €33.50 child; under 6 free."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Bergbahnen+Stuhleck+Spital+am+Semmering", tickets:"https://shop.stuhleck.com/de/"},
+  {id:"zauberberg", name:"Zauberberg Semmering", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:70, altMin:996, altMax:1344, open:2, lifts:2, snowM:60, snowV:50, adult:59.5, child:30, small:0, walkup:149, status:"open", chg:"",
+   chgText:{ru:"",en:""},
+   note:{ru:"Ежедневный зимний режим! Дневной 2026/27: €59,50 взрослый, €30 ребёнок; до 6 лет бесплатно. 13/14 км трасс, санная трасса 3 км.",en:"Daily winter operations! Official 2026/27 day pass: €59.50 adult, €30 child; under 6 free. 13/14 km slopes, 3 km sledding run."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Semmering-Hirschenkogel+Bergbahnen", tickets:"https://semmering.axess.shop/en"},
+  {id:"annaberg", name:"Annaberg", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:90, altMin:890, altMax:1300, open:5, lifts:6, snowM:90, snowV:60, adult:32.9, child:19.2, small:0, walkup:135, status:"open", chg:"",
+   chgText:{ru:"",en:""},
+   note:{ru:"Открыто 5/6 подъёмников и 11–12/12,5 км трасс (90 см гора / 60 см долина). Ежедневно 09:00–16:00 (24.12 до 14:00). В будни онлайн дешевле.",en:"5/6 lifts & 11–12/12.5 km slopes open (90 cm mountain / 60 cm valley). Daily 09:00–16:00 (Dec 24 until 14:00). Cheaper online on weekdays."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Annaberger+Lifte+Annaberg", tickets:"https://shop.annaberg.info/annaberg"},
+  {id:"puchberg", name:"Puchberg / Schneeberg Sesselbahn", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:70, altMin:840, altMax:1210, open:0, lifts:3, snowM:30, snowV:30, adult:34.5, child:26.5, small:0, walkup:95.5, status:"weekend", chg:"",
+   chgText:{ru:"Среда: закрыт (ежедневный сезон с 25 дек)",en:"Wednesday: closed (daily ops start Dec 25)"},
+   note:{ru:"Вне школьных каникул работает только сб–вс; ежедневный сезон стартует 25 декабря 2026. Комбинированный билет: €34,50 взрослый, €26,50 ребёнок.",en:"Outside school holidays operates Sat–Sun only; daily season starts Dec 25, 2026. Combo ticket: €34.50 adult, €26.50 child."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Schneeberg+Sesselbahn+Puchberg", tickets:"https://www.schneebergsesselbahn.at/preise-im-sommer"},
+  {id:"brunnalm", name:"Brunnalm – Hohe Veitsch", reg:{ru:"Штирия",en:"Styria"}, drive:80, altMin:1050, altMax:1450, open:3, lifts:4, snowM:60, snowV:40, adult:43, child:24, small:0, walkup:110, status:"open", chg:"",
+   chgText:{ru:"",en:""},
+   note:{ru:"Ежедневно 9:00–16:00 (касса 8:30–15:30); до 6 лет бесплатно. 3/4 подъёмника, 10/19 трасс открыто.",en:"Daily 9:00–16:00 (ticket office 8:30–15:30); under 6 free. 3/4 lifts, 10/19 runs open."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Brunnalm+Hohe+Veitsch", tickets:"https://shop.brunnalm-hoheveitsch.at/"},
+  {id:"hauereck", name:"Ski-Waldheimat Hauereck", reg:{ru:"Штирия",en:"Styria"}, drive:85, altMin:1000, altMax:1305, open:0, lifts:4, snowM:30, snowV:25, adult:41.5, child:22, small:0, walkup:105, status:"closed", chg:"",
+   chgText:{ru:"По-прежнему закрыт (0/4)",en:"Still closed (0/4)"},
+   note:{ru:"0 из 4 подъёмников, 0 из 4,1 км. Семейный 4 ч — €84,50, когда откроется; до 6 лет бесплатно.",en:"0 of 4 lifts, 0 of 4.1 km open. Family 4-hour pass €84.50 when open; under 6 free."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Skilift+Hauereck+St.+Kathrein+am+Hauenstein", tickets:"https://www.hauereck.com/tickets-preise"},
+  {id:"niederalpl", name:"Skigebiet Niederalpl", reg:{ru:"Штирия",en:"Styria"}, drive:90, altMin:1220, altMax:1460, open:5, lifts:6, snowM:50, snowV:40, adult:50, child:0, small:0, walkup:100, status:"open", chg:"ok",
+   chgText:{ru:"Ежедневное открытие СЕГОДНЯ (23 дек – 28 фев)!",en:"Daily ops start TODAY (Dec 23 – Feb 28)!"},
+   note:{ru:"С 23 декабря 2026 по 28 февраля 2027 работает ежедневно. Дети до 15 лет катаются БЕСПЛАТНО!",en:"Open continuously Dec 23, 2026 – Feb 28, 2027. Kids up to age 15 ski FREE!"},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Skigebiet+Niederalpl", tickets:"https://www.niederalpl.at/"},
+  {id:"gemeindealpe", name:"Gemeindealpe Mitterbach", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:95, altMin:789, altMax:1626, open:4, lifts:4, snowM:70, snowV:80, adult:48, child:25, small:0, walkup:134, status:"open", chg:"ok",
+   chgText:{ru:"Среда: вечерний скитур до 20:00",en:"Wednesday: ski touring evening until 20:00"},
+   note:{ru:"Ежедневно 9:00–16:00 (по средам спуск для скитуристов до 20:00). Низкий сезон €121, пик €134 (с 25.12); общий билет с Mariazeller Bürgeralpe.",en:"Daily 9:00–16:00 (Wednesdays: valley descent open for touring until 20:00). Low season €121, peak €134 (from Dec 25); shared ticket with Mariazeller Bürgeralpe."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Gemeindealpe+Mitterbach", tickets:"https://gemeindealpe.skiperformance.com/"},
+  {id:"buergeralpe", name:"Mariazeller Bürgeralpe", reg:{ru:"Штирия",en:"Styria"}, drive:105, altMin:851, altMax:1267, open:0, lifts:4, snowM:80, snowV:50, adult:53, child:28, small:0, walkup:134, status:"weekend", chg:"",
+   chgText:{ru:"Будни: лыжные трассы закрыты до 26 дек",en:"Weekdays: ski runs closed until Dec 26"},
+   note:{ru:"Отчёт SnowTrex: 80 см гора / 50 см долина, 0/4 подъёмников в будни. Ежедневное катание стартует 26 декабря (до 7 марта). Общий билет с Gemeindealpe.",en:"SnowTrex report: 80 cm mountain / 50 cm valley, 0/4 lifts midweek. Daily skiing starts Dec 26 (through Mar 7). Shared ticket with Gemeindealpe."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Mariazeller+B%C3%BCrgeralpe+Seilbahnen", tickets:"https://buergeralpe.skiperformance.com/"},
+  {id:"lackenhof", name:"Lackenhof am Ötscher", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:120, longTrip:true, altMin:810, altMax:1440, open:7, lifts:7, snowM:90, snowV:60, adult:38, child:22, small:0, walkup:145, status:"open", chg:"",
+   chgText:{ru:"",en:""},
+   note:{ru:"16 из 16 км трасс открыто. Ежедневно 09:00–16:00 (ЗАВТРА 24.12 до 14:00, дети до 16 лет БЕСПЛАТНО!). Ориентировочные цены онлайн.",en:"16 of 16 km slopes open. Daily 09:00–16:00 (TOMORROW Dec 24 until 14:00, kids up to 16 ski FREE!). Approximate dynamic online pricing."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=%C3%96tscherlifte+Lackenhof", tickets:"https://www.oetscher.at/wintertickets"},
+  {id:"hochkar", name:"Hochkar", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:125, longTrip:true, altMin:1380, altMax:1808, open:6, lifts:9, snowM:120, snowV:80, adult:42, child:24, small:0, walkup:160, status:"open", chg:"",
+   chgText:{ru:"",en:""},
+   note:{ru:"Самый высокий и снежный (до 1808 м): 120/80 см, 16/20 км трасс, ежедневно 9:00–16:00 (ЗАВТРА 24.12 до 14:00, дети до 16 лет БЕСПЛАТНО со взрослым!).",en:"Highest & deepest snow (up to 1,808 m): 120/80 cm, 16/20 km open, daily 9:00–16:00 (TOMORROW Dec 24 until 14:00, kids up to 16 ski FREE with paying adult!)."},
+   maps:"https://www.google.com/maps/dir/?api=1&destination=Hochkar+Bergbahnen+G%C3%B6stling", tickets:"https://shop.hochkar.com/hochkar"}
+];
+
+const KC = 2.5;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let st = {a:2,k:1,s:1,sort:"price",only:false,lang:"ru",theme:""};
+try { st = Object.assign(st, JSON.parse(localStorage.getItem("ski-vienna-dl") || "{}")); } catch(e) {}
+if (st.theme) document.documentElement.setAttribute("data-theme", st.theme);
+
+const eur = v => "€" + (Math.round(v*100)/100).toLocaleString(st.lang==="ru"?"ru-RU":"en-US",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+const fam = r => st.a*r.adult + st.k*r.child + st.s*r.small;
+const persons = () => st.a + st.k + st.s;
+
+function render() {
+  const L = I18N[st.lang];
+  document.documentElement.lang = st.lang;
+  $("langRu").classList.toggle("active", st.lang==="ru");
+  $("langEn").classList.toggle("active", st.lang==="en");
+  $("themeBtn").textContent = st.theme==="dark" ? "☀️" : "🌙";
+  $("upd").textContent = L.upd;
+  $("lblA").textContent = L.adults; $("lblK").textContent = L.kids; $("lblS").textContent = L.small;
+  $("lblSort").textContent = L.sort;
+  $("sPrice").textContent = L.sPrice; $("sDrive").textContent = L.sDrive; $("sSnow").textContent = L.sSnow;
+  $("sAlt").textContent = L.sAlt; $("sLifts").textContent = L.sLifts; $("onlyOpen").textContent = L.onlyOpen;
+  $("cmpTitle").textContent = L.cmpTitle; $("cmpSub").textContent = L.cmpSub;
+  $("foot").textContent = L.foot; $("foot2").textContent = L.foot2;
+  $("na").textContent = st.a; $("nk").textContent = st.k; $("ns").textContent = st.s;
+  document.querySelectorAll("[data-sort]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sort === st.sort));
+  $("onlyOpen").setAttribute("aria-pressed", st.only);
+
+  const openR = DATA.filter(r => r.status === "open");
+  const best = openR.slice().sort((x,y) => fam(x)-fam(y) || y.snowM-x.snowM)[0];
+  const oL = DATA.reduce((s,r)=>s+r.open,0), tL = DATA.reduce((s,r)=>s+r.lifts,0);
+  const maxAlt = DATA.slice().sort((x,y)=>y.altMax-x.altMax)[0];
+  const maxSnow = DATA.slice().sort((x,y)=>y.snowM-x.snowM)[0];
+
+  $("headline").textContent = L.headline(openR.length, DATA.length);
+  $("kpis").innerHTML = [
+    [best ? eur(fam(best)) : "—", L.kpiBest(best ? best.name.split(" (")[0] : "—")],
+    [`${oL} / ${tL}`, L.kpiLifts],
+    [`${maxAlt.altMax} ${st.lang==="ru"?"м":"m"}`, L.kpiAlt(maxAlt.name.split(" (")[0])],
+    [`${maxSnow.snowM} ${st.lang==="ru"?"см":"cm"}`, L.kpiSnow(maxSnow.name)]
+  ].map(([v,l]) => `<div class="kpi"><div class="big">${esc(v)}</div><span>${esc(l)}</span></div>`).join("");
+
+  const key = {price:(x,y)=>fam(x)-fam(y), drive:(x,y)=>x.drive-y.drive, snow:(x,y)=>y.snowM-x.snowM, alt:(x,y)=>y.altMax-x.altMax, lifts:(x,y)=>(y.open/y.lifts)-(x.open/x.lifts)}[st.sort];
+  const rank = r => r.status==="open"?0:r.status==="weekend"?1:2;
+  const list = DATA.filter(r => !st.only || r.status==="open").sort((x,y) => (st.sort==="drive"||st.sort==="alt"?0:rank(x)-rank(y)) || key(x,y));
+  const isDefault = st.a===2 && st.k===1 && st.s===1;
+  const mUnit = st.lang==="ru"?"м":"m";
+
+  $("list").innerHTML = list.map(r => {
+    const [cls,lab] = L.st[r.status];
+    const pct = r.lifts ? Math.round(r.open/r.lifts*100) : 0;
+    const f = fam(r), tot = f + persons()*KC;
+    const chgCls = r.chg==="ok"?"chg-ok":r.chg==="bad"?"chg-bad":r.chg?"chg":"";
+    const ctxt = r.chgText[st.lang];
+    return `<article class="c ${r.longTrip?"longtrip":""} ${chgCls} ${r.status!=="open"?"off":""}">
+      <div class="top">
+        <div>
+          <h3>${esc(r.name)}</h3>
+          <div class="meta">${esc(r.reg[st.lang])} · ~${r.drive} ${L.minFrom}</div>
+          <div class="alt-badge">⛰️ ${r.altMin}–${r.altMax} ${mUnit} (${L.vert} ${r.altMax-r.altMin} ${mUnit})</div>
+        </div>
+        <div class="badges">
+          <span class="st ${cls}">${lab}</span>
+          ${r.longTrip?`<span class="trip-badge">${L.longTrip}</span>`:""}
+        </div>
+      </div>
+      <div class="nums">
+        <div class="n"><div class="big">${r.open}/${r.lifts}</div><small>${L.lifts}</small><div class="bar"><i style="width:${pct}%"></i></div></div>
+        <div class="n"><div class="big">${r.snowM}</div><small>${L.snowM}</small></div>
+        <div class="n"><div class="big">${r.snowV}</div><small>${L.snowV}</small></div>
+      </div>
+      <div class="price"><div><div class="big">${eur(f)}</div><div class="meta">${L.famOnline}</div></div>
+        <div class="sub">${L.inclKC} ${eur(tot)}${isDefault?`<br>${L.walkup} ${eur(r.walkup)}`:""}</div></div>
+      <div class="tags">${L.adult} ${eur(r.adult)} · ${L.kid} ${r.child?eur(r.child):L.free} · ${L.under6} ${r.small?eur(r.small):L.free}</div>
+      ${ctxt?`<div class="chgline ${r.chg==="ok"?"ok":r.chg==="bad"?"bad":""}" style="${r.chg?"":"color:var(--mute);font-weight:500"}">${r.chg?L.chgPrefix:""}${esc(ctxt)}</div>`:""}
+      <p class="note">${esc(r.note[st.lang])}</p>
+      <div class="actions">
+        <a class="abtn" href="${r.maps}" target="_blank" rel="noopener noreferrer">${L.driveBtn}</a>
+        <a class="abtn tickets" href="${r.tickets}" target="_blank" rel="noopener noreferrer">${L.ticketsBtn}</a>
+      </div>
+    </article>`;
+  }).join("");
+
+  const byP = DATA.slice().sort((x,y) => fam(x)-fam(y));
+  const mx = Math.max(...byP.map(fam)) || 1;
+  $("bars").innerHTML = byP.map(r => `<div class="br ${r.status!=="open"?"off":""} ${best&&r.id===best.id?"best":""}">
+    <span class="nm">${esc(r.name)}${r.longTrip?(st.lang==="ru"?" (2ч+)":" (2h+)") :""}</span><span class="t"><i style="width:${fam(r)/mx*100}%"></i></span><b>${eur(fam(r))}</b></div>`).join("");
+
+  try { localStorage.setItem("ski-vienna-dl", JSON.stringify(st)); } catch(e) {}
+}
+
+document.querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.k, min = k==="a" ? 1 : 0;
+  st[k] = Math.max(min, Math.min(8, st[k] + Number(b.dataset.d))); render();
+}));
+document.querySelectorAll("[data-sort]").forEach(b => b.addEventListener("click", () => { st.sort = b.dataset.sort; render(); }));
+$("onlyOpen").addEventListener("click", () => { st.only = !st.only; render(); });
+$("langRu").addEventListener("click", () => { st.lang = "ru"; render(); });
+$("langEn").addEventListener("click", () => { st.lang = "en"; render(); });
+$("themeBtn").addEventListener("click", () => {
+  st.theme = st.theme === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", st.theme);
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
