@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Зимний отдых рядом с Веной / Winter Near Vienna — v3.9 (2026-12-25 09:26 CET)</title>
+<title>Зимний отдых рядом с Веной / Winter Near Vienna — v4.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -39,8 +39,6 @@ body[data-mode=spa] .mtab.active{color:#7e22ce}
 .kpi{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px}
 .kpi .big{font-size:28px;font-weight:700}
 .kpi span{display:block;font-size:13px;opacity:.9}
-
-/* Collapsible Sticky Filter Bar */
 .fam{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .fam-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:6px 0}
 .fam-summary{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -49,7 +47,6 @@ body[data-mode=spa] .mtab.active{color:#7e22ce}
 .fam-panel{overflow:hidden;max-height:0;opacity:0;transition:max-height .24s ease,opacity .2s ease}
 .fam.open .fam-panel{max-height:420px;opacity:1;border-top:1px solid var(--line)}
 .fam-inner{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0 12px}
-
 .step{display:flex;align-items:center;gap:6px;font-size:14px}
 .step b{min-width:1.4em;text-align:center;font-size:17px}
 .step button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1}
@@ -130,6 +127,7 @@ body[data-mode=spa] .br .t i{background:#7e22ce}
 .br .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 footer .wrap{padding-top:18px;padding-bottom:34px;font-size:13px;color:var(--mute)}
 footer p{margin:0 0 6px}
+.loading{text-align:center;padding:48px 16px;color:var(--mute);font-size:18px}
 </style>
 </head>
 <body data-mode="dl">
@@ -142,7 +140,7 @@ footer p{margin:0 0 6px}
   </svg>
   <div class="wrap">
     <div class="hero-top">
-      <p class="upd"><span id="upd"></span> <span class="ver-pill" id="verPill">v3.9</span></p>
+      <p class="upd"><span id="upd">Загрузка data.json…</span> <span class="ver-pill" id="verPill">v4.1</span></p>
       <div class="toggles">
         <button class="tbtn" id="langRu">RU</button>
         <button class="tbtn" id="langEn">EN</button>
@@ -172,7 +170,7 @@ footer p{margin:0 0 6px}
 </nav>
 
 <main class="wrap">
-  <div class="list" id="list"></div>
+  <div class="list" id="list"><div class="loading">Загрузка данных из data.json…</div></div>
 </main>
 
 <section class="cmp">
@@ -191,14 +189,11 @@ footer p{margin:0 0 6px}
 </footer>
 
 <script>
-const VERSION = "v3.9";
-const UPDATED_AT = {
-  ru: "пятница, 25 декабря 2026, 09:26 CET",
-  en: "Friday, December 25, 2026, 09:26 CET"
-};
+let DATA_DL = [], DATA_XC = [], DATA_SPA = [];
+let META = { version: "v4.1", updatedAt: { ru: "", en: "" }, updatedIso: "" };
+
 const I18N = {
   ru: {
-    upd: `Обновлено: ${UPDATED_AT.ru} · v3.9`,
     tabDl: "⛷ Горные (13)", tabXc: "🎿 Беговые (12)", tabSpa: "♨️ SPA / Термы (9)",
     filtersOpen: "Фильтры ▾", filtersClose: "Готово ▴",
     headlineDl: (o,t) => `${o} из ${t} горнолыжек открыты сегодня`,
@@ -238,12 +233,10 @@ const I18N = {
     cmpSubXc: "Общая заявленная длина лыжни в регионе (км). Красным — самая длинная открытая сеть рядом с Веной.",
     cmpTitleSpa: "Итоговая стоимость посещения SPA для вашей семьи",
     cmpSubSpa: "Сравнение итоговой стоимости для выбранного состава семьи и длительности (€). Красным — самый выгодный вариант.",
-    foot: "Версия v3.9 · Данные на 25 декабря 2026, 09:26 CET (34 локации: 13 горных + 12 беговых + 9 SPA/терм).",
-    foot2: "Автообновление погоды работает для всех 34 точек через Open-Meteo прямо в браузере и через GitHub Actions (update.py).",
+    foot2: "Данные загружаются из data.json (обновляется автоматически через GitHub Actions update.py). Погода дополнительно обновляется в браузере через Open-Meteo.",
     st: {open:["open","Открыт"], weekend:["we","Только выходные"], closed:["closed","Закрыт"], check:["we","Проверить"]}
   },
   en: {
-    upd: `Updated: ${UPDATED_AT.en} · v3.9`,
     tabDl: "⛷ Downhill (13)", tabXc: "🎿 Cross-country (12)", tabSpa: "♨️ SPA / Thermal (9)",
     filtersOpen: "Filters ▾", filtersClose: "Done ▴",
     headlineDl: (o,t) => `${o} of ${t} ski resorts open today`,
@@ -283,226 +276,9 @@ const I18N = {
     cmpSubXc: "Total nominal trail length in each area (km). Red marks the longest open network near Vienna.",
     cmpTitleSpa: "Total SPA cost for your selected family (€)",
     cmpSubSpa: "Comparison of total price for your selected family size and duration. Red marks the best value.",
-    foot: "Version v3.9 · Data for December 25, 2026, 09:26 CET (34 locations: 13 downhill + 12 cross-country + 9 SPA/thermal).",
-    foot2: "Weather auto-updates for all 34 locations via Open-Meteo both in-browser and via GitHub Actions (update.py).",
+    foot2: "Data is loaded from data.json (auto-updated by GitHub Actions update.py). Weather also refreshes live in-browser via Open-Meteo.",
     st: {open:["open","Open"], weekend:["we","Weekends only"], closed:["closed","Closed"], check:["we","Check status"]}
   }
-};
-
-const DATA_DL = [
-  {id:"corona", name:"St. Corona Familienskiland", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:70, altMin:840, altMax:1039, open:5, lifts:6, snowM:50, snowV:50, adult:34, child:34, small:34, walkup:144, status:"open", chg:"",
-   wx:{ru:"🌨️ −2…0°C · лёгкий снег ~0,6 см",en:"🌨️ −2…0°C · light snow ~0.6 cm"},
-   wxSlots:[["08:00","☁️",-2,10],["10:00","🌨️",-1,11],["12:00","🌨️",0,12],["14:00","☁️",0,11],["16:00","☁️",-1,10]],
-   chgText:{ru:"24.12: сокращённый день",en:"Dec 24: holiday schedule"},
-   note:{ru:"5/6 подъёмников, 2/2 км трасс и 1 км санной трассы открыты (снег 50 см). Единый тариф 2026/27 с 3 лет: €34 онлайн, €36 в кассе.",en:"5/6 lifts, 2/2 km slopes & 1 km sledding run open (50 cm snow). Flat 2026/27 rate from age 3: €34 online, €36 desk."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Wexl+Arena+St.+Corona+am+Wechsel", tickets:"https://wexlarena.axess.shop/"},
-  {id:"moenich", name:"Schischaukel Mönichkirchen-Mariensee", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:75, altMin:865, altMax:1432, open:7, lifts:7, snowM:40, snowV:30, adult:32.9, child:19.2, small:0, walkup:135, status:"open", chg:"bad",
-   wx:{ru:"🌨️ −2…0°C · лёгкий снег",en:"🌨️ −2…0°C · light snow"},
-   wxSlots:[["08:00","☁️",-2,11],["10:00","🌨️",-1,12],["12:00","🌨️",0,13],["14:00","☁️",0,12],["16:00","☁️",-2,10]],
-   chgText:{ru:"СЕГОДНЯ до 14:00! Снег обновлён: 40/30 см (griffig)",en:"TODAY until 14:00! Snow updated: 40/30 cm (grippy)"},
-   note:{ru:"24 декабря работает 09:00–14:00 (обычно до 16:00). Динамические онлайн-цены: взрослый от €32,90; до 6 лет бесплатно. Свежий отчёт: 40 см гора / 30 см долина.",en:"Dec 24 hours: 09:00–14:00 (regularly until 16:00). Dynamic online pricing: adult from €32.90; under 6 free. Latest report: 40 cm mountain / 30 cm valley."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Schischaukel+M%C3%B6nichkirchen+Mariensee", tickets:"https://shop.erlebnisalm.com/en/moenichkirchen"},
-  {id:"stuhleck", name:"Stuhleck (Spital am Semmering)", reg:{ru:"Штирия",en:"Styria"}, drive:70, altMin:777, altMax:1782, open:6, lifts:11, snowM:70, snowV:40, adult:67, child:33.5, small:0, walkup:167.5, status:"open", chg:"",
-   wx:{ru:"🌨️ −2…0°C · снег ~0,6 см",en:"🌨️ −2…0°C · ~0.6 cm snow"},
-   wxSlots:[["08:00","☁️",-2,10],["10:00","🌨️",-1,12],["12:00","🌨️",0,13],["14:00","☁️",-1,12],["16:00","☁️",-2,10]],
-   chgText:{ru:"СЕГОДНЯ (24.12): 08:30–14:00",en:"TODAY (Dec 24): 08:30–14:00"},
-   note:{ru:"Все кресельные подъёмники и Schieferwiese открыты. 24 декабря работают 08:30–14:00! Официальный дневной 2026/27: €67 взрослый, €33,50 ребёнок; до 6 лет бесплатно.",en:"All chairlifts & Schieferwiese open. On Dec 24 lifts run 08:30–14:00! Official 2026/27 day pass: €67 adult, €33.50 child; under 6 free."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Bergbahnen+Stuhleck+Spital+am+Semmering", tickets:"https://shop.stuhleck.com/de/"},
-  {id:"zauberberg", name:"Zauberberg Semmering", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:70, altMin:996, altMax:1344, open:2, lifts:2, snowM:60, snowV:50, adult:59.5, child:30, small:0, walkup:149, status:"open", chg:"",
-   wx:{ru:"🌨️ −2…0°C · снег ~0,6 см",en:"🌨️ −2…0°C · ~0.6 cm snow"},
-   wxSlots:[["08:00","☁️",-2,10],["10:00","🌨️",-1,12],["12:00","🌨️",0,13],["14:00","☁️",-1,12],["16:00","☁️",-2,10]],
-   chgText:{ru:"24.12: уточняйте часы закрытия",en:"Dec 24: check Christmas Eve closing time"},
-   note:{ru:"Ежедневный зимний режим. Дневной 2026/27: €59,50 взрослый, €30 ребёнок; до 6 лет бесплатно. 13/14 км трасс, санная трасса 3 км.",en:"Daily winter operations. Official 2026/27 day pass: €59.50 adult, €30 child; under 6 free. 13/14 km slopes, 3 km sledding run."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Semmering-Hirschenkogel+Bergbahnen", tickets:"https://semmering.axess.shop/en"},
-  {id:"annaberg", name:"Annaberg", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:90, altMin:890, altMax:1300, open:5, lifts:6, snowM:90, snowV:60, adult:32.9, child:19.2, small:0, walkup:135, status:"open", chg:"",
-   wx:{ru:"🌨️ −3…0°C · возможен снег",en:"🌨️ −3…0°C · snow possible"},
-   wxSlots:[["08:00","☁️",-3,8],["10:00","🌨️",-1,9],["12:00","🌨️",0,11],["14:00","☁️",-1,10],["16:00","☁️",-2,9]],
-   chgText:{ru:"СЕГОДНЯ (24.12): 09:00–14:00",en:"TODAY (Dec 24): 09:00–14:00"},
-   note:{ru:"Открыто 5/6 подъёмников и 11–12/12,5 км трасс (90 см гора / 60 см долина). 24 декабря работает до 14:00.",en:"5/6 lifts & 11–12/12.5 km slopes open (90 cm mountain / 60 cm valley). Dec 24 hours until 14:00."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Annaberger+Lifte+Annaberg", tickets:"https://shop.annaberg.info/annaberg"},
-  {id:"puchberg", name:"Puchberg / Schneeberg Sesselbahn", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:70, altMin:840, altMax:1210, open:0, lifts:3, snowM:30, snowV:30, adult:34.5, child:26.5, small:0, walkup:95.5, status:"weekend", chg:"ok",
-   wx:{ru:"🌨️ −2…0°C · лёгкий снег",en:"🌨️ −2…0°C · light snow"},
-   wxSlots:[["08:00","☁️",-2,10],["10:00","🌨️",-1,11],["12:00","🌨️",0,12],["14:00","☁️",0,11],["16:00","☁️",-2,10]],
-   chgText:{ru:"ЗАВТРА (25 дек) старт ежедневного сезона!",en:"TOMORROW (Dec 25): daily season starts!"},
-   note:{ru:"Вне школьных каникул работает только сб–вс; ежедневный сезон стартует завтра, 25 декабря 2026. Комбинированный билет: €34,50 взрослый, €26,50 ребёнок.",en:"Outside school holidays operates Sat–Sun only; daily season starts tomorrow, Dec 25, 2026. Combo ticket: €34.50 adult, €26.50 child."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Schneeberg+Sesselbahn+Puchberg", tickets:"https://www.schneebergsesselbahn.at/preise-im-sommer"},
-  {id:"brunnalm", name:"Brunnalm – Hohe Veitsch", reg:{ru:"Штирия",en:"Styria"}, drive:80, altMin:1050, altMax:1450, open:3, lifts:4, snowM:60, snowV:40, adult:43, child:24, small:0, walkup:110, status:"open", chg:"",
-   wx:{ru:"⛅ −3…1°C · переменная облачность",en:"⛅ −3…1°C · partly cloudy"},
-   wxSlots:[["08:00","☁️",-3,8],["10:00","⛅",-1,9],["12:00","⛅",1,11],["14:00","☁️",0,10],["16:00","☁️",-2,8]],
-   chgText:{ru:"",en:""},
-   note:{ru:"Ежедневно 9:00–16:00 (24.12 возможен ранний финал); до 6 лет бесплатно. 3/4 подъёмника, 10/19 трасс открыто.",en:"Daily 9:00–16:00 (Dec 24 may close early); under 6 free. 3/4 lifts, 10/19 runs open."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Brunnalm+Hohe+Veitsch", tickets:"https://shop.brunnalm-hoheveitsch.at/"},
-  {id:"hauereck", name:"Ski-Waldheimat Hauereck", reg:{ru:"Штирия",en:"Styria"}, drive:85, altMin:1000, altMax:1305, open:0, lifts:4, snowM:30, snowV:25, adult:41.5, child:22, small:0, walkup:105, status:"closed", chg:"",
-   wx:{ru:"☁️ −2…1°C · облачно",en:"☁️ −2…1°C · cloudy"},
-   wxSlots:[["08:00","☁️",-2,8],["10:00","☁️",-1,9],["12:00","⛅",1,10],["14:00","☁️",0,9],["16:00","☁️",-2,8]],
-   chgText:{ru:"По-прежнему закрыт (0/4)",en:"Still closed (0/4)"},
-   note:{ru:"0 из 4 подъёмников, 0 из 4,1 км. Семейный 4 ч — €84,50, когда откроется; до 6 лет бесплатно.",en:"0 of 4 lifts, 0 of 4.1 km open. Family 4-hour pass €84.50 when open; under 6 free."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Skilift+Hauereck+St.+Kathrein+am+Hauenstein", tickets:"https://www.hauereck.com/tickets-preise"},
-  {id:"niederalpl", name:"Skigebiet Niederalpl", reg:{ru:"Штирия",en:"Styria"}, drive:90, altMin:1220, altMax:1460, open:5, lifts:6, snowM:50, snowV:40, adult:50, child:0, small:0, walkup:100, status:"open", chg:"ok",
-   wx:{ru:"🌨️ −4…0°C · лёгкий снег",en:"🌨️ −4…0°C · light snow"},
-   wxSlots:[["08:00","☁️",-4,9],["10:00","🌨️",-2,10],["12:00","🌨️",0,11],["14:00","☁️",-1,10],["16:00","☁️",-3,9]],
-   chgText:{ru:"Открыт ежедневно (с 23 дек по 28 фев)",en:"Open daily (Dec 23 – Feb 28)"},
-   note:{ru:"С 23 декабря 2026 по 28 февраля 2027 работает ежедневно. Дети до 15 лет катаются БЕСПЛАТНО!",en:"Open continuously Dec 23, 2026 – Feb 28, 2027. Kids up to age 15 ski FREE!"},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Skigebiet+Niederalpl", tickets:"https://www.niederalpl.at/"},
-  {id:"gemeindealpe", name:"Gemeindealpe Mitterbach", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:95, altMin:789, altMax:1626, open:4, lifts:4, snowM:70, snowV:80, adult:53, child:25, small:0, walkup:131, status:"open", chg:"",
-   wx:{ru:"🌨️ −4…0°C · возможен снег",en:"🌨️ −4…0°C · snow showers"},
-   wxSlots:[["08:00","☁️",-4,9],["10:00","🌨️",-2,11],["12:00","🌨️",0,12],["14:00","🌨️",-1,11],["16:00","☁️",-3,9]],
-   chgText:{ru:"С 25.12 переход на пиковый тариф (€134)",en:"From Dec 25: peak tariff (€134)"},
-   note:{ru:"Ежедневно 9:00–16:00. Низкий сезон €121, пик €134 (с 25.12); общий билет с Mariazeller Bürgeralpe.",en:"Daily 9:00–16:00. Low season €121, peak €134 (from Dec 25); shared ticket with Mariazeller Bürgeralpe."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Gemeindealpe+Mitterbach", tickets:"https://gemeindealpe.skiperformance.com/"},
-  {id:"buergeralpe", name:"Mariazeller Bürgeralpe", reg:{ru:"Штирия",en:"Styria"}, drive:105, altMin:851, altMax:1267, open:0, lifts:4, snowM:80, snowV:50, adult:53, child:28, small:0, walkup:134, status:"weekend", chg:"",
-   wx:{ru:"☁️ −3…0°C · облачно",en:"☁️ −3…0°C · cloudy"},
-   wxSlots:[["08:00","☁️",-3,8],["10:00","☁️",-1,9],["12:00","⛅",0,10],["14:00","☁️",0,9],["16:00","☁️",-2,8]],
-   chgText:{ru:"Ежедневное катание стартует 26 дек",en:"Daily skiing starts Dec 26"},
-   note:{ru:"Отчёт SnowTrex: 80 см гора / 50 см долина, 0/4 подъёмников в будни. Ежедневное катание стартует 26 декабря (до 7 марта). Общий билет с Gemeindealpe.",en:"SnowTrex report: 80 cm mountain / 50 cm valley, 0/4 lifts midweek. Daily skiing starts Dec 26 (through Mar 7). Shared ticket with Gemeindealpe."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Mariazeller+B%C3%BCrgeralpe+Seilbahnen", tickets:"https://buergeralpe.skiperformance.com/"},
-  {id:"lackenhof", name:"Lackenhof am Ötscher", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:120, longTrip:true, altMin:810, altMax:1440, open:7, lifts:7, snowM:90, snowV:60, adult:38, child:22, small:0, walkup:145, status:"open", chg:"ok",
-   wx:{ru:"🌨️ −5…−1°C · лёгкий снег",en:"🌨️ −5…−1°C · light snow"},
-   wxSlots:[["08:00","☁️",-5,8],["10:00","🌨️",-3,9],["12:00","🌨️",-1,10],["14:00","🌨️",-2,9],["16:00","☁️",-4,8]],
-   chgText:{ru:"СЕГОДНЯ (24.12): до 14:00, дети до 16 лет БЕСПЛАТНО!",en:"TODAY (Dec 24): until 14:00, kids up to 16 FREE!"},
-   note:{ru:"16 из 16 км трасс открыто. 24 декабря работает 09:00–14:00, дети до 16 лет БЕСПЛАТНО! Ориентировочные цены онлайн.",en:"16 of 16 km slopes open. Dec 24 hours 09:00–14:00, kids up to 16 ski FREE! Approximate dynamic online pricing."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=%C3%96tscherlifte+Lackenhof", tickets:"https://www.oetscher.at/wintertickets"},
-  {id:"hochkar", name:"Hochkar", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:125, longTrip:true, altMin:1380, altMax:1808, open:6, lifts:9, snowM:100, snowV:70, adult:42, child:24, small:0, walkup:160, status:"open", chg:"ok",
-   wx:{ru:"🌨️ −8…−5°C · ветер ~5 км/ч",en:"🌨️ −8…−5°C · wind ~5 km/h"},
-   wxSlots:[["08:00","☁️",-8,4],["10:00","🌨️",-7,4],["12:00","🌨️",-5,5],["14:00","🌨️",-6,5],["16:00","☁️",-7,4]],
-   chgText:{ru:"СЕГОДНЯ (24.12): до 14:00, дети до 16 бесплатно! Снег 100/70 см",en:"TODAY (Dec 24): until 14:00, kids up to 16 FREE! Snow 100/70 cm"},
-   note:{ru:"Самый высокий и снежный (до 1808 м): обновлённый отчёт 100 см гора / 70 см долина (зернистый), 16/20 км трасс. 24 декабря до 14:00, дети до 16 лет БЕСПЛАТНО со взрослым!",en:"Highest & deepest snow (up to 1,808 m): updated report 100 cm mountain / 70 cm valley (grainy), 16/20 km open. Dec 24 until 14:00, kids up to 16 ski FREE with paying adult!"},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Hochkar+Bergbahnen+G%C3%B6stling", tickets:"https://shop.hochkar.com/hochkar"}
-];
-
-const DATA_XC = [
-  {id:"wechsel", name:"Wechsel Panoramaloipe", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:70, altMin:1300, altMax:1700, openKm:65, totalKm:100, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:true, ticket:10, status:"open",
-   wx:{ru:"🌨️ −3…0°C · лёгкий снег",en:"🌨️ −3…0°C · light snow"},
-   wxSlots:[["08:00","☁️",-3,11],["10:00","🌨️",-2,12],["12:00","🌨️",0,13],["14:00","☁️",-1,12],["16:00","☁️",-2,11]],
-   note:{ru:"Высокогорная панорамная лыжня (~100 км в общей сети Векселя). Старт от Steyersberger Schwaig, есть прокат. Нужен Loipenticket (~€10).",en:"High-altitude panoramic trail (~100 km in the Wechsel network). Start at Steyersberger Schwaig, rentals available. Loipenticket (~€10) required."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Steyersberger+Schwaig+Wechsel", info:"https://www.wechsel-loipe.at/loipenticket"},
-  {id:"feistritz", name:"Feistritzsattel (Wechsel)", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:75, altMin:1290, altMax:1500, openKm:18, totalKm:30, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:true, ticket:10, status:"open",
-   wx:{ru:"☁️ −3…0°C · ветер ~12 км/ч",en:"☁️ −3…0°C · wind ~12 km/h"},
-   wxSlots:[["08:00","☁️",-3,10],["10:00","☁️",-2,12],["12:00","⛅",0,13],["14:00","☁️",-1,12],["16:00","☁️",-2,10]],
-   note:{ru:"Удобный старт прямо с перевала (1 290 м) с подключением к сети Wechsel Panoramaloipe. Лёгкие и средние лесные участки.",en:"Easy access straight from the mountain pass (1,290 m) connecting to the Wechsel Panoramaloipe. Gentle and moderate forest sections."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Feistritzsattel+Parkplatz", info:"https://www.wechsel-loipe.at/loipenticket"},
-  {id:"rax", name:"Rax / Preiner Gscheid", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:75, altMin:1070, altMax:1540, openKm:null, totalKm:10, kmKnown:false, style:"classic", styleLbl:{ru:"Классика",en:"Classic"}, paid:false, ticket:0, status:"check",
-   wx:{ru:"☁️ −2…1°C · облачно",en:"☁️ −2…1°C · cloudy"},
-   wxSlots:[["08:00","☁️",-2,9],["10:00","☁️",-1,10],["12:00","⛅",1,12],["14:00","☁️",0,11],["16:00","☁️",-1,9]],
-   note:{ru:"При хорошем снеге прокладывают классическую лыжню у перевала. Атмосфера высокогорья без толп, прокат лучше брать в Вене.",en:"Classic tracks set near the pass when snow is sufficient. Quiet alpine atmosphere; best to rent gear in Vienna."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Preiner+Gscheid", info:"https://www.wieneralpen.at/langlaufen"},
-  {id:"hohewand", name:"Hohe Wand / Maiersdorf", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:60, altMin:900, altMax:1000, openKm:null, totalKm:8, kmKnown:false, style:"classic", styleLbl:{ru:"Классика",en:"Classic"}, paid:false, ticket:0, status:"check",
-   wx:{ru:"☁️ 0…3°C · облачно",en:"☁️ 0…3°C · cloudy"},
-   wxSlots:[["08:00","☁️",0,8],["10:00","⛅",1,10],["12:00","⛅",3,11],["14:00","☁️",2,10],["16:00","☁️",1,8]],
-   note:{ru:"Самое близкое плато (~60 мин). Короткие видовые круги при достаточном натуральном снеге; отличный вариант на 2–3 часа.",en:"Closest plateau to Vienna (~60 min). Short scenic loops when natural snow allows; ideal for a quick 2–3 hour outing."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Hohe+Wand+Naturpark", info:"https://www.naturpark-hohewand.at/"},
-  {id:"puchberg_xc", name:"Puchberg am Schneeberg", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:70, altMin:580, altMax:650, openKm:8, totalKm:12, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:false, ticket:0, status:"open",
-   wx:{ru:"🌨️ −1…1°C · лёгкий снег",en:"🌨️ −1…1°C · light snow"},
-   wxSlots:[["08:00","☁️",-1,9],["10:00","🌨️",0,10],["12:00","🌨️",1,12],["14:00","☁️",1,11],["16:00","☁️",0,9]],
-   note:{ru:"Пологие кольцевые трассы у подножия Шнееберга — отличный вариант для новичков и прогулки с детьми. Вход свободный.",en:"Gentle valley loops at the foot of Mt. Schneeberg — great for beginners and families with kids. Free entry."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Puchberg+am+Schneeberg+Langlaufloipe", info:"https://www.puchberg.at/langlaufen"},
-  {id:"moenich_xc", name:"Mönichkirchen – Mariensee", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:75, altMin:980, altMax:1300, openKm:12, totalKm:20, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:true, ticket:10, status:"open",
-   wx:{ru:"🌨️ −2…0°C · лёгкий снег",en:"🌨️ −2…0°C · light snow"},
-   wxSlots:[["08:00","☁️",-2,11],["10:00","🌨️",-1,12],["12:00","🌨️",0,13],["14:00","☁️",0,12],["16:00","☁️",-2,10]],
-   note:{ru:"Подключение к сети Векселя с лесными участками. Удобно совместить беговые лыжи с горнолыжным днём для семьи.",en:"Connects into the Wechsel trail network through forest. Easy to combine with a downhill ski day for the family."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=M%C3%B6nichkirchen+Langlaufloipe", info:"https://www.wechsel-loipe.at/loipenticket"},
-  {id:"corona_xc", name:"St. Corona / Wexl Trails", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:68, altMin:850, altMax:1300, openKm:10, totalKm:15, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:true, ticket:10, status:"open",
-   wx:{ru:"🌨️ −2…0°C · лёгкий снег",en:"🌨️ −2…0°C · light snow"},
-   wxSlots:[["08:00","☁️",-2,10],["10:00","🌨️",-1,11],["12:00","🌨️",0,12],["14:00","☁️",0,11],["16:00","☁️",-1,10]],
-   note:{ru:"Учебная лыжня рядом с Wexl Arena и выход к панорамной сети выше. Удобный прокат снаряжения прямо на месте.",en:"Training loop next to Wexl Arena with access to the higher panoramic network. Convenient on-site gear rental."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Wexl+Trails+St.+Corona+am+Wechsel", info:"https://wexlarena.axess.shop/"},
-  {id:"staegyd", name:"St. Aegyd am Neuwalde", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:100, altMin:600, altMax:1000, openKm:45, totalKm:80, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:true, ticket:9, status:"open",
-   wx:{ru:"🌨️ −3…0°C · снег",en:"🌨️ −3…0°C · snow"},
-   wxSlots:[["08:00","☁️",-3,8],["10:00","🌨️",-1,9],["12:00","🌨️",0,10],["14:00","☁️",-1,9],["16:00","☁️",-2,8]],
-   note:{ru:"Один из главных центров беговых лыж Нижней Австрии (~80 км в сети). Есть освещённый вечерний круг и прокат.",en:"One of Lower Austria's premier cross-country hubs (~80 km network). Features a lit evening loop and on-site rentals."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Nordisches+Zentrum+St.+Aegyd+am+Neuwalde", info:"https://www.staegyd.at/langlaufen"},
-  {id:"annaberg_xc", name:"Annaberg – Reith / Joachimsberg", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:95, altMin:850, altMax:1000, openKm:18, totalKm:25, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:true, ticket:8, status:"open",
-   wx:{ru:"🌨️ −3…0°C · лёгкий снег",en:"🌨️ −3…0°C · light snow"},
-   wxSlots:[["08:00","☁️",-3,8],["10:00","🌨️",-1,9],["12:00","🌨️",0,11],["14:00","☁️",-1,10],["16:00","☁️",-2,9]],
-   note:{ru:"Живописные петли вдоль горных лугов и лесов (~25 км). Хорошо держит снег благодаря высоте; рядом горнолыжка.",en:"Scenic loops across mountain meadows and forests (~25 km). Reliable snow thanks to elevation; right next to the ski area."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Joachimsberg+Langlaufloipe+Annaberg", info:"https://www.annaberg.info/langlaufen"},
-  {id:"mariazell_xc", name:"Mariazell / Mitterbach", reg:{ru:"Штирия / Н. Австрия",en:"Styria / Lower Austria"}, drive:105, altMin:800, altMax:900, openKm:20, totalKm:30, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:true, ticket:8, status:"open",
-   wx:{ru:"🌨️ −4…0°C · снег",en:"🌨️ −4…0°C · snow"},
-   wxSlots:[["08:00","☁️",-4,9],["10:00","🌨️",-2,11],["12:00","🌨️",0,12],["14:00","🌨️",-1,11],["16:00","☁️",-3,9]],
-   note:{ru:"Красивая сеть (~30 км) вокруг Мариацелля, озера Эрлауфзее и Миттербаха с видами на базилику и горы.",en:"Scenic trail network (~30 km) around Mariazell, Lake Erlaufsee and Mitterbach with views of the basilica and peaks."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Erlaufsee+Mitterbach+Langlaufloipe", info:"https://www.mariazellerland-blog.at/"},
-  {id:"hochreit", name:"Hochreit (Göstling / Hochkar)", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:120, longTrip:true, altMin:1000, altMax:1400, openKm:18, totalKm:25, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:true, ticket:10, status:"open",
-   wx:{ru:"🌨️ −6…−2°C · снег",en:"🌨️ −6…−2°C · snow"},
-   wxSlots:[["08:00","☁️",-6,5],["10:00","🌨️",-4,6],["12:00","🌨️",-2,7],["14:00","🌨️",-3,6],["16:00","☁️",-5,5]],
-   note:{ru:"Знаменитое снежное плато между Гёстлингом и Хохкаром (~25 км). Очень стабильный натуральный снег, есть освещённый круг.",en:"Famous high plateau between Göstling and Hochkar (~25 km). Very reliable natural snow plus a lit evening loop."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Langlaufzentrum+Hochreit+G%C3%B6stling", info:"https://www.goestling-hochkar.at/langlaufen"},
-  {id:"lackenhof_xc", name:"Lackenhof am Ötscher (XC)", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:120, longTrip:true, altMin:810, altMax:950, openKm:14, totalKm:20, kmKnown:true, style:"both", styleLbl:{ru:"Классика + Конёк",en:"Classic + Skate"}, paid:true, ticket:9, status:"open",
-   wx:{ru:"🌨️ −5…−1°C · лёгкий снег",en:"🌨️ −5…−1°C · light snow"},
-   wxSlots:[["08:00","☁️",-5,8],["10:00","🌨️",-3,9],["12:00","🌨️",-1,10],["14:00","🌨️",-2,9],["16:00","☁️",-4,8]],
-   note:{ru:"Ухоженные петли у подножия горы Эчер (~20 км). Тихо и живописно, есть прокат и лыжные школы.",en:"Well-groomed loops at the foot of Mt. Ötscher (~20 km). Quiet and scenic with rentals and ski schools."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Lackenhof+am+%C3%96tscher+Langlaufloipe", info:"https://www.oetscher.at/langlaufen"}
-];
-
-const DATA_SPA = [
-  {id:"therme_wien", name:"Therme Wien (Oberlaa)", reg:{ru:"Вена",en:"Vienna"}, drive:25, format:"family", fmtLbl:{ru:"Семейный",en:"Family"}, dayPrice:39, prices:{h3:30,eve:24,day:39}, kidPrices:{h3:20,eve:16,day:25}, shortText:{ru:"3 ч ~€30",en:"3h ~€30"}, sauna:"+€15", status:"open", chg:"ok",
-   wx:{ru:"☁️ 0…3°C · облачно",en:"☁️ 0…3°C · cloudy"},
-   wxSlots:[["08:00","☁️",0,11],["10:00","⛅",1,12],["12:00","⛅",3,13],["14:00","☁️",2,12],["16:00","☁️",1,10]],
-   chgText:{ru:"24.12 ЗАКРЫТ (31.12: 09:00–14:00)",en:"Dec 24 CLOSED (Dec 31: 09:00–14:00)"},
-   note:{ru:"Крупнейший городской термальный комплекс Европы (метро U1 Oberlaa). Горки, большая детская зона; дети от ~€20.",en:"Largest urban thermal spa in Europe (U1 Oberlaa). Slides, large kids zone; children from ~€20."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Therme+Wien+Oberlaa", info:"https://www.thermewien.at/"},
-  {id:"roemertherme", name:"Römertherme Baden", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:35, format:"family", fmtLbl:{ru:"Семейный",en:"Family"}, dayPrice:26.5, prices:{h3:21,eve:18.5,day:26.5}, kidPrices:{h3:14,eve:12,day:17}, shortText:{ru:"3 ч €21–25",en:"3h €21–25"}, sauna:"+€13.50", status:"open", chg:"",
-   wx:{ru:"☁️ 0…3°C · облачно",en:"☁️ 0…3°C · cloudy"},
-   wxSlots:[["08:00","☁️",0,10],["10:00","⛅",1,11],["12:00","⛅",3,12],["14:00","☁️",2,11],["16:00","☁️",1,9]],
-   chgText:{ru:"24.12: 09:00–16:00 · 25–26.12: 10:00–22:00",en:"Dec 24: 09:00–16:00 · Dec 25–26: 10:00–22:00"},
-   note:{ru:"Исторический комплекс с серными термальными водами, бесплатная парковка. День €26,50–31,50.",en:"Historic sulfur thermal baths with free parking. Day pass €26.50–31.50."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=R%C3%B6mertherme+Baden+bei+Wien", info:"https://www.roemertherme.at/"},
-  {id:"linsberg", name:"Linsberg Asia Hotel, Spa & Therme", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:52, format:"adults", fmtLbl:{ru:"Только 16+",en:"Adults 16+"}, dayPrice:51, prices:{h3:32,eve:37,day:51}, kidPrices:{h3:0,eve:0,day:0}, shortText:{ru:"с 16:00 ~€37",en:"from 16:00 ~€37"}, sauna:"включ.", status:"open", chg:"",
-   wx:{ru:"☁️ 0…2°C · облачно",en:"☁️ 0…2°C · cloudy"},
-   wxSlots:[["08:00","☁️",0,10],["10:00","⛅",1,11],["12:00","⛅",2,12],["14:00","☁️",2,11],["16:00","☁️",0,9]],
-   chgText:{ru:"",en:""},
-   note:{ru:"8 термальных бассейнов и 9 саун в азиатском минималистичном стиле. Полная тишина, строго 16+.",en:"8 thermal pools and 9 saunas in minimalist Asian style. Quiet retreat, strictly 16+."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Linsberg+Asia+Therme+Bad+Erlach", info:"https://www.linsbergasia.at/"},
-  {id:"stmartins", name:"St. Martins Therme & Lodge", reg:{ru:"Бургенланд",en:"Burgenland"}, drive:65, format:"family", fmtLbl:{ru:"Семейный",en:"Family"}, dayPrice:41, prices:{h3:31,eve:24.5,day:41}, kidPrices:{h3:19,eve:15,day:25}, shortText:{ru:"с 17:00 ~€24,5",en:"from 17:00 ~€24.5"}, sauna:"+€16.50", status:"open", chg:"",
-   wx:{ru:"⛅ 0…3°C · ветрено",en:"⛅ 0…3°C · breezy"},
-   wxSlots:[["08:00","☁️",0,14],["10:00","⛅",1,16],["12:00","⛅",3,17],["14:00","☁️",2,15],["16:00","☁️",1,13]],
-   chgText:{ru:"",en:""},
-   note:{ru:"6 крытых и 4 открытых бассейна, детская зона, сауны, озеро и нацпарк Seewinkel рядом.",en:"6 indoor & 4 outdoor pools, kids area, saunas, lake and Seewinkel National Park nearby."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=St.+Martins+Therme+Lodge+Frauenkirchen", info:"https://www.stmartins.at/"},
-  {id:"laa", name:"Therme Laa – Hotel & Silent Spa", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:68, format:"family", fmtLbl:{ru:"Семейный + 16+",en:"Family + 16+"}, dayPrice:42, prices:{h3:29.8,eve:25,day:42}, kidPrices:{h3:21.85,eve:18,day:28}, shortText:{ru:"3 ч ~€29,80",en:"3h ~€29.80"}, sauna:"от €14+", status:"open", chg:"",
-   wx:{ru:"☁️ −1…2°C · облачно",en:"☁️ −1…2°C · cloudy"},
-   wxSlots:[["08:00","☁️",-1,10],["10:00","☁️",0,11],["12:00","⛅",2,12],["14:00","☁️",1,11],["16:00","☁️",0,9]],
-   chgText:{ru:"",en:""},
-   note:{ru:"Солёный и термальные бассейны, водная горка 90 м, сауны (14+) и отдельный тихий премиум Silent Spa (16+).",en:"Brine & thermal pools, 90 m slide, saunas (14+) plus separate Silent Spa (16+)."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Therme+Laa+an+der+Thaya", info:"https://www.therme-laa.at/"},
-  {id:"vinospa", name:"VinoSPA Althof Retz", reg:{ru:"Нижняя Австрия",en:"Lower Austria"}, drive:82, format:"adults", fmtLbl:{ru:"Релакс (взр.)",en:"Adults relax"}, dayPrice:50, prices:{h3:35,eve:27,day:50}, kidPrices:{h3:0,eve:0,day:0}, shortText:{ru:"с 17:00 ~€27",en:"from 17:00 ~€27"}, sauna:"включ.", status:"open", chg:"",
-   wx:{ru:"☁️ −1…2°C · облачно",en:"☁️ −1…2°C · cloudy"},
-   wxSlots:[["08:00","☁️",-1,9],["10:00","⛅",0,10],["12:00","⛅",2,11],["14:00","☁️",1,10],["16:00","☁️",0,8]],
-   chgText:{ru:"",en:""},
-   note:{ru:"Камерный винный SPA-центр при отеле в регионе Вайнфиртель. DaySPA ~€50, LateSPA ~€27.",en:"Boutique wine SPA hotel in Weinviertel. DaySPA ~€50, LateSPA ~€27."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Althof+Retz+VinoSPA", info:"https://www.althof.at/"},
-  {id:"h2o", name:"H2O Hotel-Therme-Resort", reg:{ru:"Штирия",en:"Styria"}, drive:88, format:"family", fmtLbl:{ru:"Семейный",en:"Family"}, dayPrice:30, prices:{h3:25,eve:22,day:30}, kidPrices:{h3:17,eve:15,day:21}, shortText:{ru:"тариф от €25",en:"from ~€25"}, sauna:"доп.", status:"open", chg:"",
-   wx:{ru:"☁️ −1…2°C · облачно",en:"☁️ −1…2°C · cloudy"},
-   wxSlots:[["08:00","☁️",-1,8],["10:00","⛅",0,9],["12:00","⛅",2,10],["14:00","☁️",1,9],["16:00","☁️",0,8]],
-   chgText:{ru:"",en:""},
-   note:{ru:"Большой водный термальный комплекс в Бад-Вальтерсдорфе, ориентированный на семьи с детьми.",en:"Large family-focused thermal waterpark in Bad Waltersdorf."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=H2O+Hotel-Therme-Resort+Bad+Waltersdorf", info:"https://www.hoteltherme.at/"},
-  {id:"tatzmannsdorf", name:"Bad Tatzmannsdorf (AVITA Therme)", reg:{ru:"Бургенланд",en:"Burgenland"}, drive:92, format:"family", fmtLbl:{ru:"Семейный / велнес",en:"Family / wellness"}, dayPrice:40, prices:{h3:35,eve:29,day:40}, kidPrices:{h3:22,eve:18,day:26}, shortText:{ru:"от ~€35–45",en:"from ~€35–45"}, sauna:"доп.", status:"open", chg:"",
-   wx:{ru:"☁️ −1…2°C · облачно",en:"☁️ −1…2°C · cloudy"},
-   wxSlots:[["08:00","☁️",-1,9],["10:00","⛅",0,10],["12:00","⛅",2,11],["14:00","☁️",1,10],["16:00","☁️",0,8]],
-   chgText:{ru:"",en:""},
-   note:{ru:"Крупный термальный курорт в Южном Бургенланде (~116 км от Вены).",en:"Major thermal resort hub in Southern Burgenland (~116 km from Vienna)."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=AVITA+Therme+Bad+Tatzmannsdorf", info:"https://www.avita.at/"},
-  {id:"blumau", name:"Rogner Bad Blumau", reg:{ru:"Штирия",en:"Styria"}, drive:98, format:"family", fmtLbl:{ru:"Семейный / релакс",en:"Family / relax"}, dayPrice:60, prices:{h3:41,eve:48.9,day:60}, kidPrices:{h3:26,eve:30,day:38}, shortText:{ru:"с 17:00 ~€48,9",en:"from 17:00 ~€48.9"}, sauna:"включ.", status:"open", chg:"",
-   wx:{ru:"☁️ −1…2°C · облачно",en:"☁️ −1…2°C · cloudy"},
-   wxSlots:[["08:00","☁️",-1,8],["10:00","⛅",0,9],["12:00","⛅",2,10],["14:00","☁️",1,9],["16:00","☁️",0,8]],
-   chgText:{ru:"",en:""},
-   note:{ru:"Знаменитый архитектурный комплекс Хундертвассера и горячее озеро Vulkania (37°C). Выходные ~€71.",en:"Iconic Hundertwasser thermal resort with Vulkania hot spring lake (37°C). Weekends ~€71."},
-   maps:"https://www.google.com/maps/dir/?api=1&destination=Rogner+Bad+Blumau", info:"https://www.blumau.com/"}
-];
-
-const COORDS = {
-  corona:[47.5831,16.0133], moenich:[47.5303,16.0342], stuhleck:[47.5906,15.7928],
-  zauberberg:[47.6303,15.8300], annaberg:[47.8711,15.3742], puchberg:[47.7867,15.9089],
-  brunnalm:[47.6192,15.4422], hauereck:[47.4847,15.7219], niederalpl:[47.6694,15.3822],
-  gemeindealpe:[47.8139,15.2917], buergeralpe:[47.7836,15.3175], lackenhof:[47.8764,15.1619],
-  hochkar:[47.7167,14.9167],
-  wechsel:[47.5653,15.9681], feistritz:[47.5719,15.8644], rax:[47.6736,15.7208],
-  hohewand:[47.8294,16.0506], puchberg_xc:[47.7897,15.9092], moenich_xc:[47.5303,16.0342],
-  corona_xc:[47.5831,16.0133], staegyd:[47.8506,15.5608], annaberg_xc:[47.8711,15.3742],
-  mariazell_xc:[47.7867,15.2800], hochreit:[47.7478,14.8925], lackenhof_xc:[47.8764,15.1619],
-  therme_wien:[48.1448,16.4017], roemertherme:[48.0061,16.2356], linsberg:[47.7214,16.2242],
-  stmartins:[47.8275,16.9242], laa:[48.7244,16.3853], vinospa:[48.7586,15.9522],
-  h2o:[47.1525,16.0114], tatzmannsdorf:[47.3358,16.2267], blumau:[47.1194,16.0522]
 };
 
 function wmoInfo(code) {
@@ -515,6 +291,7 @@ function wmoInfo(code) {
   return ["☁️", "облачно", "cloudy"];
 }
 
+let liveWxStatus = "";
 async function refreshLiveWeather() {
   const todayIso = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Vienna" });
   const targetHours = ["08:00", "10:00", "12:00", "14:00", "16:00"];
@@ -522,9 +299,8 @@ async function refreshLiveWeather() {
   let updated = 0;
 
   await Promise.allSettled(allItems.map(async (item) => {
-    const coord = COORDS[item.id];
-    if (!coord) return;
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${coord[0]}&longitude=${coord[1]}&hourly=temperature_2m,weathercode,windspeed_10m&timezone=Europe%2FVienna&start_date=${todayIso}&end_date=${todayIso}`;
+    if (item.lat === undefined || item.lon === undefined) return;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${item.lat}&longitude=${item.lon}&hourly=temperature_2m,weathercode,windspeed_10m&timezone=Europe%2FVienna&start_date=${todayIso}&end_date=${todayIso}`;
     try {
       const res = await fetch(url);
       if (!res.ok) return;
@@ -557,11 +333,8 @@ async function refreshLiveWeather() {
   }));
 
   if (updated > 0) {
-    const nowStr = new Date().toLocaleTimeString("de-AT", {
-      timeZone: "Europe/Vienna", hour: "2-digit", minute: "2-digit"
-    });
-    I18N.ru.upd = `Обновлено: ${UPDATED_AT.ru} · v3.9 (погода live: ${nowStr} CET · ${updated}/34)`;
-    I18N.en.upd = `Updated: ${UPDATED_AT.en} · v3.9 (weather live: ${nowStr} CET · ${updated}/34)`;
+    const nowStr = new Date().toLocaleTimeString("de-AT", { timeZone: "Europe/Vienna", hour: "2-digit", minute: "2-digit" });
+    liveWxStatus = ` (live: ${nowStr} CET · ${updated}/${allItems.length})`;
     render();
   }
 }
@@ -576,12 +349,10 @@ if (st.theme) document.documentElement.setAttribute("data-theme", st.theme);
 let menuOpen = false;
 function setMenuOpen(v) {
   menuOpen = v;
-  const nav = $("famNav");
-  nav.classList.toggle("open", menuOpen);
+  $("famNav").classList.toggle("open", menuOpen);
   const L = I18N[st.lang];
-  const btn = $("famToggle");
-  btn.setAttribute("aria-expanded", String(menuOpen));
-  btn.textContent = menuOpen ? L.filtersClose : L.filtersOpen;
+  $("famToggle").setAttribute("aria-expanded", String(menuOpen));
+  $("famToggle").textContent = menuOpen ? L.filtersClose : L.filtersOpen;
 }
 function closeMenuIfOpen() { if (menuOpen) setMenuOpen(false); }
 
@@ -616,7 +387,6 @@ function updateSummary(L) {
     const sortMap = {drive:L.sDrive, km:L.xcSortKm, alt:L.sAlt};
     $("famSummary").textContent = [st.lang==="ru"?"🎿 Беговые":"🎿 Cross-country", styleMap[st.xcStyle], entryMap[st.xcEntry], sortMap[st.xcSort]].join(" · ");
   } else {
-    const fmtMap = {all:L.spaAll, family:L.spaFamily, adults:L.spaAdults};
     const durMap = {h3:L.spaDur3h, eve:L.spaDurEve, day:L.spaDurDay};
     const sortMap = {drive:L.sDrive, price:L.sPrice};
     $("famSummary").textContent = [st.lang==="ru"?"♨️ SPA / Термы":"♨️ SPA / Thermal", `${st.a}+${st.k}+${st.s}`, durMap[st.spaDur]||L.spaDurDay, sortMap[st.spaSort]].join(" · ");
@@ -698,6 +468,7 @@ function renderFilters(L) {
 }
 
 function render() {
+  if (!DATA_DL.length && !DATA_XC.length && !DATA_SPA.length) return;
   const L = I18N[st.lang];
   const mUnit = st.lang==="ru"?"м":"m";
   document.documentElement.lang = st.lang;
@@ -705,17 +476,19 @@ function render() {
   $("langRu").classList.toggle("active", st.lang==="ru");
   $("langEn").classList.toggle("active", st.lang==="en");
   $("themeBtn").textContent = st.theme==="dark" ? "☀️" : "🌙";
-  $("upd").textContent = L.upd;
-  $("verPill").textContent = VERSION;
+  const prefixUpd = st.lang==="ru" ? "Обновлено: " : "Updated: ";
+  $("upd").textContent = `${prefixUpd}${META.updatedAt[st.lang]} · ${META.version}${liveWxStatus}`;
+  $("verPill").textContent = META.version;
   $("tabDl").textContent = L.tabDl;
   $("tabXc").textContent = L.tabXc;
   $("tabSpa").textContent = L.tabSpa;
   $("tabDl").classList.toggle("active", st.mode==="dl");
   $("tabXc").classList.toggle("active", st.mode==="xc");
   $("tabSpa").classList.toggle("active", st.mode==="spa");
-  $("foot").textContent = L.foot;
+  $("foot").textContent = `${META.version} · ${META.updatedAt[st.lang]} (34: 13 DL + 12 XC + 9 SPA)`;
   $("foot2").textContent = L.foot2;
   $("famToggle").textContent = menuOpen ? L.filtersClose : L.filtersOpen;
+  document.title = `Зимний отдых рядом с Веной / Winter Near Vienna — ${META.version} (${META.updatedIso})`;
 
   renderFilters(L);
   updateSummary(L);
@@ -745,7 +518,7 @@ function render() {
       const pct = r.lifts ? Math.round(r.open/r.lifts*100) : 0;
       const f = fam(r), tot = f + persons()*KC;
       const chgCls = r.chg==="ok"?"chg-ok":r.chg==="bad"?"chg-bad":r.chg?"chg":"";
-      const ctxt = r.chgText[st.lang];
+      const ctxt = r.chgText ? r.chgText[st.lang] : "";
       return `<article class="c ${r.longTrip?"longtrip":""} ${chgCls} ${r.status!=="open"?"off":""}">
         <div class="top">
           <div>
@@ -875,13 +648,8 @@ function render() {
       [cheapest ? eur(spaFamTotal(cheapest)) : "—", L.kpiSpaCheap(cheapest ? cheapest.name.split(" (")[0] : "—")]
     ].map(([v,l]) => `<div class="kpi"><div class="big">${esc(v)}</div><span>${esc(l)}</span></div>`).join("");
 
-    const filtered = DATA_SPA.filter(r => {
-      if (st.spaFmt !== "all" && r.format !== st.spaFmt) return false;
-      return true;
-    }).sort((x,y) => {
-      if (st.spaSort === "price") return spaFamTotal(x) - spaFamTotal(y);
-      return x.drive - y.drive;
-    });
+    const filtered = DATA_SPA.filter(r => st.spaFmt === "all" || r.format === st.spaFmt)
+      .sort((x,y) => st.spaSort === "price" ? spaFamTotal(x) - spaFamTotal(y) : x.drive - y.drive);
 
     $("list").innerHTML = filtered.map(r => {
       const [cls,lab] = L.st[r.status];
@@ -949,8 +717,23 @@ $("themeBtn").addEventListener("click", () => {
   render();
 });
 
-render();
-refreshLiveWeather();
+async function boot() {
+  try {
+    const res = await fetch("data.json?t=" + Date.now());
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const json = await res.json();
+    META = json.meta || META;
+    DATA_DL = json.dl || [];
+    DATA_XC = json.xc || [];
+    DATA_SPA = json.spa || [];
+    render();
+    refreshLiveWeather();
+  } catch (err) {
+    $("list").innerHTML = `<div class="loading">Не удалось загрузить <b>data.json</b> (${esc(err.message)}). Убедитесь, что файл лежит рядом с index.html.</div>`;
+  }
+}
+
+boot();
 </script>
 </body>
 </html>

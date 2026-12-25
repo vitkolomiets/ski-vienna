@@ -1,21 +1,16 @@
 #!/usr/bin/env python3
 """
-Maximum-coverage autonomous daily updater for Vienna Winter Dashboard (index.html v3.9+).
+Data-driven daily updater for Vienna Winter Dashboard (v4.1).
+Reads and writes ONLY data.json (clean separation of data from index.html).
 
-Uses BeautifulSoup4 (if installed, with graceful regex fallback) to extract:
-  1. Header & footer date/time (<title>, UPDATED_AT, footer) — version-agnostic (any v3.x).
-  2. Live daytime (08:00-16:00) weather from Open-Meteo for ALL 34 locations:
-       - 13 Downhill resorts (DATA_DL)
-       - 12 Cross-Country trails (DATA_XC)
-       -  9 SPA / Thermal baths (DATA_SPA)
-  3. Downhill resorts (DATA_DL):
-       - snowM (mountain cm), snowV (valley cm), open lifts, total lifts, status
-       - Multi-strategy extraction from bergfex.com (CSS/label/table/text via BeautifulSoup)
-       - Automatic seasonal/holiday status, prices & bilingual chgText rules WITH (DD.MM) date prefix.
-  4. Cross-Country trails (DATA_XC):
-       - openKm & status from bergfex.com (/langlaufen/) using BeautifulSoup
-  5. SPA / Thermal baths (DATA_SPA):
-       - Automatic holiday schedules, open/closed status, chg & chgText rules WITH (DD.MM) date prefix.
+Updates automatically on every run:
+  1. meta.updatedAt (RU/EN) & meta.updatedIso (Europe/Vienna).
+  2. Live daytime (08:00-16:00) weather from Open-Meteo for ALL 34 locations.
+  3. Downhill resorts (dl): snowM, snowV, open, lifts, status from bergfex.com
+     using BeautifulSoup4 (with regex fallback).
+  4. Cross-Country trails (xc): openKm from bergfex.com (/langlaufen/).
+  5. Calendar & text rules: builds fresh chgText WITH (DD.MM) prefix and rebuilds
+     note from live stats + baseNote so stale dates like "Dec 24" never persist.
 """
 
 import json
@@ -31,51 +26,9 @@ try:
 except ImportError:
     HAS_BS4 = False
 
-INDEX_FILE = "index.html"
+DATA_FILE = "data.json"
 TZ = ZoneInfo("Europe/Vienna")
 
-# Coordinates (lat, lon) for ALL 34 locations
-ALL_COORDS = {
-    # 13 Downhill resorts (DATA_DL)
-    "corona": (47.5831, 16.0133),
-    "moenich": (47.5303, 16.0342),
-    "stuhleck": (47.5906, 15.7928),
-    "zauberberg": (47.6303, 15.8300),
-    "annaberg": (47.8711, 15.3742),
-    "puchberg": (47.7867, 15.9089),
-    "brunnalm": (47.6192, 15.4422),
-    "hauereck": (47.4847, 15.7219),
-    "niederalpl": (47.6694, 15.3822),
-    "gemeindealpe": (47.8139, 15.2917),
-    "buergeralpe": (47.7836, 15.3175),
-    "lackenhof": (47.8764, 15.1619),
-    "hochkar": (47.7167, 14.9167),
-    # 12 Cross-Country trails (DATA_XC)
-    "wechsel": (47.5653, 15.9681),
-    "feistritz": (47.5719, 15.8644),
-    "rax": (47.6736, 15.7208),
-    "hohewand": (47.8294, 16.0506),
-    "puchberg_xc": (47.7897, 15.9092),
-    "moenich_xc": (47.5303, 16.0342),
-    "corona_xc": (47.5831, 16.0133),
-    "staegyd": (47.8506, 15.5608),
-    "annaberg_xc": (47.8711, 15.3742),
-    "mariazell_xc": (47.7867, 15.2800),
-    "hochreit": (47.7478, 14.8925),
-    "lackenhof_xc": (47.8764, 15.1619),
-    # 9 SPA / Thermal baths (DATA_SPA)
-    "therme_wien": (48.1448, 16.4017),
-    "roemertherme": (48.0061, 16.2356),
-    "linsberg": (47.7214, 16.2242),
-    "stmartins": (47.8275, 16.9242),
-    "laa": (48.7244, 16.3853),
-    "vinospa": (48.7586, 15.9522),
-    "h2o": (47.1525, 16.0114),
-    "tatzmannsdorf": (47.3358, 16.2267),
-    "blumau": (47.1194, 16.0522),
-}
-
-# Live snow-report pages for all 13 Downhill resorts (including Puchberg)
 SNOW_URLS_DL = {
     "stuhleck": "https://www.bergfex.com/stuhleck/schneebericht/",
     "moenich": "https://www.bergfex.com/moenichkirchen-mariensee/schneebericht/",
@@ -92,7 +45,6 @@ SNOW_URLS_DL = {
     "puchberg": "https://www.bergfex.com/puchberg-schneeberg/schneebericht/",
 }
 
-# Live trail-status pages for Cross-Country (DATA_XC)
 SNOW_URLS_XC = {
     "wechsel": "https://www.bergfex.com/wechsel-semmering/langlaufen/",
     "feistritz": "https://www.bergfex.com/wechsel-semmering/langlaufen/",
@@ -113,8 +65,7 @@ RU_MONTHS = ["", "января", "февраля", "марта", "апреля",
 BROWSER_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/131.0.0.0 Safari/537.36"
+        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     ),
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "de-AT,de;q=0.9,en;q=0.8",
@@ -122,7 +73,6 @@ BROWSER_HEADERS = {
 
 
 def fetch_html(url: str, timeout: int = 15, retries: int = 2) -> str:
-    """Fetch a webpage with browser-like headers and simple retry."""
     last_err = None
     for attempt in range(retries + 1):
         try:
@@ -160,7 +110,7 @@ def fetch_weather(lat: float, lon: float, today_iso: str):
         f"&timezone=Europe%2FVienna"
         f"&start_date={today_iso}&end_date={today_iso}"
     )
-    req = urllib.request.Request(url, headers={"User-Agent": "vienna-winter-dashboard/3.9"})
+    req = urllib.request.Request(url, headers={"User-Agent": "vienna-winter-dashboard/4.1"})
     with urllib.request.urlopen(req, timeout=15) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     hourly = data["hourly"]
@@ -172,9 +122,7 @@ def fetch_weather(lat: float, lon: float, today_iso: str):
         key = f"{today_iso}T{hr}"
         if key in times:
             idx = times.index(key)
-            t = round(temps[idx])
-            w = round(winds[idx])
-            c = int(codes[idx])
+            t, w, c = round(temps[idx]), round(winds[idx]), int(codes[idx])
             ic, _, _ = wmo_to_icon_ru_en(c)
             slots.append([hr, ic, t, w])
             t_list.append(t)
@@ -195,12 +143,7 @@ def fetch_weather(lat: float, lon: float, today_iso: str):
 
 
 def parse_snow_dl(page: str) -> dict:
-    """
-    Extract snowM, snowV, open, lifts from a bergfex snow-report page.
-    Uses BeautifulSoup structural parsing first, then regex fallback.
-    """
     res = {}
-
     if HAS_BS4:
         soup = BeautifulSoup(page, "html.parser")
         for dt in soup.find_all("dt"):
@@ -208,24 +151,23 @@ def parse_snow_dl(page: str) -> dict:
             dd = dt.find_next_sibling("dd")
             if not dd:
                 continue
-            val_text = dd.get_text(" ", strip=True)
+            val = dd.get_text(" ", strip=True)
             if "berg" in label or "mountain" in label:
-                m = re.search(r"(\d{1,3})\s*cm", val_text, re.IGNORECASE)
+                m = re.search(r"(\d{1,3})\s*cm", val, re.IGNORECASE)
                 if m:
                     res["snowM"] = int(m.group(1))
             elif "tal" in label or "valley" in label:
-                m = re.search(r"(\d{1,3})\s*cm", val_text, re.IGNORECASE)
+                m = re.search(r"(\d{1,3})\s*cm", val, re.IGNORECASE)
                 if m:
                     res["snowV"] = int(m.group(1))
             elif "lift" in label or "anlage" in label:
-                m = re.search(r"(\d{1,2})\s*(?:/|von|of)\s*(\d{1,2})", val_text, re.IGNORECASE)
+                m = re.search(r"(\d{1,2})\s*(?:/|von|of)\s*(\d{1,2})", val, re.IGNORECASE)
                 if m:
                     res["open"] = int(m.group(1))
                     res["lifts"] = int(m.group(2))
         text = soup.get_text(" ", strip=True)
     else:
-        text = re.sub(r"<[^>]+>", " ", page)
-        text = re.sub(r"\s+", " ", text)
+        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
 
     if "snowM" not in res:
         m = re.search(r"(?:Berg|Mountain)[^0-9]{0,25}(\d{1,3})\s*cm", text, re.IGNORECASE)
@@ -240,19 +182,14 @@ def parse_snow_dl(page: str) -> dict:
         if m:
             res["open"] = int(m.group(1))
             res["lifts"] = int(m.group(2))
-
     return res
 
 
 def parse_km_xc(page: str) -> dict:
-    """Extract openKm from a bergfex cross-country page."""
     if HAS_BS4:
-        soup = BeautifulSoup(page, "html.parser")
-        text = soup.get_text(" ", strip=True)
+        text = BeautifulSoup(page, "html.parser").get_text(" ", strip=True)
     else:
-        text = re.sub(r"<[^>]+>", " ", page)
-        text = re.sub(r"\s+", " ", text)
-
+        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
     m = re.search(r"(?:Loipen|Gesamt|Total|Trails)[^0-9]{0,30}(\d{1,3}(?:[.,]\d)?)\s*(?:/|von|of)\s*(\d{1,3})\s*km", text, re.IGNORECASE)
     if not m:
         m = re.search(r"(\d{1,3}(?:[.,]\d)?)\s*(?:/|von|of)\s*(\d{1,3})\s*km", text, re.IGNORECASE)
@@ -261,104 +198,75 @@ def parse_km_xc(page: str) -> dict:
     return {}
 
 
-def update_item_weather(html: str, item_id: str, slots, wx_ru: str, wx_en: str) -> str:
-    slots_js = json.dumps(slots, ensure_ascii=False)
-    wx_js = f'wx:{{ru:{json.dumps(wx_ru, ensure_ascii=False)},en:{json.dumps(wx_en, ensure_ascii=False)}}}'
-    pattern = re.compile(
-        rf'(\{{id:"{re.escape(item_id)}".*?)(wx:\{{ru:"[^"]*",en:"[^"]*"\}})(,\s*wxSlots:\[\[.*?\]\])',
-        re.DOTALL
-    )
-    return pattern.sub(rf'\1{wx_js},\n   wxSlots:{slots_js}', html, count=1)
-
-
-def update_item_field(html: str, item_id: str, field: str, value) -> str:
-    pattern = re.compile(
-        rf'(\{{id:"{re.escape(item_id)}".*?\b{field}:)(-?\d+(?:\.\d+)?|"[^"]*")',
-        re.DOTALL
-    )
-    val_str = json.dumps(value, ensure_ascii=False) if isinstance(value, str) else str(value)
-    return pattern.sub(rf'\g<1>{val_str}', html, count=1)
-
-
-def update_item_bilingual(html: str, item_id: str, field: str, ru_text: str, en_text: str) -> str:
-    js_obj = f'{{ru:{json.dumps(ru_text, ensure_ascii=False)},en:{json.dumps(en_text, ensure_ascii=False)}}}'
-    pattern = re.compile(
-        rf'(\{{id:"{re.escape(item_id)}".*?\b{field}:)\{{ru:"[^"]*",en:"[^"]*"\}}',
-        re.DOTALL
-    )
-    return pattern.sub(rf'\g<1>{js_obj}', html, count=1)
-
-
-def apply_calendar_and_text_rules(html: str, now: datetime) -> str:
-    """Automatically update holiday/seasonal statuses, prices AND chgText WITH (DD.MM) date prefix."""
+def apply_rules(data: dict, now: datetime):
     d = (now.month, now.day)
     tag = f"({now.day:02d}.{now.month:02d}) "
 
-    # --- DOWNHILL (DATA_DL) ---
-    if d == (12, 24):
-        for rid in ("stuhleck", "moenich", "annaberg", "lackenhof", "hochkar"):
-            html = update_item_field(html, rid, "chg", "bad")
-            html = update_item_bilingual(
-                html, rid, "chgText",
-                f"{tag}Сокращённый день до 14:00",
-                f"{tag}Holiday hours until 14:00"
-            )
-    elif d >= (12, 25):
-        html = update_item_field(html, "stuhleck", "chg", "")
-        html = update_item_bilingual(html, "stuhleck", "chgText", f"{tag}Обычный режим: 08:30–16:00", f"{tag}Regular hours: 08:30–16:00")
-        html = update_item_field(html, "annaberg", "chg", "")
-        html = update_item_bilingual(html, "annaberg", "chgText", f"{tag}Обычный режим: 09:00–16:00", f"{tag}Regular hours: 09:00–16:00")
-        html = update_item_field(html, "moenich", "chg", "")
-        html = update_item_bilingual(html, "moenich", "chgText", f"{tag}Обычный режим: 09:00–16:00", f"{tag}Regular hours: 09:00–16:00")
-        html = update_item_field(html, "gemeindealpe", "adult", 53)
-        html = update_item_field(html, "gemeindealpe", "chg", "")
-        html = update_item_bilingual(
-            html, "gemeindealpe", "chgText",
-            f"{tag}Пиковый сезон (Hauptsaison): €53 взр. / €25 реб.",
-            f"{tag}Peak season (Hauptsaison): €53 adult / €25 child"
-        )
-        html = update_item_field(html, "lackenhof", "child", 22)
-        html = update_item_field(html, "lackenhof", "chg", "ok")
-        html = update_item_bilingual(html, "lackenhof", "chgText", f"{tag}Обычный режим: 09:00–16:00 (€38/€22)", f"{tag}Regular hours: 09:00–16:00 (€38/€22)")
-        html = update_item_field(html, "hochkar", "child", 24)
-        html = update_item_field(html, "hochkar", "chg", "ok")
-        html = update_item_bilingual(html, "hochkar", "chgText", f"{tag}Обычный режим: 09:00–16:00 (€42/€24)", f"{tag}Regular hours: 09:00–16:00 (€42/€24)")
+    # Downhill rules
+    for r in data["dl"]:
+        rid = r["id"]
+        if d == (12, 24) and rid in ("stuhleck", "moenich", "annaberg", "lackenhof", "hochkar"):
+            r["chg"] = "bad"
+            r["chgText"] = {"ru": f"{tag}Сокращённый день до 14:00", "en": f"{tag}Holiday hours until 14:00"}
+        elif d >= (12, 25):
+            r["chg"] = ""
+            if rid == "stuhleck":
+                r["chgText"] = {"ru": f"{tag}Обычный режим: 08:30–16:00", "en": f"{tag}Regular hours: 08:30–16:00"}
+            elif rid in ("annaberg", "moenich"):
+                r["chgText"] = {"ru": f"{tag}Обычный режим: 09:00–16:00", "en": f"{tag}Regular hours: 09:00–16:00"}
+            elif rid == "gemeindealpe":
+                r["adult"] = 53
+                r["chgText"] = {"ru": f"{tag}Пиковый сезон (Hauptsaison): €53 взр. / €25 реб.", "en": f"{tag}Peak season (Hauptsaison): €53 adult / €25 child"}
+            elif rid == "lackenhof":
+                r["child"] = 22
+                r["chg"] = "ok"
+                r["chgText"] = {"ru": f"{tag}Обычный режим: 09:00–16:00 (€38/€22)", "en": f"{tag}Regular hours: 09:00–16:00 (€38/€22)"}
+            elif rid == "hochkar":
+                r["child"] = 24
+                r["chg"] = "ok"
+                r["chgText"] = {"ru": f"{tag}Обычный режим: 09:00–16:00 (€42/€24)", "en": f"{tag}Regular hours: 09:00–16:00 (€42/€24)"}
+            elif rid == "buergeralpe":
+                if d >= (12, 26) or now.month in (1, 2, 3):
+                    r["status"] = "open"
+                    r["chg"] = "ok"
+                    r["chgText"] = {"ru": f"{tag}Открыт ежедневно (зима 2026/27)", "en": f"{tag}Open daily (winter 2026/27)"}
+                else:
+                    r["chgText"] = {"ru": f"{tag}Ежедневное катание стартует 26 дек", "en": f"{tag}Daily skiing starts Dec 26"}
 
-    if d >= (12, 26) or now.month in (1, 2, 3):
-        html = update_item_field(html, "buergeralpe", "status", "open")
-        html = update_item_field(html, "buergeralpe", "chg", "ok")
-        html = update_item_bilingual(html, "buergeralpe", "chgText", f"{tag}Открыт ежедневно (зима 2026/27)", f"{tag}Open daily (winter 2026/27)")
-    else:
-        html = update_item_bilingual(html, "buergeralpe", "chgText", f"{tag}Ежедневное катание стартует 26 дек", f"{tag}Daily skiing starts Dec 26")
+        # Always rebuild note from live stats + baseNote (never keeps stale dates)
+        if "baseNote" in r:
+            r["note"] = {
+                "ru": f"{r['open']}/{r['lifts']} подъёмников, снег {r['snowM']}/{r['snowV']} см. {r['baseNote']['ru']}",
+                "en": f"{r['open']}/{r['lifts']} lifts, snow {r['snowM']}/{r['snowV']} cm. {r['baseNote']['en']}"
+            }
 
-    # --- SPA / THERMAL (DATA_SPA) ---
-    if d == (12, 24):
-        html = update_item_field(html, "therme_wien", "status", "closed")
-        html = update_item_field(html, "therme_wien", "chg", "bad")
-        html = update_item_bilingual(html, "therme_wien", "chgText", f"{tag}ЗАКРЫТ (31.12: 09:00–14:00)", f"{tag}CLOSED (Dec 31: 09:00–14:00)")
-        html = update_item_bilingual(html, "roemertherme", "chgText", f"{tag}09:00–16:00 · 25–26.12: 10:00–22:00", f"{tag}09:00–16:00 · Dec 25–26: 10:00–22:00")
-    elif d in ((12, 25), (12, 26)):
-        html = update_item_field(html, "therme_wien", "status", "open")
-        html = update_item_field(html, "therme_wien", "chg", "ok")
-        html = update_item_bilingual(html, "therme_wien", "chgText", f"{tag}Открыт в праздничном режиме", f"{tag}Open for holiday hours")
-        html = update_item_bilingual(html, "roemertherme", "chgText", f"{tag}Праздничный режим: 10:00–22:00", f"{tag}Holiday hours: 10:00–22:00")
-    elif d == (12, 31):
-        html = update_item_field(html, "therme_wien", "status", "open")
-        html = update_item_field(html, "therme_wien", "chg", "")
-        html = update_item_bilingual(html, "therme_wien", "chgText", f"{tag}09:00–14:00 (последний вход 11:00)", f"{tag}09:00–14:00 (last entry 11:00)")
-        html = update_item_bilingual(html, "roemertherme", "chgText", f"{tag}09:00–18:00", f"{tag}09:00–18:00")
-    elif d == (1, 1):
-        html = update_item_field(html, "therme_wien", "status", "open")
-        html = update_item_field(html, "therme_wien", "chg", "")
-        html = update_item_bilingual(html, "roemertherme", "chgText", f"{tag}14:00–22:00", f"{tag}14:00–22:00")
-        html = update_item_bilingual(html, "therme_wien", "chgText", f"{tag}Обычный режим (проверяйте онлайн)", f"{tag}Regular hours (check online)")
-    else:
-        html = update_item_field(html, "therme_wien", "status", "open")
-        html = update_item_field(html, "therme_wien", "chg", "")
-        html = update_item_bilingual(html, "therme_wien", "chgText", f"{tag}Обычный режим", f"{tag}Regular hours")
-        html = update_item_bilingual(html, "roemertherme", "chgText", f"{tag}Обычный режим", f"{tag}Regular hours")
-
-    return html
+    # SPA rules
+    for r in data["spa"]:
+        rid = r["id"]
+        if rid == "therme_wien":
+            if d == (12, 24):
+                r["status"], r["chg"] = "closed", "bad"
+                r["chgText"] = {"ru": f"{tag}ЗАКРЫТ (31.12: 09:00–14:00)", "en": f"{tag}CLOSED (Dec 31: 09:00–14:00)"}
+            elif d in ((12, 25), (12, 26)):
+                r["status"], r["chg"] = "open", "ok"
+                r["chgText"] = {"ru": f"{tag}Открыт в праздничном режиме", "en": f"{tag}Open for holiday hours"}
+            elif d == (12, 31):
+                r["status"], r["chg"] = "open", ""
+                r["chgText"] = {"ru": f"{tag}09:00–14:00 (последний вход 11:00)", "en": f"{tag}09:00–14:00 (last entry 11:00)"}
+            else:
+                r["status"], r["chg"] = "open", ""
+                r["chgText"] = {"ru": f"{tag}Обычный режим", "en": f"{tag}Regular hours"}
+        elif rid == "roemertherme":
+            if d == (12, 24):
+                r["chgText"] = {"ru": f"{tag}09:00–16:00 · 25–26.12: 10:00–22:00", "en": f"{tag}09:00–16:00 · Dec 25–26: 10:00–22:00"}
+            elif d in ((12, 25), (12, 26)):
+                r["chgText"] = {"ru": f"{tag}Праздничный режим: 10:00–22:00", "en": f"{tag}Holiday hours: 10:00–22:00"}
+            elif d == (12, 31):
+                r["chgText"] = {"ru": f"{tag}09:00–18:00", "en": f"{tag}09:00–18:00"}
+            elif d == (1, 1):
+                r["chgText"] = {"ru": f"{tag}14:00–22:00", "en": f"{tag}14:00–22:00"}
+            else:
+                r["chgText"] = {"ru": f"{tag}Обычный режим", "en": f"{tag}Regular hours"}
 
 
 def main():
@@ -368,100 +276,82 @@ def main():
     ru_date = f"{RU_WEEKDAYS[now.weekday()]}, {now.day} {RU_MONTHS[now.month]} {now.year}, {time_str}"
     en_date = f"{now.strftime('%A, %B')} {now.day}, {now.year}, {time_str}"
 
-    print(f"Parser mode: {'BeautifulSoup4 + regex fallback' if HAS_BS4 else 'regex fallback only (pip install beautifulsoup4 recommended)'}")
+    print(f"Parser mode: {'BeautifulSoup4 + regex fallback' if HAS_BS4 else 'regex fallback only'}")
 
-    with open(INDEX_FILE, "r", encoding="utf-8") as f:
-        html = f.read()
+    with open(DATA_FILE, "r", encoding="utf-8") as f:
+        data = json.load(f)
 
-    # 1. Universal version-agnostic header & footer date/time update
-    html = re.sub(
-        r'— (v[\d.]+)\s*\(\d{4}-\d{2}-\d{2}[^)]*\)',
-        rf'— \1 ({today_iso} {time_str})',
-        html
-    )
-    html = re.sub(
-        r'const UPDATED_AT = \{\s*ru:\s*"[^"]*",\s*en:\s*"[^"]*"\s*\};',
-        f'const UPDATED_AT = {{\n  ru: "{ru_date}",\n  en: "{en_date}"\n}};',
-        html
-    )
-    html = re.sub(
-        r'Данные на \d+ [а-яё]+ \d{4}, \d{2}:\d{2} CET',
-        f'Данные на {now.day} {RU_MONTHS[now.month]} {now.year}, {time_str}',
-        html
-    )
-    html = re.sub(
-        r'Data for [A-Za-z]+ \d+, \d{4}, \d{2}:\d{2} CET',
-        f'Data for {now.strftime("%B")} {now.day}, {now.year}, {time_str}',
-        html
-    )
+    data["meta"]["updatedIso"] = f"{today_iso} {time_str}"
+    data["meta"]["updatedAt"] = {"ru": ru_date, "en": en_date}
 
-    # 2. Automatic calendar, tariff & text rules WITH (DD.MM) date prefix across Downhill + SPA
-    html = apply_calendar_and_text_rules(html, now)
-
-    # 3. Live weather for ALL 34 locations (DL + XC + SPA)
+    # 1. Live weather for all 34 locations
     wx_ok = 0
-    for item_id, (lat, lon) in ALL_COORDS.items():
-        try:
-            slots, wx_ru, wx_en = fetch_weather(lat, lon, today_iso)
-            if slots:
-                new_html = update_item_weather(html, item_id, slots, wx_ru, wx_en)
-                if new_html != html:
-                    html = new_html
+    for section in ("dl", "xc", "spa"):
+        for r in data[section]:
+            try:
+                slots, wx_ru, wx_en = fetch_weather(r["lat"], r["lon"], today_iso)
+                if slots:
+                    r["wxSlots"] = slots
+                    r["wx"] = {"ru": wx_ru, "en": wx_en}
                     wx_ok += 1
-                print(f"[WX OK] {item_id}: {wx_en}")
-        except Exception as e:
-            print(f"[WX WARN] {item_id}: {e}")
+                    print(f"[WX OK] {r['id']}: {wx_en}")
+            except Exception as e:
+                print(f"[WX WARN] {r['id']}: {e}")
 
-    # 4. Cache fetched pages so shared URLs (e.g. wechsel-semmering) are downloaded only once
+    # 2. Fetch shared bergfex pages once
     page_cache = {}
-
     def get_page(url: str) -> str:
         if url not in page_cache:
             page_cache[url] = fetch_html(url)
             time.sleep(0.6)
         return page_cache[url]
 
-    # 5. Downhill snow depth & lift status (all 13 resorts)
+    # 3. Downhill snow & lifts
     dl_ok = 0
-    for item_id, url in SNOW_URLS_DL.items():
+    for r in data["dl"]:
+        url = SNOW_URLS_DL.get(r["id"])
+        if not url:
+            continue
         try:
             info = parse_snow_dl(get_page(url))
             if info:
                 for k in ("snowM", "snowV", "open", "lifts"):
                     if k in info:
-                        html = update_item_field(html, item_id, k, info[k])
+                        r[k] = info[k]
                 if "open" in info:
-                    html = update_item_field(html, item_id, "status", "open" if info["open"] > 0 else "closed")
+                    r["status"] = "open" if info["open"] > 0 else "closed"
                 dl_ok += 1
-                print(f"[DL SNOW OK] {item_id}: {info}")
+                print(f"[DL SNOW OK] {r['id']}: {info}")
             else:
-                print(f"[DL SNOW SKIP] {item_id} (no match in page)")
+                print(f"[DL SNOW SKIP] {r['id']}")
         except Exception as e:
-            print(f"[DL SNOW WARN] {item_id}: {e}")
+            print(f"[DL SNOW WARN] {r['id']}: {e}")
 
-    # 6. Cross-Country open km (10 trails sharing regional pages)
+    # 4. Cross-country open km
     xc_ok = 0
-    for item_id, url in SNOW_URLS_XC.items():
+    for r in data["xc"]:
+        url = SNOW_URLS_XC.get(r["id"])
+        if not url:
+            continue
         try:
             info = parse_km_xc(get_page(url))
             if info and "openKm" in info:
-                html = update_item_field(html, item_id, "openKm", info["openKm"])
+                r["openKm"] = info["openKm"]
+                r["kmKnown"] = True
                 xc_ok += 1
-                print(f"[XC KM OK] {item_id}: {info}")
+                print(f"[XC KM OK] {r['id']}: {info}")
             else:
-                print(f"[XC KM SKIP] {item_id} (no match in page)")
+                print(f"[XC KM SKIP] {r['id']}")
         except Exception as e:
-            print(f"[XC KM WARN] {item_id}: {e}")
+            print(f"[XC KM WARN] {r['id']}: {e}")
 
-    with open(INDEX_FILE, "w", encoding="utf-8") as f:
-        f.write(html)
+    # 5. Apply calendar/text rules & rebuild notes
+    apply_rules(data, now)
 
-    print(
-        f"Done. Date: {today_iso} {time_str} | "
-        f"Weather: {wx_ok}/{len(ALL_COORDS)} | "
-        f"DL snow/lifts: {dl_ok}/{len(SNOW_URLS_DL)} | "
-        f"XC open km: {xc_ok}/{len(SNOW_URLS_XC)}"
-    )
+    with open(DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+    print(f"Done. Date: {today_iso} {time_str} | Weather: {wx_ok}/34 | DL snow/lifts: {dl_ok}/13 | XC open km: {xc_ok}/10")
 
 
 if __name__ == "__main__":
