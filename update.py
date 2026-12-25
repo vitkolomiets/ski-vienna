@@ -11,11 +11,11 @@ Uses BeautifulSoup4 (if installed, with graceful regex fallback) to extract:
   3. Downhill resorts (DATA_DL):
        - snowM (mountain cm), snowV (valley cm), open lifts, total lifts, status
        - Multi-strategy extraction from bergfex.com (CSS/label/table/text via BeautifulSoup)
-       - Automatic seasonal/holiday status, prices & bilingual chgText rules.
+       - Automatic seasonal/holiday status, prices & bilingual chgText rules WITH (DD.MM) date prefix.
   4. Cross-Country trails (DATA_XC):
        - openKm & status from bergfex.com (/langlaufen/) using BeautifulSoup
   5. SPA / Thermal baths (DATA_SPA):
-       - Automatic holiday schedules, open/closed status, chg & chgText rules.
+       - Automatic holiday schedules, open/closed status, chg & chgText rules WITH (DD.MM) date prefix.
 """
 
 import json
@@ -203,7 +203,6 @@ def parse_snow_dl(page: str) -> dict:
 
     if HAS_BS4:
         soup = BeautifulSoup(page, "html.parser")
-        # 1. Inspect <dl>/<dt>/<dd> pairs (standard bergfex layout)
         for dt in soup.find_all("dt"):
             label = dt.get_text(" ", strip=True).lower()
             dd = dt.find_next_sibling("dd")
@@ -223,8 +222,6 @@ def parse_snow_dl(page: str) -> dict:
                 if m:
                     res["open"] = int(m.group(1))
                     res["lifts"] = int(m.group(2))
-
-        # 2. Inspect visible text lines as fallback
         text = soup.get_text(" ", strip=True)
     else:
         text = re.sub(r"<[^>]+>", " ", page)
@@ -293,56 +290,73 @@ def update_item_bilingual(html: str, item_id: str, field: str, ru_text: str, en_
 
 
 def apply_calendar_and_text_rules(html: str, now: datetime) -> str:
-    """Automatically update holiday/seasonal statuses, prices AND chgText across all 3 tabs."""
+    """Automatically update holiday/seasonal statuses, prices AND chgText WITH (DD.MM) date prefix."""
     d = (now.month, now.day)
+    tag = f"({now.day:02d}.{now.month:02d}) "
 
+    # --- DOWNHILL (DATA_DL) ---
     if d == (12, 24):
         for rid in ("stuhleck", "moenich", "annaberg", "lackenhof", "hochkar"):
+            html = update_item_field(html, rid, "chg", "bad")
             html = update_item_bilingual(
                 html, rid, "chgText",
-                "СЕГОДНЯ (24.12): сокращённый день до 14:00",
-                "TODAY (Dec 24): holiday hours until 14:00"
+                f"{tag}Сокращённый день до 14:00",
+                f"{tag}Holiday hours until 14:00"
             )
     elif d >= (12, 25):
-        html = update_item_bilingual(html, "stuhleck", "chgText", "Обычный режим: 08:30–16:00", "Regular hours: 08:30–16:00")
-        html = update_item_bilingual(html, "annaberg", "chgText", "Обычный режим: 09:00–16:00", "Regular hours: 09:00–16:00")
-        html = update_item_bilingual(html, "moenich", "chgText", "Обычный режим: 09:00–16:00", "Regular hours: 09:00–16:00")
+        html = update_item_field(html, "stuhleck", "chg", "")
+        html = update_item_bilingual(html, "stuhleck", "chgText", f"{tag}Обычный режим: 08:30–16:00", f"{tag}Regular hours: 08:30–16:00")
+        html = update_item_field(html, "annaberg", "chg", "")
+        html = update_item_bilingual(html, "annaberg", "chgText", f"{tag}Обычный режим: 09:00–16:00", f"{tag}Regular hours: 09:00–16:00")
+        html = update_item_field(html, "moenich", "chg", "")
+        html = update_item_bilingual(html, "moenich", "chgText", f"{tag}Обычный режим: 09:00–16:00", f"{tag}Regular hours: 09:00–16:00")
         html = update_item_field(html, "gemeindealpe", "adult", 53)
+        html = update_item_field(html, "gemeindealpe", "chg", "")
         html = update_item_bilingual(
             html, "gemeindealpe", "chgText",
-            "Пиковый сезон (Hauptsaison): €53 взр. / €25 реб.",
-            "Peak season (Hauptsaison): €53 adult / €25 child"
+            f"{tag}Пиковый сезон (Hauptsaison): €53 взр. / €25 реб.",
+            f"{tag}Peak season (Hauptsaison): €53 adult / €25 child"
         )
         html = update_item_field(html, "lackenhof", "child", 22)
-        html = update_item_bilingual(html, "lackenhof", "chgText", "Обычный режим: 09:00–16:00 (€38/€22)", "Regular hours: 09:00–16:00 (€38/€22)")
+        html = update_item_field(html, "lackenhof", "chg", "ok")
+        html = update_item_bilingual(html, "lackenhof", "chgText", f"{tag}Обычный режим: 09:00–16:00 (€38/€22)", f"{tag}Regular hours: 09:00–16:00 (€38/€22)")
         html = update_item_field(html, "hochkar", "child", 24)
-        html = update_item_bilingual(html, "hochkar", "chgText", "Обычный режим: 09:00–16:00 (€42/€24)", "Regular hours: 09:00–16:00 (€42/€24)")
+        html = update_item_field(html, "hochkar", "chg", "ok")
+        html = update_item_bilingual(html, "hochkar", "chgText", f"{tag}Обычный режим: 09:00–16:00 (€42/€24)", f"{tag}Regular hours: 09:00–16:00 (€42/€24)")
 
     if d >= (12, 26) or now.month in (1, 2, 3):
         html = update_item_field(html, "buergeralpe", "status", "open")
-        html = update_item_bilingual(html, "buergeralpe", "chgText", "Открыт ежедневно (зима 2026/27)", "Open daily (winter 2026/27)")
+        html = update_item_field(html, "buergeralpe", "chg", "ok")
+        html = update_item_bilingual(html, "buergeralpe", "chgText", f"{tag}Открыт ежедневно (зима 2026/27)", f"{tag}Open daily (winter 2026/27)")
+    else:
+        html = update_item_bilingual(html, "buergeralpe", "chgText", f"{tag}Ежедневное катание стартует 26 дек", f"{tag}Daily skiing starts Dec 26")
 
+    # --- SPA / THERMAL (DATA_SPA) ---
     if d == (12, 24):
         html = update_item_field(html, "therme_wien", "status", "closed")
         html = update_item_field(html, "therme_wien", "chg", "bad")
-        html = update_item_bilingual(html, "therme_wien", "chgText", "24.12 ЗАКРЫТ (31.12: 09:00–14:00)", "Dec 24 CLOSED (Dec 31: 09:00–14:00)")
-        html = update_item_bilingual(html, "roemertherme", "chgText", "24.12: 09:00–16:00 · 25–26.12: 10:00–22:00", "Dec 24: 09:00–16:00 · Dec 25–26: 10:00–22:00")
+        html = update_item_bilingual(html, "therme_wien", "chgText", f"{tag}ЗАКРЫТ (31.12: 09:00–14:00)", f"{tag}CLOSED (Dec 31: 09:00–14:00)")
+        html = update_item_bilingual(html, "roemertherme", "chgText", f"{tag}09:00–16:00 · 25–26.12: 10:00–22:00", f"{tag}09:00–16:00 · Dec 25–26: 10:00–22:00")
     elif d in ((12, 25), (12, 26)):
         html = update_item_field(html, "therme_wien", "status", "open")
         html = update_item_field(html, "therme_wien", "chg", "ok")
-        html = update_item_bilingual(html, "therme_wien", "chgText", "Открыт в праздничном режиме (25–26.12)", "Open for holiday hours (Dec 25–26)")
-        html = update_item_bilingual(html, "roemertherme", "chgText", "Праздничный режим: 10:00–22:00", "Holiday hours: 10:00–22:00")
+        html = update_item_bilingual(html, "therme_wien", "chgText", f"{tag}Открыт в праздничном режиме", f"{tag}Open for holiday hours")
+        html = update_item_bilingual(html, "roemertherme", "chgText", f"{tag}Праздничный режим: 10:00–22:00", f"{tag}Holiday hours: 10:00–22:00")
     elif d == (12, 31):
-        html = update_item_bilingual(html, "therme_wien", "chgText", "31.12: 09:00–14:00 (последний вход 11:00)", "Dec 31: 09:00–14:00 (last entry 11:00)")
-        html = update_item_bilingual(html, "roemertherme", "chgText", "31.12: 09:00–18:00", "Dec 31: 09:00–18:00")
+        html = update_item_field(html, "therme_wien", "status", "open")
+        html = update_item_field(html, "therme_wien", "chg", "")
+        html = update_item_bilingual(html, "therme_wien", "chgText", f"{tag}09:00–14:00 (последний вход 11:00)", f"{tag}09:00–14:00 (last entry 11:00)")
+        html = update_item_bilingual(html, "roemertherme", "chgText", f"{tag}09:00–18:00", f"{tag}09:00–18:00")
     elif d == (1, 1):
-        html = update_item_bilingual(html, "roemertherme", "chgText", "1 января: 14:00–22:00", "Jan 1: 14:00–22:00")
-        html = update_item_bilingual(html, "therme_wien", "chgText", "Обычный режим (проверяйте онлайн)", "Regular hours (check online)")
+        html = update_item_field(html, "therme_wien", "status", "open")
+        html = update_item_field(html, "therme_wien", "chg", "")
+        html = update_item_bilingual(html, "roemertherme", "chgText", f"{tag}14:00–22:00", f"{tag}14:00–22:00")
+        html = update_item_bilingual(html, "therme_wien", "chgText", f"{tag}Обычный режим (проверяйте онлайн)", f"{tag}Regular hours (check online)")
     else:
         html = update_item_field(html, "therme_wien", "status", "open")
         html = update_item_field(html, "therme_wien", "chg", "")
-        html = update_item_bilingual(html, "therme_wien", "chgText", "", "")
-        html = update_item_bilingual(html, "roemertherme", "chgText", "", "")
+        html = update_item_bilingual(html, "therme_wien", "chgText", f"{tag}Обычный режим", f"{tag}Regular hours")
+        html = update_item_bilingual(html, "roemertherme", "chgText", f"{tag}Обычный режим", f"{tag}Regular hours")
 
     return html
 
@@ -381,7 +395,7 @@ def main():
         html
     )
 
-    # 2. Automatic calendar, tariff & text rules across Downhill + SPA
+    # 2. Automatic calendar, tariff & text rules WITH (DD.MM) date prefix across Downhill + SPA
     html = apply_calendar_and_text_rules(html, now)
 
     # 3. Live weather for ALL 34 locations (DL + XC + SPA)
