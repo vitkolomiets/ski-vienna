@@ -22,6 +22,9 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Install dependencies
+        run: pip install beautifulsoup4
+
       - name: Update index.html
         run: python update.py
 
@@ -33,6 +36,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "Auto-update ski & cross-country dashboard ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git commit -m "Auto-update Vienna winter dashboard ($(date -u +'%Y-%m-%d %H:%M UTC'))"
             git push
           fi
