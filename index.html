@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Зимний отдых рядом с Веной / Winter Near Vienna — v4.1</title>
+<title>Зимний отдых рядом с Веной / Winter Near Vienna — v4.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#0d1526,#eef2f8);--mute:light-dark(#5a6476,#9aa6b8);--line:light-dark(#e3e7ee,#1f2a3d);--card:light-dark(#ffffff,#111a2c);--blue:#1747e6;--blue2:light-dark(#e9efff,#16245a);--red:#e2231a;--ok:light-dark(#0f8a4a,#3fcf86);--warn:light-dark(#b86a00,#f2b14a);--bad:light-dark(#c0262d,#ff6b6b);--trip:#6b21a8;--trip-bg:light-dark(#f3e8ff,#2e1065);--alt:#0369a1;--alt-bg:light-dark(#e0f2fe,#082f49);--wx:#0f766e;--wx-bg:light-dark(#ccfbf1,#042f2e);--wx-cell:light-dark(#f4f7fb,#162238);--xc:#0f766e;--xc2:light-dark(#e6fffa,#042f2e);--spa:#9333ea;--spa2:light-dark(#faf5ff,#2e1065)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--ink:light-dark(#0d1526,#eef2f8);--mute:light-dark(#5a6476,#9aa6b8);--line:light-dark(#e3e7ee,#1f2a3d);--card:light-dark(#ffffff,#111a2c);--blue:#1747e6;--blue2:light-dark(#e9efff,#16245a);--red:#e2231a;--ok:light-dark(#0f8a4a,#3fcf86);--warn:light-dark(#d97706,#f59e0b);--bad:light-dark(#dc2626,#ff6b6b);--trip:#6b21a8;--trip-bg:light-dark(#f3e8ff,#2e1065);--alt:#0369a1;--alt-bg:light-dark(#e0f2fe,#082f49);--wx:#0f766e;--wx-bg:light-dark(#ccfbf1,#042f2e);--wx-cell:light-dark(#f4f7fb,#162238);--xc:#0f766e;--xc2:light-dark(#e6fffa,#042f2e);--spa:#9333ea;--spa2:light-dark(#faf5ff,#2e1065)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -55,12 +55,13 @@ body[data-mode=spa] .mtab.active{color:#7e22ce}
 .row2{display:flex;flex-wrap:wrap;gap:6px;width:100%}
 .row2 .lbl{font-size:13px;color:var(--mute);align-self:center;margin-right:2px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:14px;padding:18px 0 8px}
-.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px}
+.c{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:10px;transition:box-shadow .15s,border-color .15s}
 .c.longtrip{border-color:color-mix(in srgb,var(--trip) 45%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--trip-bg) 42%,var(--card)) 0%,var(--card) 56px)}
-.c.chg{border-color:var(--warn);box-shadow:0 0 0 2px color-mix(in srgb,var(--warn) 30%,transparent)}
-.c.chg-ok{border-color:var(--ok);box-shadow:0 0 0 2px color-mix(in srgb,var(--ok) 30%,transparent)}
-.c.chg-bad{border-color:var(--bad);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 30%,transparent)}
-.c.off{opacity:.82}
+/* Dynamic change borders: green=improved, orange=warn/changed, red=worsened/closed */
+.c.chg-ok{border:2px solid var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent)}
+.c.chg-warn,.c.chg{border:2px solid var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 22%,transparent)}
+.c.chg-bad{border:2px solid var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 24%,transparent)}
+.c.off{opacity:.86}
 .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .c h3{font-size:24px;font-weight:700}
 .meta{font-size:13px;color:var(--mute)}
@@ -81,8 +82,11 @@ body[data-mode=spa] .mtab.active{color:#7e22ce}
 .bar i{display:block;height:100%;background:var(--blue)}
 body[data-mode=xc] .bar i{background:#0f766e}
 body[data-mode=spa] .bar i{background:#7e22ce}
-.wx-strip-wrap{background:var(--wx-cell);border:1px solid var(--line);border-radius:10px;padding:7px 8px 6px}
+/* Interactive Weather Bar */
+.wx-strip-wrap{background:var(--wx-cell);border:1px solid var(--line);border-radius:10px;padding:7px 8px 6px;width:100%;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.wx-strip-wrap:hover{border-color:var(--wx);background:color-mix(in srgb,var(--wx-bg) 35%,var(--wx-cell))}
 .wx-strip-lbl{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center}
+.wx-strip-hint{color:var(--wx);font-size:11px;font-weight:600;text-transform:none;letter-spacing:0}
 .wx-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .wx-slot{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:4px 2px;text-align:center;line-height:1.2}
 .wx-slot .hr{display:block;font-size:11px;font-weight:700;color:var(--mute)}
@@ -103,6 +107,7 @@ body[data-mode=spa] .price .big{color:light-dark(#7e22ce,#d8b4fe)}
 .note{font-size:14px;color:var(--mute);margin:0}
 .tags{font-size:13px;color:var(--mute)}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;padding-top:4px}
+.actions.has-cam{grid-template-columns:1fr 1fr auto}
 .abtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-size:13px;font-weight:600;padding:9px 8px;border-radius:9px;border:none;color:#fff;transition:background .15s;text-align:center;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .abtn.drive{background:#1747e6}
 .abtn.drive:hover{background:#1238ba}
@@ -110,6 +115,8 @@ body[data-mode=spa] .price .big{color:light-dark(#7e22ce,#d8b4fe)}
 .abtn.tickets:hover{background:#0b6e3a}
 .abtn.free{background:#475569}
 .abtn.free:hover{background:#334155}
+.abtn.cam{background:#0369a1;padding:9px 11px}
+.abtn.cam:hover{background:#075985}
 .cmp{background:var(--blue2);margin-top:18px}
 body[data-mode=xc] .cmp{background:var(--xc2)}
 body[data-mode=spa] .cmp{background:var(--spa2)}
@@ -128,6 +135,20 @@ body[data-mode=spa] .br .t i{background:#7e22ce}
 footer .wrap{padding-top:18px;padding-bottom:34px;font-size:13px;color:var(--mute)}
 footer p{margin:0 0 6px}
 .loading{text-align:center;padding:48px 16px;color:var(--mute);font-size:18px}
+/* Forecast Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:480px;width:100%;max-height:85vh;overflow-y:auto;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.modal-head h3{font-size:24px;font-weight:700}
+.modal-close{background:var(--wx-cell);border:1px solid var(--line);border-radius:50%;width:34px;height:34px;font-size:18px;line-height:1}
+.fc-row{display:grid;grid-template-columns:1.3fr auto auto auto auto;gap:8px;align-items:center;padding:9px 8px;border-bottom:1px solid var(--line);font-size:14px}
+.fc-row:last-child{border-bottom:none}
+.fc-day{font-weight:600}
+.fc-ic{font-size:20px;text-align:center}
+.fc-tp{font-weight:700;text-align:right;white-space:nowrap}
+.fc-pr{color:var(--alt);font-size:13px;text-align:right;white-space:nowrap}
+.fc-wn{color:var(--mute);font-size:12px;text-align:right;white-space:nowrap}
 </style>
 </head>
 <body data-mode="dl">
@@ -140,7 +161,7 @@ footer p{margin:0 0 6px}
   </svg>
   <div class="wrap">
     <div class="hero-top">
-      <p class="upd"><span id="upd">Загрузка data.json…</span> <span class="ver-pill" id="verPill">v4.1</span></p>
+      <p class="upd"><span id="upd">Загрузка data.json…</span> <span class="ver-pill" id="verPill">v4.2</span></p>
       <div class="toggles">
         <button class="tbtn" id="langRu">RU</button>
         <button class="tbtn" id="langEn">EN</button>
@@ -188,9 +209,19 @@ footer p{margin:0 0 6px}
   </div>
 </footer>
 
+<div class="modal-backdrop" id="wxModal" role="dialog" aria-modal="true" aria-labelledby="wxModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="wxModalTitle">Прогноз на 7 дней</h3>
+      <button class="modal-close" id="wxModalClose" aria-label="Close">×</button>
+    </div>
+    <div id="wxModalBody"></div>
+  </div>
+</div>
+
 <script>
 let DATA_DL = [], DATA_XC = [], DATA_SPA = [];
-let META = { version: "v4.1", updatedAt: { ru: "", en: "" }, updatedIso: "" };
+let META = { version: "v4.2", updatedAt: { ru: "", en: "" }, updatedIso: "" };
 
 const I18N = {
   ru: {
@@ -218,7 +249,9 @@ const I18N = {
     spaDayFrom: "семья · весь день, от", spa3hFrom: "семья · 3 часа, от", spaEveFrom: "семья · вечер, от", spaPerAdult: "взр.", spaPerKid: "реб.", spaAdultsOnly: "Только 16+ (дети не учитываются)", spaShortFrom: "короткий / вечер", spaSauna: "сауна",
     minFrom: "мин от Вены", vert: "перепад", longTrip: "🚗 Долгая дорога 2ч+",
     lifts: "подъёмников", snowM: "см на горе", snowV: "см в долине",
-    wxStripLbl: "Погода (08:00–16:00)", wxWindUnit: "км/ч",
+    wxStripLbl: "Погода (08:00–16:00)", wxWindUnit: "км/ч", wxTapHint: "7 дней ▾",
+    wxLoading: "Загружаем прогноз на 7 дней…", wxError: "Не удалось загрузить прогноз.",
+    wxSnowUnit: "см", wxMmUnit: "мм",
     famOnline: "семья онлайн, от", inclKC: "с KeyCard", walkup: "касса/пик",
     xcTicket: "Loipenticket (взр.)", xcFree: "Бесплатно", xcPaid: "Платный вход",
     adult: "Взрослый", kid: "ребёнок 6–15", under6: "до 6", free: "бесплатно",
@@ -227,13 +260,14 @@ const I18N = {
     ticketsBtn: "🎟️ Билеты онлайн",
     freeStatusBtn: "ℹ️ Бесплатно / Статус",
     spaInfoBtn: "🌐 Сайт / Билеты",
+    camTitle: "Веб-камеры со склонов",
     cmpTitleDl: "Сколько стоит день катания для вашей семьи",
     cmpSubDl: "Минимальная онлайн-цена дневного ски-пасса для выбранного состава семьи. Красным — самый выгодный из открытых сегодня, серым — закрытые.",
     cmpTitleXc: "Протяжённость сети беговых трасс (км)",
     cmpSubXc: "Общая заявленная длина лыжни в регионе (км). Красным — самая длинная открытая сеть рядом с Веной.",
     cmpTitleSpa: "Итоговая стоимость посещения SPA для вашей семьи",
     cmpSubSpa: "Сравнение итоговой стоимости для выбранного состава семьи и длительности (€). Красным — самый выгодный вариант.",
-    foot2: "Данные загружаются из data.json (обновляется автоматически через GitHub Actions update.py). Погода дополнительно обновляется в браузере через Open-Meteo.",
+    foot2: "Данные загружаются из data.json (обновляется автоматически через GitHub Actions update.py). Погода и 7-дневный прогноз подгружаются через Open-Meteo.",
     st: {open:["open","Открыт"], weekend:["we","Только выходные"], closed:["closed","Закрыт"], check:["we","Проверить"]}
   },
   en: {
@@ -261,7 +295,9 @@ const I18N = {
     spaDayFrom: "family · full day, from", spa3hFrom: "family · 3 hours, from", spaEveFrom: "family · evening, from", spaPerAdult: "adult", spaPerKid: "kid", spaAdultsOnly: "Adults 16+ only (kids excluded)", spaShortFrom: "short / evening", spaSauna: "sauna",
     minFrom: "min from Vienna", vert: "vertical", longTrip: "🚗 Longer trip 2h+",
     lifts: "lifts", snowM: "cm mountain", snowV: "cm valley",
-    wxStripLbl: "Weather (08:00–16:00)", wxWindUnit: "km/h",
+    wxStripLbl: "Weather (08:00–16:00)", wxWindUnit: "km/h", wxTapHint: "7 days ▾",
+    wxLoading: "Loading 7-day forecast…", wxError: "Could not load forecast.",
+    wxSnowUnit: "cm", wxMmUnit: "mm",
     famOnline: "family online, from", inclKC: "incl. KeyCard", walkup: "desk/peak",
     xcTicket: "Loipenticket (adult)", xcFree: "Free", xcPaid: "Paid ticket",
     adult: "Adult", kid: "kid 6–15", under6: "under 6", free: "free",
@@ -270,13 +306,14 @@ const I18N = {
     ticketsBtn: "🎟️ Buy Tickets",
     freeStatusBtn: "ℹ️ Free / Status",
     spaInfoBtn: "🌐 Website / Tickets",
+    camTitle: "Slope webcams",
     cmpTitleDl: "How much a ski day costs for your family",
     cmpSubDl: "Minimum online day-pass price for your selected family size. Red marks the best value among resorts open today; gray marks closed resorts.",
     cmpTitleXc: "Cross-country trail network length (km)",
     cmpSubXc: "Total nominal trail length in each area (km). Red marks the longest open network near Vienna.",
     cmpTitleSpa: "Total SPA cost for your selected family (€)",
     cmpSubSpa: "Comparison of total price for your selected family size and duration. Red marks the best value.",
-    foot2: "Data is loaded from data.json (auto-updated by GitHub Actions update.py). Weather also refreshes live in-browser via Open-Meteo.",
+    foot2: "Data is loaded from data.json (auto-updated by GitHub Actions update.py). Weather & 7-day forecast refresh live via Open-Meteo.",
     st: {open:["open","Open"], weekend:["we","Weekends only"], closed:["closed","Closed"], check:["we","Check status"]}
   }
 };
@@ -339,6 +376,47 @@ async function refreshLiveWeather() {
   }
 }
 
+async function openForecastModal(id) {
+  const allItems = [...DATA_DL, ...DATA_XC, ...DATA_SPA];
+  const item = allItems.find(x => x.id === id);
+  if (!item || item.lat === undefined || item.lon === undefined) return;
+  const L = I18N[st.lang];
+  $("wxModalTitle").textContent = item.name;
+  $("wxModalBody").innerHTML = `<p class="meta">${L.wxLoading}</p>`;
+  $("wxModal").classList.add("open");
+
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${item.lat}&longitude=${item.lon}&daily=weathercode,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_sum,windspeed_10m_max&timezone=Europe%2FVienna&forecast_days=7`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const d = (await res.json()).daily;
+    const locale = st.lang === "ru" ? "ru-RU" : "en-US";
+    $("wxModalBody").innerHTML = d.time.map((dt, i) => {
+      const dateObj = new Date(dt + "T12:00:00");
+      const dayStr = dateObj.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" });
+      const [ic] = wmoInfo(Number(d.weathercode[i]));
+      const tMin = Math.round(d.temperature_2m_min[i]);
+      const tMax = Math.round(d.temperature_2m_max[i]);
+      const snow = d.snowfall_sum[i] || 0;
+      const precip = d.precipitation_sum[i] || 0;
+      const wind = Math.round(d.windspeed_10m_max[i] || 0);
+      const prText = snow >= 0.5 ? `❄️ ${snow.toFixed(1)} ${L.wxSnowUnit}` : (precip >= 0.5 ? `💧 ${precip.toFixed(1)} ${L.wxMmUnit}` : "—");
+      return `<div class="fc-row">
+        <span class="fc-day">${esc(dayStr)}</span>
+        <span class="fc-ic">${ic}</span>
+        <span class="fc-tp">${fmtTemp(tMin)} / ${fmtTemp(tMax)}</span>
+        <span class="fc-pr">${prText}</span>
+        <span class="fc-wn">💨 ${wind}</span>
+      </div>`;
+    }).join("");
+  } catch (e) {
+    $("wxModalBody").innerHTML = `<p class="meta">${L.wxError}</p>`;
+  }
+}
+
+$("wxModalClose").addEventListener("click", () => $("wxModal").classList.remove("open"));
+$("wxModal").addEventListener("click", (e) => { if (e.target === $("wxModal")) $("wxModal").classList.remove("open"); });
+
 const KC = 2.5;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -369,10 +447,17 @@ const spaFamTotal = r => {
 
 function renderWxBar(r, L) {
   if (!r.wxSlots) return "";
-  return `<div class="wx-strip-wrap">
-    <div class="wx-strip-lbl"><span>${L.wxStripLbl}</span><span>💨 ${L.wxWindUnit}</span></div>
+  return `<button type="button" class="wx-strip-wrap" data-wx-id="${esc(r.id)}" aria-label="${esc(L.wxStripLbl)}">
+    <div class="wx-strip-lbl"><span>${L.wxStripLbl}</span><span class="wx-strip-hint">${L.wxTapHint}</span></div>
     <div class="wx-strip">${r.wxSlots.map(([hr,ic,tp,wn]) => `<div class="wx-slot"><span class="hr">${hr}</span><span class="ic">${ic}</span><span class="tp">${fmtTemp(tp)}</span><span class="wn">${wn}</span></div>`).join("")}</div>
-  </div>`;
+  </button>`;
+}
+
+function chgBorderClass(r) {
+  if (r.chg === "ok") return "chg-ok";
+  if (r.chg === "bad") return "chg-bad";
+  if (r.chg === "warn" || r.chg) return "chg-warn";
+  return "";
 }
 
 function updateSummary(L) {
@@ -517,8 +602,9 @@ function render() {
       const [cls,lab] = L.st[r.status];
       const pct = r.lifts ? Math.round(r.open/r.lifts*100) : 0;
       const f = fam(r), tot = f + persons()*KC;
-      const chgCls = r.chg==="ok"?"chg-ok":r.chg==="bad"?"chg-bad":r.chg?"chg":"";
+      const chgCls = chgBorderClass(r);
       const ctxt = r.chgText ? r.chgText[st.lang] : "";
+      const camBtn = r.webcam ? `<a class="abtn cam" href="${esc(r.webcam)}" target="_blank" rel="noopener noreferrer" title="${esc(L.camTitle)}" aria-label="${esc(L.camTitle)}">📹</a>` : "";
       return `<article class="c ${r.longTrip?"longtrip":""} ${chgCls} ${r.status!=="open"?"off":""}">
         <div class="top">
           <div>
@@ -545,9 +631,10 @@ function render() {
         <div class="tags">${L.adult} ${eur(r.adult)} · ${L.kid} ${r.child?eur(r.child):L.free} · ${L.under6} ${r.small?eur(r.small):L.free}</div>
         ${ctxt?`<div class="chgline ${r.chg==="ok"?"ok":r.chg==="bad"?"bad":""}" style="${r.chg?"":"color:var(--mute);font-weight:500"}">${r.chg?L.chgPrefix:""}${esc(ctxt)}</div>`:""}
         <p class="note">${esc(r.note[st.lang])}</p>
-        <div class="actions">
+        <div class="actions ${r.webcam?"has-cam":""}">
           <a class="abtn drive" href="${r.maps}" target="_blank" rel="noopener noreferrer">${L.driveBtn}</a>
           <a class="abtn tickets" href="${r.tickets}" target="_blank" rel="noopener noreferrer">${L.ticketsBtn}</a>
+          ${camBtn}
         </div>
       </article>`;
     }).join("");
@@ -593,7 +680,9 @@ function render() {
       const btnLbl = r.paid ? L.ticketsBtn : L.freeStatusBtn;
       const priceBigCls = r.paid ? "big" : "big is-free";
       const priceText = r.paid ? `~${eur(r.ticket)}` : L.xcFree;
-      return `<article class="c ${r.longTrip?"longtrip":""} ${r.status!=="open"?"off":""}">
+      const chgCls = chgBorderClass(r);
+      const camBtn = r.webcam ? `<a class="abtn cam" href="${esc(r.webcam)}" target="_blank" rel="noopener noreferrer" title="${esc(L.camTitle)}" aria-label="${esc(L.camTitle)}">📹</a>` : "";
+      return `<article class="c ${r.longTrip?"longtrip":""} ${chgCls} ${r.status!=="open"?"off":""}">
         <div class="top">
           <div>
             <h3>${esc(r.name)}</h3>
@@ -619,9 +708,10 @@ function render() {
           <div class="sub">${L.xcTicket}</div>
         </div>
         <p class="note">${esc(r.note[st.lang])}</p>
-        <div class="actions">
+        <div class="actions ${r.webcam?"has-cam":""}">
           <a class="abtn drive" href="${r.maps}" target="_blank" rel="noopener noreferrer">${L.driveBtn}</a>
           <a class="abtn ${btnCls}" href="${r.info}" target="_blank" rel="noopener noreferrer">${btnLbl}</a>
+          ${camBtn}
         </div>
       </article>`;
     }).join("");
@@ -653,7 +743,7 @@ function render() {
 
     $("list").innerHTML = filtered.map(r => {
       const [cls,lab] = L.st[r.status];
-      const chgCls = r.chg==="ok"?"chg-ok":r.chg==="bad"?"chg-bad":r.chg?"chg":"";
+      const chgCls = chgBorderClass(r);
       const ctxt = r.chgText ? r.chgText[st.lang] : "";
       return `<article class="c ${chgCls} ${r.status!=="open"?"off":""}">
         <div class="top">
@@ -693,6 +783,10 @@ function render() {
     $("bars").innerHTML = byP.map(r => `<div class="br ${r.status!=="open"?"off":""} ${cheapest&&r.id===cheapest.id?"best":""}">
       <span class="nm">${esc(r.name)}</span><span class="t"><i style="width:${spaFamTotal(r)/mx*100}%"></i></span><b>~${eur(spaFamTotal(r))}</b></div>`).join("");
   }
+
+  $("list").querySelectorAll("[data-wx-id]").forEach(btn => {
+    btn.addEventListener("click", () => openForecastModal(btn.dataset.wxId));
+  });
 
   try { localStorage.setItem("ski-vienna-unified", JSON.stringify(st)); } catch(e) {}
 }
