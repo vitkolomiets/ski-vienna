@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Зимний отдых рядом с Веной / Winter Near Vienna — v4.2</title>
+<title>Зимний отдых рядом с Веной / Winter Near Vienna — v4.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -161,7 +161,7 @@ footer p{margin:0 0 6px}
   </svg>
   <div class="wrap">
     <div class="hero-top">
-      <p class="upd"><span id="upd">Загрузка data.json…</span> <span class="ver-pill" id="verPill">v4.2</span></p>
+      <p class="upd"><span id="upd">Загрузка data.json…</span> <span class="ver-pill" id="verPill">v4.3</span></p>
       <div class="toggles">
         <button class="tbtn" id="langRu">RU</button>
         <button class="tbtn" id="langEn">EN</button>
@@ -221,7 +221,7 @@ footer p{margin:0 0 6px}
 
 <script>
 let DATA_DL = [], DATA_XC = [], DATA_SPA = [];
-let META = { version: "v4.2", updatedAt: { ru: "", en: "" }, updatedIso: "" };
+let META = { version: "v4.3", updatedAt: { ru: "", en: "" }, updatedIso: "" };
 
 const I18N = {
   ru: {
@@ -414,11 +414,11 @@ async function openForecastModal(id) {
   }
 }
 
-$("wxModalClose").addEventListener("click", () => $("wxModal").classList.remove("open"));
-$("wxModal").addEventListener("click", (e) => { if (e.target === $("wxModal")) $("wxModal").classList.remove("open"); });
-
 const KC = 2.5;
 const $ = id => document.getElementById(id);
+
+$("wxModalClose").addEventListener("click", () => $("wxModal").classList.remove("open"));
+$("wxModal").addEventListener("click", (e) => { if (e.target === $("wxModal")) $("wxModal").classList.remove("open"); });
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let st = {mode:"dl", a:2, k:1, s:1, sort:"price", only:false, xcStyle:"all", xcEntry:"all", xcSort:"drive", spaFmt:"all", spaDur:"day", spaSort:"drive", lang:"ru", theme:""};
 try { st = Object.assign(st, JSON.parse(localStorage.getItem("ski-vienna-unified") || "{}")); } catch(e) {}
