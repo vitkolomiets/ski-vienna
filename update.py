@@ -9,8 +9,10 @@ Updates automatically on every run:
   3. Downhill resorts (dl): snowM, snowV, open, lifts, status from bergfex.com
      using BeautifulSoup4 (with regex fallback).
   4. Cross-Country trails (xc): openKm from bergfex.com (/langlaufen/).
-  5. Calendar & text rules: builds fresh chgText WITH (DD.MM) prefix and rebuilds
-     note from live stats + baseNote so stale dates like "Dec 24" never persist.
+  5. Calendar & text rules: builds fresh chgText WITH (DD.MM) prefix, ensures
+     open lift counts are never stuck at 0 when a resort opens by schedule
+     (e.g. Mariazeller Bürgeralpe from Dec 26), and rebuilds note from live
+     stats + baseNote so stale dates never persist.
 """
 
 import json
@@ -198,7 +200,7 @@ def parse_km_xc(page: str) -> dict:
     return {}
 
 
-def apply_rules(data: dict, now: datetime):
+def apply_rules(data: dict, now: datetime, parsed_dl_ids: set):
     d = (now.month, now.day)
     tag = f"({now.day:02d}.{now.month:02d}) "
 
@@ -229,9 +231,16 @@ def apply_rules(data: dict, now: datetime):
                 if d >= (12, 26) or now.month in (1, 2, 3):
                     r["status"] = "open"
                     r["chg"] = "ok"
+                    # Fallback: if bergfex did not return a live open count (or returned 0 while opening today)
+                    if r.get("open", 0) == 0 and (rid not in parsed_dl_ids or d == (12, 26)):
+                        r["open"] = r.get("lifts", 4)
                     r["chgText"] = {"ru": f"{tag}Открыт ежедневно (зима 2026/27)", "en": f"{tag}Open daily (winter 2026/27)"}
                 else:
                     r["chgText"] = {"ru": f"{tag}Ежедневное катание стартует 26 дек", "en": f"{tag}Daily skiing starts Dec 26"}
+
+        # General safeguard: if a resort is explicitly marked open and parser skipped it, avoid showing 0/N
+        if r.get("status") == "open" and r.get("open", 0) == 0 and rid not in parsed_dl_ids:
+            r["open"] = r.get("lifts", 0)
 
         # Always rebuild note from live stats + baseNote (never keeps stale dates)
         if "baseNote" in r:
@@ -308,6 +317,7 @@ def main():
 
     # 3. Downhill snow & lifts
     dl_ok = 0
+    parsed_dl_ids = set()
     for r in data["dl"]:
         url = SNOW_URLS_DL.get(r["id"])
         if not url:
@@ -320,6 +330,7 @@ def main():
                         r[k] = info[k]
                 if "open" in info:
                     r["status"] = "open" if info["open"] > 0 else "closed"
+                    parsed_dl_ids.add(r["id"])
                 dl_ok += 1
                 print(f"[DL SNOW OK] {r['id']}: {info}")
             else:
@@ -345,8 +356,8 @@ def main():
         except Exception as e:
             print(f"[XC KM WARN] {r['id']}: {e}")
 
-    # 5. Apply calendar/text rules & rebuild notes
-    apply_rules(data, now)
+    # 5. Apply calendar/text rules & rebuild notes (with open-lifts fallback)
+    apply_rules(data, now, parsed_dl_ids)
 
     with open(DATA_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
