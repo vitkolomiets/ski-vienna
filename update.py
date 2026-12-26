@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Data-driven daily updater for Vienna Winter Dashboard (v4.3).
+Data-driven daily updater for Vienna Winter Dashboard (v4.4).
 Reads and writes ONLY data.json (clean separation of data from index.html).
 
 Updates automatically on every run:
