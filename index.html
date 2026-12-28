@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Зима и досуг под Веной — v4.6</title>
+<title>Зима и досуг под Веной — v4.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -154,7 +154,10 @@
 <div class="filters-wrap" id="filtersWrap">
   <div class="filter-toggle-row" id="filterToggleRow">
     <div class="filter-summary" id="filterSummary">—</div>
-    <button class="filter-toggle-btn" id="filterToggleBtn" type="button">Фильтры ▾</button>
+    <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+      <button class="filter-toggle-btn" id="filterResetQuick" type="button" style="display:none;background:var(--bad-bg);color:var(--bad);border-color:var(--bad)" onclick="event.stopPropagation();resetCinemaFilters()">✕ Сбросить</button>
+      <button class="filter-toggle-btn" id="filterToggleBtn" type="button">Фильтры ▾</button>
+    </div>
   </div>
   <div class="filters-panel" id="filtersPanel">
     <div class="filters" id="filterBar"></div>
@@ -190,7 +193,7 @@ const GENRES = {
   family: { ru: "Семейный", en: "Family" }
 };
 
-let DATA = { meta: { version: "v4.6", updatedAt: { ru: "", en: "" } }, dl: [], xc: [], spa: [], cinema: [] };
+let DATA = { meta: { version: "v4.8", updatedAt: { ru: "", en: "" } }, dl: [], xc: [], spa: [], cinema: [] };
 let st = JSON.parse(localStorage.getItem("ski-vienna-unified") || "{}");
 st = Object.assign({
   mode: "dl", lang: "ru", theme: "light",
@@ -299,7 +302,19 @@ function updateSummary() {
     s = parts.join(" · ");
   }
   $("filterSummary").textContent = s;
+  const qBtn = $("filterResetQuick");
+  if (qBtn) {
+    const hasCinFilter = st.mode === "cinema" && (
+      st.cinCinema !== "all" || st.cinKids || st.cinPark || st.cinGenre !== "all" || st.cinFmt !== "all" || (st.cinQ && st.cinQ.trim() !== "")
+    );
+    qBtn.style.display = hasCinFilter ? "inline-flex" : "none";
+    qBtn.textContent = ru ? "✕ Сбросить" : "✕ Reset";
+  }
   updateToggleLabel();
+}
+function resetCinemaFilters() {
+  st.cinCinema = "all"; st.cinKids = false; st.cinPark = false; st.cinGenre = "all"; st.cinFmt = "all"; st.cinQ = "";
+  save(); collapseFilters(); render();
 }
 
 function renderFilters() {
@@ -310,8 +325,12 @@ function renderFilters() {
     <div class="stepper"><span>${ru?"Дети":"Kids"}</span><button onclick="chgCount('k',-1)">−</button><strong>${st.k}</strong><button onclick="chgCount('k',1)">+</button></div>
   `;
   if (st.mode === "dl") {
-    bar.innerHTML = `<div class="filter-row">${famSteppers}
-      <div class="stepper"><span>&lt;6</span><button onclick="chgCount('s',-1)">−</button><strong>${st.s}</strong><button onclick="chgCount('s',1)">+</button></div>
+    const dlSteppers = `
+      <div class="stepper"><span>${ru?"Взрослые":"Adults"}</span><button onclick="chgCount('a',-1)">−</button><strong>${st.a}</strong><button onclick="chgCount('a',1)">+</button></div>
+      <div class="stepper"><span>${ru?"Дети 6–15":"Kids 6–15"}</span><button onclick="chgCount('k',-1)">−</button><strong>${st.k}</strong><button onclick="chgCount('k',1)">+</button></div>
+      <div class="stepper"><span>${ru?"Дети &lt;6 (обычно €0)":"Kids &lt;6 (usually €0)"}</span><button onclick="chgCount('s',-1)">−</button><strong>${st.s}</strong><button onclick="chgCount('s',1)">+</button></div>
+    `;
+    bar.innerHTML = `<div class="filter-row">${dlSteppers}
       <button class="chip ${st.dlSort==='price'?'active':''}" onclick="pickAndCollapse(()=>st.dlSort='price')">${ru?'Дешевле':'Cheapest'}</button>
       <button class="chip ${st.dlSort==='drive'?'active':''}" onclick="pickAndCollapse(()=>st.dlSort='drive')">${ru?'Ближе':'Closest'}</button>
       <button class="chip ${st.dlSort==='snow'?'active':''}" onclick="pickAndCollapse(()=>st.dlSort='snow')">${ru?'Больше снега':'Most snow'}</button>
@@ -356,6 +375,7 @@ function renderFilters() {
         <button class="chip toggle-ok ${st.cinKids?'active':''}" onclick="pickAndCollapse(()=>st.cinKids=!st.cinKids)">${ru?'Только детские / семейные':'Kids & Family only'}</button>
         <button class="chip toggle-ok ${st.cinPark?'active':''}" onclick="pickAndCollapse(()=>st.cinPark=!st.cinPark)">🅿️ ${ru?'Бесплатная парковка':'Free parking'}</button>
         ${gChips} ${fChips}
+        <button class="chip" style="border-color:var(--bad);color:var(--bad);font-weight:700" onclick="pickAndCollapse(()=>{st.cinCinema='all';st.cinKids=false;st.cinPark=false;st.cinGenre='all';st.cinFmt='all';st.cinQ='';})">✕ ${ru?'Сбросить фильтры':'Reset filters'}</button>
         <button class="done-btn" onclick="collapseFilters()">${ru?'Готово':'Done'}</button>
       </div>
     `;
