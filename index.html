@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Зима и досуг под Веной — v4.9</title>
+<title>Зима и досуг под Веной — v5.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -193,7 +193,7 @@ const GENRES = {
   family: { ru: "Семейный", en: "Family" }
 };
 
-let DATA = { meta: { version: "v4.9", updatedAt: { ru: "", en: "" } }, dl: [], xc: [], spa: [], cinema: [] };
+let DATA = { meta: { version: "v5.0", updatedAt: { ru: "", en: "" } }, dl: [], xc: [], spa: [], cinema: [] };
 let st = JSON.parse(localStorage.getItem("ski-vienna-unified") || "{}");
 st = Object.assign({
   mode: "dl", lang: "ru", theme: "light",
@@ -306,7 +306,7 @@ function updateSummary() {
   } else {
     const cObj = DATA.cinema.find(c => c.id === st.cinCinema);
     const cName = cObj ? cObj.name.replace("Cineplexx ","").replace("Westfield ","").replace("English Cinema ","") : (ru?"Все кино":"All cinemas");
-    const parts = [ru?"🎬 Кино":"🎬 Cinema", `${st.a}+${st.k+st.s}`, cName];
+    const parts = [ru?"🎬 Кино":"🎬 Cinema", `${st.a}+${st.k}+${st.s}`, cName];
     if (st.cinKids) parts.push(ru?"Детские":"Kids");
     if (st.cinPark) parts.push(ru?"Парковка":"Free Park");
     if (st.cinGenre !== "all") parts.push(GENRES[st.cinGenre][st.lang]);
@@ -380,7 +380,9 @@ function renderFilters() {
     bar.innerHTML = `
       <div class="filter-row">
         <input type="text" class="search-input" id="cinSearch" placeholder="${ru?'Поиск по названию фильма...':'Search movie title...'}" value="${st.cinQ.replace(/"/g,'&quot;')}">
-        ${famSteppers}
+        <div class="stepper"><span>${ru?"Взрослые":"Adults"}</span><button onclick="chgCount('a',-1)">−</button><strong>${st.a}</strong><button onclick="chgCount('a',1)">+</button></div>
+        <div class="stepper"><span>${ru?"Дети 6–15":"Kids 6–15"}</span><button onclick="chgCount('k',-1)">−</button><strong>${st.k}</strong><button onclick="chgCount('k',1)">+</button></div>
+        <div class="stepper"><span>${ru?"Дети &lt;6":"Kids &lt;6"}</span><button onclick="chgCount('s',-1)">−</button><strong>${st.s}</strong><button onclick="chgCount('s',1)">+</button></div>
       </div>
       <div class="filter-row">${cChips}</div>
       <div class="filter-row">
@@ -437,7 +439,7 @@ function renderCinemaGrid() {
       <div class="meta-line">⏱ ${m.duration} · ${m.genres.map(g=>GENRES[g][st.lang]).join(', ')}</div>
       <div class="price-box">
         <div>
-          <div class="price-sub">${ru?'Семья':'Family'} (${st.a}+${st.k+st.s})${is3DOnly?' · 3D':''}</div>
+          <div class="price-sub">${ru?'Семья':'Family'} (${st.a}+${st.k}+${st.s})${is3DOnly?' · 3D':''}</div>
           <div class="price-sub">${st.a}×€${aP.toFixed(2)} + ${st.k+st.s}×€${kP.toFixed(2)}</div>
         </div>
         <div class="price-total">~€${total.toFixed(2)}</div>

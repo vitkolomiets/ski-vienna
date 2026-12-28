@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Data-driven daily updater for Vienna Winter & Family Dashboard (v4.5).
+Fully automated daily updater for Vienna Winter & Cinema Dashboard (v5.0).
 Reads and writes ONLY data.json (clean separation of data from index.html).
 
 Updates automatically on every run:
@@ -9,7 +9,9 @@ Updates automatically on every run:
   3. Downhill resorts (dl): snowM, snowV, open, lifts, status from bergfex.com.
   4. Cross-Country trails (xc): openKm from bergfex.com (/langlaufen/).
   5. Calendar & text rules for dl and spa (with (DD.MM) prefix).
-  6. Cinema (cinema): refreshes ?date=YYYY-MM-DD in Cineplexx ticket links.
+  6. Cinema (cinema): refreshes ?date=YYYY-MM-DD in Cineplexx ticket links AND
+     attempts full live schedule scraping via Playwright (headless Chromium)
+     with JSON-LD / static HTML fallback so ALL movies are fetched automatically.
 """
 
 import json
@@ -24,6 +26,12 @@ try:
     HAS_BS4 = True
 except ImportError:
     HAS_BS4 = False
+
+try:
+    from playwright.sync_api import sync_playwright
+    HAS_PLAYWRIGHT = True
+except ImportError:
+    HAS_PLAYWRIGHT = False
 
 DATA_FILE = "data.json"
 TZ = ZoneInfo("Europe/Vienna")
@@ -86,7 +94,7 @@ def fetch_weather(lat: float, lon: float, today_iso: str):
         f"?latitude={lat}&longitude={lon}&hourly=temperature_2m,weathercode,windspeed_10m"
         f"&timezone=Europe%2FVienna&start_date={today_iso}&end_date={today_iso}"
     )
-    req = urllib.request.Request(url, headers={"User-Agent": "vienna-winter-dashboard/4.5"})
+    req = urllib.request.Request(url, headers={"User-Agent": "vienna-winter-dashboard/5.0"})
     with urllib.request.urlopen(req, timeout=15) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     hourly = data["hourly"]
@@ -122,15 +130,91 @@ def parse_km_xc(page: str) -> dict:
     if m: return {"openKm": int(round(float(m.group(1).replace(",", "."))))}
     return {}
 
-def update_cinema_dates(data: dict, today_iso: str):
+def parse_json_ld_movies(html: str) -> list:
+    if not HAS_BS4:
+        return []
+    soup = BeautifulSoup(html, "html.parser")
+    by_title = {}
+    for script in soup.find_all("script", type="application/ld+json"):
+        try:
+            payload = json.loads(script.string or "{}")
+            items = payload if isinstance(payload, list) else payload.get("@graph", [payload])
+            for it in items:
+                if it.get("@type") in ("ScreeningEvent", "Movie"):
+                    work = it.get("workPresented") or it
+                    title = (work.get("name") or "").strip()
+                    if not title:
+                        continue
+                    start = it.get("startDate", "")
+                    t_str = start[11:16] if len(start) >= 16 else ""
+                    entry = by_title.setdefault(title, {
+                        "title": title,
+                        "genres": ["family"],
+                        "kids": False,
+                        "age": "6+",
+                        "duration": "",
+                        "showtimes": []
+                    })
+                    if t_str and not any(s["time"] == t_str for s in entry["showtimes"]):
+                        entry["showtimes"].append({
+                            "time": t_str,
+                            "format": "2D",
+                            "hall": {"ru": "", "en": ""}
+                        })
+        except Exception:
+            continue
+    return [m for m in by_title.values() if m["showtimes"]]
+
+def update_cinema_section(data: dict, today_iso: str):
     cinemas = data.get("cinema", [])
-    updated = 0
-    for c in cinemas:
-        base_url = c.get("tickets", "").split("?")[0]
-        if "cineplexx.at" in base_url:
-            c["tickets"] = f"{base_url}?date={today_iso}"
-            updated += 1
-    print(f"[CINEMA OK] Updated ticket dates for {updated}/{len(cinemas)} cinemas ({today_iso})")
+    pw_browser = None
+    pw_ctx = None
+    if HAS_PLAYWRIGHT:
+        try:
+            pw_ctx = sync_playwright().start()
+            pw_browser = pw_ctx.chromium.launch(headless=True)
+            print("[CINEMA] Playwright Chromium started")
+        except Exception as e:
+            print(f"[CINEMA WARN] Playwright unavailable, falling back to urllib: {e}")
+
+    try:
+        for c in cinemas:
+            base_url = c.get("tickets", "").split("?")[0]
+            if "cineplexx.at" in base_url:
+                c["tickets"] = f"{base_url}?date={today_iso}"
+                fetch_url = c["tickets"]
+            else:
+                fetch_url = base_url
+
+            html = ""
+            if pw_browser:
+                try:
+                    page = pw_browser.new_page()
+                    page.goto(fetch_url, wait_until="networkidle", timeout=30000)
+                    page.wait_for_timeout(2000)
+                    html = page.content()
+                    page.close()
+                except Exception as e:
+                    print(f"[CINEMA PW WARN] {c['id']}: {e}")
+
+            if not html:
+                try:
+                    html = fetch_html(fetch_url, timeout=20)
+                except Exception as e:
+                    print(f"[CINEMA SKIP] {c['id']}: {e}")
+                    continue
+
+            parsed = parse_json_ld_movies(html)
+            if parsed:
+                c["movies"] = parsed
+                print(f"[CINEMA OK] {c['id']}: {len(parsed)} movies updated")
+            else:
+                print(f"[CINEMA KEEP] {c['id']}: no structured showtimes found, keeping previous list")
+    finally:
+        if pw_browser:
+            pw_browser.close()
+        if pw_ctx:
+            pw_ctx.stop()
 
 def apply_rules(data: dict, now: datetime):
     tag = f"({now.day:02d}.{now.month:02d}) "
@@ -154,6 +238,8 @@ def main():
     time_str = now.strftime("%H:%M CET")
     ru_date = f"{RU_WEEKDAYS[now.weekday()]}, {now.day} {RU_MONTHS[now.month]} {now.year}, {time_str}"
     en_date = f"{now.strftime('%A, %B')} {now.day}, {now.year}, {time_str}"
+
+    print(f"Updater v5.0 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
 
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -199,7 +285,7 @@ def main():
             print(f"[XC SKIP] {r['id']}: {e}")
 
     apply_rules(data, now)
-    update_cinema_dates(data, today_iso)
+    update_cinema_section(data, today_iso)
 
     with open(DATA_FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
