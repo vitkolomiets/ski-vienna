@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Зима и досуг под Веной — v5.1</title>
+<title>Зима и досуг под Веной — v5.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -94,6 +94,7 @@
   .badge.warn { background: var(--warn-bg); color: var(--warn); }
   .title { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; line-height: 1.12; }
   .meta-line { font-size: 12.5px; color: var(--muted); }
+  .meta-line.ski-stats { font-size: 14.5px; font-weight: 700; color: var(--text); }
   .chg-banner { font-size: 12px; font-weight: 600; padding: 5px 8px; border-radius: 7px; background: var(--bg); }
   .chg-ok .chg-banner { background: var(--ok-bg); color: var(--ok); }
   .chg-bad .chg-banner { background: var(--bad-bg); color: var(--bad); }
@@ -190,10 +191,13 @@ const GENRES = {
   comedy: { ru: "Комедия", en: "Comedy" },
   adventure: { ru: "Приключения", en: "Adventure" },
   action: { ru: "Экшен", en: "Action" },
+  scifi: { ru: "Фантастика", en: "Sci-Fi" },
+  drama: { ru: "Драма", en: "Drama" },
+  thriller: { ru: "Триллер", en: "Thriller" },
   family: { ru: "Семейный", en: "Family" }
 };
 
-let DATA = { meta: { version: "v5.1", updatedAt: { ru: "", en: "" } }, dl: [], xc: [], spa: [], cinema: [] };
+let DATA = { meta: { version: "v5.2", updatedAt: { ru: "", en: "" } }, dl: [], xc: [], spa: [], cinema: [] };
 let st = JSON.parse(localStorage.getItem("ski-vienna-unified") || "{}");
 st = Object.assign({
   mode: "dl", lang: "ru", theme: "light",
@@ -493,7 +497,7 @@ function render() {
           <span class="badge ${r.status==='open'?'open':r.status==='closed'?'closed':'warn'}">${r.status==='open'?(ru?'Открыт':'Open'):r.status==='closed'?(ru?'Закрыт':'Closed'):(ru?'По расписанию':'Schedule')}</span>
         </div>
         <div class="title">${r.name}</div>
-        <div class="meta-line">⛰ ${r.altMin}–${r.altMax} ${ru?'м':'m'} · 🛗 ${r.open}/${r.lifts} · ❄️ ${r.snowM}/${r.snowV} ${ru?'см':'cm'}</div>
+        <div class="meta-line ski-stats">⛰ ${r.altMin}–${r.altMax} ${ru?'м':'m'} · 🛗 ${r.open}/${r.lifts} · ❄️ ${r.snowM}/${r.snowV} ${ru?'см':'cm'}</div>
         ${r.chgText && loc(r.chgText) ? `<div class="chg-banner">${loc(r.chgText)}</div>` : ''}
         <div class="price-box">
           <div><div class="price-sub">${ru?'Семья':'Family'} (${st.a}+${st.k}+${st.s})</div><div class="price-sub">€${r.adult} / €${r.child} / €${r.small}</div></div>
@@ -522,7 +526,7 @@ function render() {
           <span class="badge ${r.status==='open'?'open':'warn'}">${r.status==='open'?(ru?'Открыта':'Open'):(ru?'Проверить':'Check')}</span>
         </div>
         <div class="title">${r.name}</div>
-        <div class="meta-line">⛰ ${r.altMin}–${r.altMax} ${ru?'м':'m'} · ${loc(r.styleLbl)} · 📏 ${r.kmKnown?r.openKm+'/'+r.totalKm:r.totalKm} ${ru?'км':'km'}</div>
+        <div class="meta-line ski-stats">⛰ ${r.altMin}–${r.altMax} ${ru?'м':'m'} · ${loc(r.styleLbl)} · 📏 ${r.kmKnown?r.openKm+'/'+r.totalKm:r.totalKm} ${ru?'км':'km'}</div>
         <div class="price-box">
           <div class="price-sub">Loipenticket</div>
           <div class="price-total ${!r.paid?'is-free':''}">${r.paid?`~€${r.ticket}`:(ru?'Бесплатно':'Free')}</div>
