@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Зима и досуг под Веной — v4.8</title>
+<title>Зима и досуг под Веной — v4.9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -193,7 +193,7 @@ const GENRES = {
   family: { ru: "Семейный", en: "Family" }
 };
 
-let DATA = { meta: { version: "v4.8", updatedAt: { ru: "", en: "" } }, dl: [], xc: [], spa: [], cinema: [] };
+let DATA = { meta: { version: "v4.9", updatedAt: { ru: "", en: "" } }, dl: [], xc: [], spa: [], cinema: [] };
 let st = JSON.parse(localStorage.getItem("ski-vienna-unified") || "{}");
 st = Object.assign({
   mode: "dl", lang: "ru", theme: "light",
@@ -201,8 +201,20 @@ st = Object.assign({
   dlSort: "price", dlOpenOnly: false,
   xcStyle: "all", xcEntry: "all",
   spaFmt: "all", spaDur: "day",
-  cinQ: "", cinCinema: "all", cinKids: false, cinPark: false, cinGenre: "all", cinFmt: "all"
+  cinQ: "", cinCinema: "all", cinKids: false, cinPark: false, cinGenre: "all", cinFmt: "all",
+  cinResetV49: false
 }, st);
+// Ensure all movies are shown by default (clear stale cinKids/filter saved by earlier versions)
+if (!st.cinResetV49) {
+  st.cinKids = false;
+  st.cinPark = false;
+  st.cinCinema = "all";
+  st.cinGenre = "all";
+  st.cinFmt = "all";
+  st.cinQ = "";
+  st.cinResetV49 = true;
+  localStorage.setItem("ski-vienna-unified", JSON.stringify(st));
+}
 
 let filtersOpen = false;
 function setFiltersOpen(open) {
