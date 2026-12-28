@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Зима и досуг под Веной — v4.5</title>
+<title>Зима и досуг под Веной — v4.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -57,8 +57,20 @@
   .kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; opacity: .82; }
   .kpi .val { font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 700; margin-top: 2px; }
 
-  .filters-wrap { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); }
-  .filters { max-width: 1200px; margin: 0 auto; padding: 10px 20px; display: flex; flex-direction: column; gap: 8px; }
+  /* Collapsible 44px sticky filter bar (v4.4 behavior restored for all 4 tabs) */
+  .filters-wrap { position: sticky; top: 0; z-index: 25; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); }
+  .filter-toggle-row {
+    max-width: 1200px; margin: 0 auto; height: 44px; padding: 0 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
+  }
+  .filter-summary { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .filter-toggle-btn {
+    flex-shrink: 0; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border);
+    border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .filters-panel { display: none; border-top: 1px solid var(--border); background: var(--surface); }
+  .filters-wrap.expanded .filters-panel { display: block; }
+  .filters { max-width: 1200px; margin: 0 auto; padding: 12px 20px; display: flex; flex-direction: column; gap: 9px; }
   .filter-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
   .search-input { flex: 1; min-width: 190px; padding: 7px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 13.5px; }
   .stepper { display: inline-flex; align-items: center; gap: 5px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 12.5px; }
@@ -66,6 +78,7 @@
   .chip { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; }
   .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
   .chip.toggle-ok.active { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .done-btn { margin-left: auto; background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 6px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
 
   main { max-width: 1200px; margin: 16px auto 40px; padding: 0 20px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
@@ -112,7 +125,7 @@
 </style>
 </head>
 <body>
-<header class="hero">
+<header class="hero" id="hero">
   <div class="hero-inner">
     <div class="top-row">
       <div id="updatedText">Загрузка данных из data.json…</div>
@@ -138,8 +151,14 @@
   </div>
 </header>
 
-<div class="filters-wrap">
-  <div class="filters" id="filterBar"></div>
+<div class="filters-wrap" id="filtersWrap">
+  <div class="filter-toggle-row" id="filterToggleRow">
+    <div class="filter-summary" id="filterSummary">—</div>
+    <button class="filter-toggle-btn" id="filterToggleBtn" type="button">Фильтры ▾</button>
+  </div>
+  <div class="filters-panel" id="filtersPanel">
+    <div class="filters" id="filterBar"></div>
+  </div>
 </div>
 
 <main>
@@ -157,7 +176,6 @@
 </div>
 
 <script>
-const KC = 2.5;
 const $ = id => document.getElementById(id);
 
 $("wxModalClose").addEventListener("click", () => $("wxModal").classList.remove("open"));
@@ -172,7 +190,7 @@ const GENRES = {
   family: { ru: "Семейный", en: "Family" }
 };
 
-let DATA = { meta: { version: "v4.5", updatedAt: { ru: "", en: "" } }, dl: [], xc: [], spa: [], cinema: [] };
+let DATA = { meta: { version: "v4.6", updatedAt: { ru: "", en: "" } }, dl: [], xc: [], spa: [], cinema: [] };
 let st = JSON.parse(localStorage.getItem("ski-vienna-unified") || "{}");
 st = Object.assign({
   mode: "dl", lang: "ru", theme: "light",
@@ -183,14 +201,42 @@ st = Object.assign({
   cinQ: "", cinCinema: "all", cinKids: false, cinPark: false, cinGenre: "all", cinFmt: "all"
 }, st);
 
+let filtersOpen = false;
+function setFiltersOpen(open) {
+  filtersOpen = open;
+  $("filtersWrap").classList.toggle("expanded", open);
+  updateToggleLabel();
+}
+function collapseFilters() { setFiltersOpen(false); }
+function updateToggleLabel() {
+  const ru = st.lang === "ru";
+  $("filterToggleBtn").textContent = filtersOpen
+    ? (ru ? "Готово ▴" : "Done ▴")
+    : (ru ? "Фильтры ▾" : "Filters ▾");
+}
+$("filterToggleRow").addEventListener("click", e => {
+  if (e.target.closest("#filterToggleBtn")) {
+    setFiltersOpen(!filtersOpen);
+  } else {
+    setFiltersOpen(!filtersOpen);
+  }
+});
+document.addEventListener("click", e => {
+  if (filtersOpen && !e.target.closest("#filtersWrap")) collapseFilters();
+});
+window.addEventListener("scroll", () => {
+  if (filtersOpen && window.scrollY > $("hero").offsetHeight) collapseFilters();
+}, { passive: true });
+
 function save() { localStorage.setItem("ski-vienna-unified", JSON.stringify(st)); }
 function chgCount(key, delta) { st[key] = Math.max(0, Math.min(10, st[key] + delta)); save(); render(); }
+function pickAndCollapse(fn) { fn(); save(); collapseFilters(); render(); }
 
 $("langRu").onclick = () => { st.lang = "ru"; save(); render(); };
 $("langEn").onclick = () => { st.lang = "en"; save(); render(); };
 $("themeBtn").onclick = () => { st.theme = st.theme === "dark" ? "light" : "dark"; save(); render(); };
 document.querySelectorAll(".tbtn").forEach(btn => {
-  btn.onclick = () => { st.mode = btn.dataset.mode; save(); render(); };
+  btn.onclick = () => { st.mode = btn.dataset.mode; save(); collapseFilters(); render(); };
 });
 
 function wmoIcon(code) {
@@ -200,6 +246,11 @@ function wmoIcon(code) {
   if (code === 45 || code === 48) return "🌫️";
   if (code >= 71 && code <= 86) return "🌨️";
   return "🌧️";
+}
+
+function loc(val) {
+  if (val && typeof val === "object") return val[st.lang] ?? val.en ?? val.ru ?? "";
+  return val ?? "";
 }
 
 async function open7Day(name, lat, lon) {
@@ -223,6 +274,34 @@ async function open7Day(name, lat, lon) {
   }
 }
 
+function updateSummary() {
+  const ru = st.lang === "ru";
+  let s = "";
+  if (st.mode === "dl") {
+    const srt = st.dlSort === "price" ? (ru?"Дешевле":"Cheapest") : st.dlSort === "drive" ? (ru?"Ближе":"Closest") : (ru?"Снег":"Snow");
+    s = `${ru?"⛷ Горные":"⛷ Downhill"} · ${st.a}+${st.k}+${st.s} · ${srt}${st.dlOpenOnly ? (ru?" · Открытые":" · Open") : ""}`;
+  } else if (st.mode === "xc") {
+    const stl = st.xcStyle === "all" ? (ru?"Все стили":"All styles") : st.xcStyle === "both" ? (ru?"Класс.+Конёк":"Classic+Skate") : (ru?"Классика":"Classic");
+    const ent = st.xcEntry === "all" ? (ru?"Все":"All") : st.xcEntry === "free" ? (ru?"Бесплатно":"Free") : (ru?"Платно":"Paid");
+    s = `${ru?"🎿 Беговые":"🎿 Cross-Country"} · ${stl} · ${ent}`;
+  } else if (st.mode === "spa") {
+    const dur = st.spaDur === "h3" ? (ru?"3 ч":"3h") : st.spaDur === "eve" ? (ru?"Вечер":"Eve") : (ru?"Весь день":"Full day");
+    const fmt = st.spaFmt === "all" ? (ru?"Все":"All") : st.spaFmt === "family" ? (ru?"Семейные":"Family") : "16+";
+    s = `${ru?"♨️ SPA":"♨️ SPA"} · ${st.a}+${st.k}+${st.s} · ${dur} · ${fmt}`;
+  } else {
+    const cObj = DATA.cinema.find(c => c.id === st.cinCinema);
+    const cName = cObj ? cObj.name.replace("Cineplexx ","").replace("Westfield ","").replace("English Cinema ","") : (ru?"Все кино":"All cinemas");
+    const parts = [ru?"🎬 Кино":"🎬 Cinema", `${st.a}+${st.k+st.s}`, cName];
+    if (st.cinKids) parts.push(ru?"Детские":"Kids");
+    if (st.cinPark) parts.push(ru?"Парковка":"Free Park");
+    if (st.cinGenre !== "all") parts.push(GENRES[st.cinGenre][st.lang]);
+    if (st.cinFmt !== "all") parts.push(st.cinFmt);
+    s = parts.join(" · ");
+  }
+  $("filterSummary").textContent = s;
+  updateToggleLabel();
+}
+
 function renderFilters() {
   const ru = st.lang === "ru";
   const bar = $("filterBar");
@@ -233,37 +312,40 @@ function renderFilters() {
   if (st.mode === "dl") {
     bar.innerHTML = `<div class="filter-row">${famSteppers}
       <div class="stepper"><span>&lt;6</span><button onclick="chgCount('s',-1)">−</button><strong>${st.s}</strong><button onclick="chgCount('s',1)">+</button></div>
-      <button class="chip ${st.dlSort==='price'?'active':''}" onclick="st.dlSort='price';save();render()">${ru?'Дешевле':'Cheapest'}</button>
-      <button class="chip ${st.dlSort==='drive'?'active':''}" onclick="st.dlSort='drive';save();render()">${ru?'Ближе':'Closest'}</button>
-      <button class="chip ${st.dlSort==='snow'?'active':''}" onclick="st.dlSort='snow';save();render()">${ru?'Больше снега':'Most snow'}</button>
-      <button class="chip toggle-ok ${st.dlOpenOnly?'active':''}" onclick="st.dlOpenOnly=!st.dlOpenOnly;save();render()">${ru?'Только открытые':'Open only'}</button>
+      <button class="chip ${st.dlSort==='price'?'active':''}" onclick="pickAndCollapse(()=>st.dlSort='price')">${ru?'Дешевле':'Cheapest'}</button>
+      <button class="chip ${st.dlSort==='drive'?'active':''}" onclick="pickAndCollapse(()=>st.dlSort='drive')">${ru?'Ближе':'Closest'}</button>
+      <button class="chip ${st.dlSort==='snow'?'active':''}" onclick="pickAndCollapse(()=>st.dlSort='snow')">${ru?'Больше снега':'Most snow'}</button>
+      <button class="chip toggle-ok ${st.dlOpenOnly?'active':''}" onclick="pickAndCollapse(()=>st.dlOpenOnly=!st.dlOpenOnly)">${ru?'Только открытые':'Open only'}</button>
+      <button class="done-btn" onclick="collapseFilters()">${ru?'Готово':'Done'}</button>
     </div>`;
   } else if (st.mode === "xc") {
     bar.innerHTML = `<div class="filter-row">
-      <button class="chip ${st.xcStyle==='all'?'active':''}" onclick="st.xcStyle='all';save();render()">${ru?'Все стили':'All styles'}</button>
-      <button class="chip ${st.xcStyle==='both'?'active':''}" onclick="st.xcStyle='both';save();render()">${ru?'Классика + Конёк':'Classic + Skate'}</button>
-      <button class="chip ${st.xcStyle==='classic'?'active':''}" onclick="st.xcStyle='classic';save();render()">${ru?'Классика':'Classic'}</button>
-      <button class="chip ${st.xcEntry==='all'?'active':''}" onclick="st.xcEntry='all';save();render()">${ru?'Вход: все':'Entry: all'}</button>
-      <button class="chip ${st.xcEntry==='free'?'active':''}" onclick="st.xcEntry='free';save();render()">${ru?'Бесплатно':'Free'}</button>
-      <button class="chip ${st.xcEntry==='paid'?'active':''}" onclick="st.xcEntry='paid';save();render()">${ru?'Платно (Loipenticket)':'Paid'}</button>
+      <button class="chip ${st.xcStyle==='all'?'active':''}" onclick="pickAndCollapse(()=>st.xcStyle='all')">${ru?'Все стили':'All styles'}</button>
+      <button class="chip ${st.xcStyle==='both'?'active':''}" onclick="pickAndCollapse(()=>st.xcStyle='both')">${ru?'Классика + Конёк':'Classic + Skate'}</button>
+      <button class="chip ${st.xcStyle==='classic'?'active':''}" onclick="pickAndCollapse(()=>st.xcStyle='classic')">${ru?'Классика':'Classic'}</button>
+      <button class="chip ${st.xcEntry==='all'?'active':''}" onclick="pickAndCollapse(()=>st.xcEntry='all')">${ru?'Вход: все':'Entry: all'}</button>
+      <button class="chip ${st.xcEntry==='free'?'active':''}" onclick="pickAndCollapse(()=>st.xcEntry='free')">${ru?'Бесплатно':'Free'}</button>
+      <button class="chip ${st.xcEntry==='paid'?'active':''}" onclick="pickAndCollapse(()=>st.xcEntry='paid')">${ru?'Платно (Loipenticket)':'Paid'}</button>
+      <button class="done-btn" onclick="collapseFilters()">${ru?'Готово':'Done'}</button>
     </div>`;
   } else if (st.mode === "spa") {
     bar.innerHTML = `<div class="filter-row">${famSteppers}
-      <button class="chip ${st.spaDur==='h3'?'active':''}" onclick="st.spaDur='h3';save();render()">${ru?'3 часа':'3h'}</button>
-      <button class="chip ${st.spaDur==='eve'?'active':''}" onclick="st.spaDur='eve';save();render()">${ru?'Вечер':'Evening'}</button>
-      <button class="chip ${st.spaDur==='day'?'active':''}" onclick="st.spaDur='day';save();render()">${ru?'Весь день':'Full day'}</button>
-      <button class="chip ${st.spaFmt==='all'?'active':''}" onclick="st.spaFmt='all';save();render()">${ru?'Все':'All'}</button>
-      <button class="chip ${st.spaFmt==='family'?'active':''}" onclick="st.spaFmt='family';save();render()">${ru?'Семейные':'Family'}</button>
-      <button class="chip ${st.spaFmt==='adults'?'active':''}" onclick="st.spaFmt='adults';save();render()">${ru?'16+ / релакс':'16+ / relax'}</button>
+      <button class="chip ${st.spaDur==='h3'?'active':''}" onclick="pickAndCollapse(()=>st.spaDur='h3')">${ru?'3 часа':'3h'}</button>
+      <button class="chip ${st.spaDur==='eve'?'active':''}" onclick="pickAndCollapse(()=>st.spaDur='eve')">${ru?'Вечер':'Evening'}</button>
+      <button class="chip ${st.spaDur==='day'?'active':''}" onclick="pickAndCollapse(()=>st.spaDur='day')">${ru?'Весь день':'Full day'}</button>
+      <button class="chip ${st.spaFmt==='all'?'active':''}" onclick="pickAndCollapse(()=>st.spaFmt='all')">${ru?'Все':'All'}</button>
+      <button class="chip ${st.spaFmt==='family'?'active':''}" onclick="pickAndCollapse(()=>st.spaFmt='family')">${ru?'Семейные':'Family'}</button>
+      <button class="chip ${st.spaFmt==='adults'?'active':''}" onclick="pickAndCollapse(()=>st.spaFmt='adults')">${ru?'16+ / релакс':'16+ / relax'}</button>
+      <button class="done-btn" onclick="collapseFilters()">${ru?'Готово':'Done'}</button>
     </div>`;
   } else {
-    let cChips = `<button class="chip ${st.cinCinema==='all'?'active':''}" onclick="st.cinCinema='all';save();render()">${ru?'Все кинотеатры':'All cinemas'}</button>`;
+    let cChips = `<button class="chip ${st.cinCinema==='all'?'active':''}" onclick="pickAndCollapse(()=>st.cinCinema='all')">${ru?'Все кинотеатры':'All cinemas'}</button>`;
     DATA.cinema.forEach(c => {
       const sh = c.name.replace("Cineplexx ","").replace("Westfield ","").replace("English Cinema ","");
-      cChips += `<button class="chip ${st.cinCinema===c.id?'active':''}" onclick="st.cinCinema='${c.id}';save();render()">${sh}</button>`;
+      cChips += `<button class="chip ${st.cinCinema===c.id?'active':''}" onclick="pickAndCollapse(()=>st.cinCinema='${c.id}')">${sh}</button>`;
     });
-    let gChips = Object.keys(GENRES).map(g => `<button class="chip ${st.cinGenre===g?'active':''}" onclick="st.cinGenre='${g}';save();render()">${GENRES[g][st.lang]}</button>`).join("");
-    let fChips = ["all","2D","3D","OmU","OV"].map(f => `<button class="chip ${st.cinFmt===f?'active':''}" onclick="st.cinFmt='${f}';save();render()">${f==='all'?(ru?'Все форматы':'All formats'):f}</button>`).join("");
+    let gChips = Object.keys(GENRES).map(g => `<button class="chip ${st.cinGenre===g?'active':''}" onclick="pickAndCollapse(()=>st.cinGenre='${g}')">${GENRES[g][st.lang]}</button>`).join("");
+    let fChips = ["all","2D","3D","OmU","OV"].map(f => `<button class="chip ${st.cinFmt===f?'active':''}" onclick="pickAndCollapse(()=>st.cinFmt='${f}')">${f==='all'?(ru?'Все форматы':'All formats'):f}</button>`).join("");
     bar.innerHTML = `
       <div class="filter-row">
         <input type="text" class="search-input" id="cinSearch" placeholder="${ru?'Поиск по названию фильма...':'Search movie title...'}" value="${st.cinQ.replace(/"/g,'&quot;')}">
@@ -271,13 +353,15 @@ function renderFilters() {
       </div>
       <div class="filter-row">${cChips}</div>
       <div class="filter-row">
-        <button class="chip toggle-ok ${st.cinKids?'active':''}" onclick="st.cinKids=!st.cinKids;save();render()">${ru?'Только детские / семейные':'Kids & Family only'}</button>
-        <button class="chip toggle-ok ${st.cinPark?'active':''}" onclick="st.cinPark=!st.cinPark;save();render()">🅿️ ${ru?'Бесплатная парковка':'Free parking'}</button>
+        <button class="chip toggle-ok ${st.cinKids?'active':''}" onclick="pickAndCollapse(()=>st.cinKids=!st.cinKids)">${ru?'Только детские / семейные':'Kids & Family only'}</button>
+        <button class="chip toggle-ok ${st.cinPark?'active':''}" onclick="pickAndCollapse(()=>st.cinPark=!st.cinPark)">🅿️ ${ru?'Бесплатная парковка':'Free parking'}</button>
         ${gChips} ${fChips}
+        <button class="done-btn" onclick="collapseFilters()">${ru?'Готово':'Done'}</button>
       </div>
     `;
-    $("cinSearch").addEventListener("input", e => { st.cinQ = e.target.value; save(); renderCinemaGrid(); });
+    $("cinSearch").addEventListener("input", e => { st.cinQ = e.target.value; save(); updateSummary(); renderCinemaGrid(); });
   }
+  updateSummary();
 }
 
 function renderCinemaGrid() {
@@ -305,7 +389,7 @@ function renderCinemaGrid() {
   $("kLbl4").textContent = ru ? "Мин. цена на семью" : "Lowest Family Total"; $("kVal4").textContent = rows.length ? `~€${Math.min(...rows.map(r=>r.total)).toFixed(2)}` : "—";
 
   if (!rows.length) {
-    $("grid").innerHTML = `<div class="empty"><p style="margin-bottom:10px">${ru?'По вашим фильтрам ничего не найдено.':'No movies match your filters.'}</p><button class="chip active" onclick="st.cinCinema='all';st.cinKids=false;st.cinPark=false;st.cinGenre='all';st.cinFmt='all';st.cinQ='';save();render()">${ru?'Сбросить фильтры':'Reset filters'}</button></div>`;
+    $("grid").innerHTML = `<div class="empty"><p style="margin-bottom:10px">${ru?'По вашим фильтрам ничего не найдено.':'No movies match your filters.'}</p><button class="chip active" onclick="pickAndCollapse(()=>{st.cinCinema='all';st.cinKids=false;st.cinPark=false;st.cinGenre='all';st.cinFmt='all';st.cinQ='';})">${ru?'Сбросить фильтры':'Reset filters'}</button></div>`;
     return;
   }
   $("grid").innerHTML = rows.map(({c,m,total,aP,kP,is3DOnly}) => `
@@ -327,10 +411,13 @@ function renderCinemaGrid() {
         <div class="price-total">~€${total.toFixed(2)}</div>
       </div>
       <div class="parking-box ${c.freeParking?'free':'paid'}">
-        <strong>${c.freeParking?(ru?'🅿️ Бесплатная парковка':'🅿️ Free parking'):(ru?'🅿️ Платная / метро':'🅿️ Paid / metro')}:</strong> ${c.parkingNote[st.lang]}
+        <strong>${c.freeParking?(ru?'🅿️ Бесплатная парковка':'🅿️ Free parking'):(ru?'🅿️ Платная / метро':'🅿️ Paid / metro')}:</strong> ${loc(c.parkingNote)}
       </div>
       <div class="showtimes">
-        ${m.showtimes.map(s=>`<span class="st-badge"><strong>${s.time}</strong> · ${s.format}${s.hall?' · '+s.hall:''}</span>`).join('')}
+        ${m.showtimes.map(s => {
+          const h = loc(s.hall);
+          return `<span class="st-badge"><strong>${s.time}</strong> · ${s.format}${h ? ' · ' + h : ''}</span>`;
+        }).join('')}
       </div>
       <div class="actions">
         <a class="abtn maps" href="${c.maps}" target="_blank" rel="noopener noreferrer">🚗 ${ru?'Маршрут':'Directions'}</a>
@@ -362,17 +449,17 @@ function render() {
     list.sort((x,y) => st.dlSort === "drive" ? x.drive - y.drive : st.dlSort === "snow" ? y.snowM - x.snowM : price(x) - price(y));
     $("kLbl1").textContent = ru?"Курортов":"Resorts"; $("kVal1").textContent = list.length;
     $("kLbl2").textContent = ru?"Открыто":"Open"; $("kVal2").textContent = list.filter(r=>r.status==="open").length;
-    $("kLbl3").textContent = ru?"Макс. снег":"Max snow"; $("kVal3").textContent = list.length ? `${Math.max(...list.map(r=>r.snowM))} см` : "—";
+    $("kLbl3").textContent = ru?"Макс. снег":"Max snow"; $("kVal3").textContent = list.length ? `${Math.max(...list.map(r=>r.snowM))} ${ru?'см':'cm'}` : "—";
     $("kLbl4").textContent = ru?"Мин. ски-пасс":"Min family pass"; $("kVal4").textContent = list.length ? `€${Math.min(...list.map(price)).toFixed(0)}` : "—";
     $("grid").innerHTML = list.map(r => `
       <article class="card ${r.chg?'chg-'+r.chg:''}">
         <div class="card-top">
-          <span class="reg-tag">${r.reg[st.lang]} · ${r.drive} ${ru?'мин':'min'}</span>
+          <span class="reg-tag">${loc(r.reg)} · ${r.drive} ${ru?'мин':'min'}</span>
           <span class="badge ${r.status==='open'?'open':r.status==='closed'?'closed':'warn'}">${r.status==='open'?(ru?'Открыт':'Open'):r.status==='closed'?(ru?'Закрыт':'Closed'):(ru?'По расписанию':'Schedule')}</span>
         </div>
         <div class="title">${r.name}</div>
-        <div class="meta-line">⛰ ${r.altMin}–${r.altMax} м · 🛗 ${r.open}/${r.lifts} · ❄️ ${r.snowM}/${r.snowV} см</div>
-        ${r.chgText && r.chgText[st.lang] ? `<div class="chg-banner">${r.chgText[st.lang]}</div>` : ''}
+        <div class="meta-line">⛰ ${r.altMin}–${r.altMax} ${ru?'м':'m'} · 🛗 ${r.open}/${r.lifts} · ❄️ ${r.snowM}/${r.snowV} ${ru?'см':'cm'}</div>
+        ${r.chgText && loc(r.chgText) ? `<div class="chg-banner">${loc(r.chgText)}</div>` : ''}
         <div class="price-box">
           <div><div class="price-sub">${ru?'Семья':'Family'} (${st.a}+${st.k}+${st.s})</div><div class="price-sub">€${r.adult} / €${r.child} / €${r.small}</div></div>
           <div class="price-total">€${price(r).toFixed(1)}</div>
@@ -380,7 +467,7 @@ function render() {
         <div class="wx-bar" onclick="open7Day('${r.name.replace(/'/g,"\\'")}',${r.lat},${r.lon})" title="${ru?'Нажмите для прогноза на 7 дней':'Click for 7-day forecast'}">
           ${r.wxSlots.map(s=>`<div class="wx-slot"><strong>${s[0]}</strong>${s[1]} ${s[2]}°</div>`).join('')}
         </div>
-        <div class="note">${r.note[st.lang]}</div>
+        <div class="note">${loc(r.note)}</div>
         <div class="actions">
           <a class="abtn maps" href="${r.maps}" target="_blank" rel="noopener noreferrer">🚗 ${ru?'Маршрут':'Drive'}</a>
           <a class="abtn tickets" href="${r.tickets}" target="_blank" rel="noopener noreferrer">🎟️ ${ru?'Билеты онлайн':'Buy Tickets'}</a>
@@ -396,11 +483,11 @@ function render() {
     $("grid").innerHTML = list.map(r => `
       <article class="card">
         <div class="card-top">
-          <span class="reg-tag">${r.reg[st.lang]} · ${r.drive} ${ru?'мин':'min'}</span>
+          <span class="reg-tag">${loc(r.reg)} · ${r.drive} ${ru?'мин':'min'}</span>
           <span class="badge ${r.status==='open'?'open':'warn'}">${r.status==='open'?(ru?'Открыта':'Open'):(ru?'Проверить':'Check')}</span>
         </div>
         <div class="title">${r.name}</div>
-        <div class="meta-line">⛰ ${r.altMin}–${r.altMax} м · ${r.styleLbl[st.lang]} · 📏 ${r.kmKnown?r.openKm+'/'+r.totalKm:r.totalKm} км</div>
+        <div class="meta-line">⛰ ${r.altMin}–${r.altMax} ${ru?'м':'m'} · ${loc(r.styleLbl)} · 📏 ${r.kmKnown?r.openKm+'/'+r.totalKm:r.totalKm} ${ru?'км':'km'}</div>
         <div class="price-box">
           <div class="price-sub">Loipenticket</div>
           <div class="price-total ${!r.paid?'is-free':''}">${r.paid?`~€${r.ticket}`:(ru?'Бесплатно':'Free')}</div>
@@ -408,7 +495,7 @@ function render() {
         <div class="wx-bar" onclick="open7Day('${r.name.replace(/'/g,"\\'")}',${r.lat},${r.lon})">
           ${r.wxSlots.map(s=>`<div class="wx-slot"><strong>${s[0]}</strong>${s[1]} ${s[2]}°</div>`).join('')}
         </div>
-        <div class="note">${r.note[st.lang]}</div>
+        <div class="note">${loc(r.note)}</div>
         <div class="actions">
           <a class="abtn maps" href="${r.maps}" target="_blank" rel="noopener noreferrer">🚗 ${ru?'Маршрут':'Drive'}</a>
           <a class="abtn ${r.paid?'tickets':'free'}" href="${r.info}" target="_blank" rel="noopener noreferrer">${r.paid?(ru?'🎟️ Билеты онлайн':'🎟️ Buy Tickets'):(ru?'ℹ️ Бесплатно / Статус':'ℹ️ Free / Status')}</a>
@@ -424,19 +511,19 @@ function render() {
     $("grid").innerHTML = list.map(r => `
       <article class="card ${r.chg?'chg-'+r.chg:''}">
         <div class="card-top">
-          <span class="reg-tag">${r.reg[st.lang]} · ${r.drive} ${ru?'мин':'min'}</span>
-          <span class="badge ${r.status==='open'?'open':'closed'}">${r.fmtLbl[st.lang]}</span>
+          <span class="reg-tag">${loc(r.reg)} · ${r.drive} ${ru?'мин':'min'}</span>
+          <span class="badge ${r.status==='open'?'open':'closed'}">${loc(r.fmtLbl)}</span>
         </div>
         <div class="title">${r.name}</div>
-        ${r.chgText && r.chgText[st.lang] ? `<div class="chg-banner">${r.chgText[st.lang]}</div>` : ''}
+        ${r.chgText && loc(r.chgText) ? `<div class="chg-banner">${loc(r.chgText)}</div>` : ''}
         <div class="price-box">
-          <div><div class="price-sub">${ru?'Семья':'Family'} (${st.a}+${r.format==='adults'?0:st.k}) · ${ru?'Сауна':'Sauna'}: ${r.sauna}</div><div class="price-sub">€${r.prices[st.spaDur]} / €${r.kidPrices[st.spaDur]}</div></div>
+          <div><div class="price-sub">${ru?'Семья':'Family'} (${st.a}+${r.format==='adults'?0:st.k}) · ${ru?'Сауна':'Sauna'}: ${loc(r.sauna)}</div><div class="price-sub">€${r.prices[st.spaDur]} / €${r.kidPrices[st.spaDur]}</div></div>
           <div class="price-total">~€${price(r).toFixed(1)}</div>
         </div>
         <div class="wx-bar" onclick="open7Day('${r.name.replace(/'/g,"\\'")}',${r.lat},${r.lon})">
           ${r.wxSlots.map(s=>`<div class="wx-slot"><strong>${s[0]}</strong>${s[1]} ${s[2]}°</div>`).join('')}
         </div>
-        <div class="note">${r.note[st.lang]}</div>
+        <div class="note">${loc(r.note)}</div>
         <div class="actions">
           <a class="abtn maps" href="${r.maps}" target="_blank" rel="noopener noreferrer">🚗 ${ru?'Маршрут':'Drive'}</a>
           <a class="abtn tickets" href="${r.info}" target="_blank" rel="noopener noreferrer">🌐 ${ru?'Сайт / Билеты':'Website / Tickets'}</a>
