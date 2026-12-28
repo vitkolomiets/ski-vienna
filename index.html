@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Зима и досуг под Веной — v5.0</title>
+<title>Зима и досуг под Веной — v5.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -193,7 +193,7 @@ const GENRES = {
   family: { ru: "Семейный", en: "Family" }
 };
 
-let DATA = { meta: { version: "v5.0", updatedAt: { ru: "", en: "" } }, dl: [], xc: [], spa: [], cinema: [] };
+let DATA = { meta: { version: "v5.1", updatedAt: { ru: "", en: "" } }, dl: [], xc: [], spa: [], cinema: [] };
 let st = JSON.parse(localStorage.getItem("ski-vienna-unified") || "{}");
 st = Object.assign({
   mode: "dl", lang: "ru", theme: "light",
@@ -298,7 +298,7 @@ function updateSummary() {
   } else if (st.mode === "xc") {
     const stl = st.xcStyle === "all" ? (ru?"Все стили":"All styles") : st.xcStyle === "both" ? (ru?"Класс.+Конёк":"Classic+Skate") : (ru?"Классика":"Classic");
     const ent = st.xcEntry === "all" ? (ru?"Все":"All") : st.xcEntry === "free" ? (ru?"Бесплатно":"Free") : (ru?"Платно":"Paid");
-    s = `${ru?"🎿 Беговые":"🎿 Cross-Country"} · ${stl} · ${ent}`;
+    s = `${ru?"🎿 Беговые":"🎿 Cross-Country"} · ${st.a}+${st.k}+${st.s} · ${stl} · ${ent}`;
   } else if (st.mode === "spa") {
     const dur = st.spaDur === "h3" ? (ru?"3 ч":"3h") : st.spaDur === "eve" ? (ru?"Вечер":"Eve") : (ru?"Весь день":"Full day");
     const fmt = st.spaFmt === "all" ? (ru?"Все":"All") : st.spaFmt === "family" ? (ru?"Семейные":"Family") : "16+";
@@ -334,7 +334,8 @@ function renderFilters() {
   const bar = $("filterBar");
   const famSteppers = `
     <div class="stepper"><span>${ru?"Взрослые":"Adults"}</span><button onclick="chgCount('a',-1)">−</button><strong>${st.a}</strong><button onclick="chgCount('a',1)">+</button></div>
-    <div class="stepper"><span>${ru?"Дети":"Kids"}</span><button onclick="chgCount('k',-1)">−</button><strong>${st.k}</strong><button onclick="chgCount('k',1)">+</button></div>
+    <div class="stepper"><span>${ru?"Дети 6–15":"Kids 6–15"}</span><button onclick="chgCount('k',-1)">−</button><strong>${st.k}</strong><button onclick="chgCount('k',1)">+</button></div>
+    <div class="stepper"><span>${ru?"Дети &lt;6":"Kids &lt;6"}</span><button onclick="chgCount('s',-1)">−</button><strong>${st.s}</strong><button onclick="chgCount('s',1)">+</button></div>
   `;
   if (st.mode === "dl") {
     const dlSteppers = `
@@ -350,7 +351,7 @@ function renderFilters() {
       <button class="done-btn" onclick="collapseFilters()">${ru?'Готово':'Done'}</button>
     </div>`;
   } else if (st.mode === "xc") {
-    bar.innerHTML = `<div class="filter-row">
+    bar.innerHTML = `<div class="filter-row">${famSteppers}</div><div class="filter-row">
       <button class="chip ${st.xcStyle==='all'?'active':''}" onclick="pickAndCollapse(()=>st.xcStyle='all')">${ru?'Все стили':'All styles'}</button>
       <button class="chip ${st.xcStyle==='both'?'active':''}" onclick="pickAndCollapse(()=>st.xcStyle='both')">${ru?'Классика + Конёк':'Classic + Skate'}</button>
       <button class="chip ${st.xcStyle==='classic'?'active':''}" onclick="pickAndCollapse(()=>st.xcStyle='classic')">${ru?'Классика':'Classic'}</button>
@@ -537,7 +538,7 @@ function render() {
       </article>`).join("");
   } else {
     let list = DATA.spa.filter(r => st.spaFmt === "all" || r.format === st.spaFmt);
-    const price = r => st.a * r.prices[st.spaDur] + (r.format === "adults" ? 0 : st.k * r.kidPrices[st.spaDur]);
+    const price = r => st.a * r.prices[st.spaDur] + (r.format === "adults" ? 0 : st.k * r.kidPrices[st.spaDur] + st.s * ((r.smallPrices && r.smallPrices[st.spaDur]) || 0));
     $("kLbl1").textContent = ru?"Комплексов":"Spas"; $("kVal1").textContent = list.length;
     $("kLbl2").textContent = ru?"Открыто":"Open"; $("kVal2").textContent = list.filter(r=>r.status==="open").length;
     $("kLbl3").textContent = ru?"Семейных":"Family"; $("kVal3").textContent = list.filter(r=>r.format==="family").length;
@@ -551,7 +552,7 @@ function render() {
         <div class="title">${r.name}</div>
         ${r.chgText && loc(r.chgText) ? `<div class="chg-banner">${loc(r.chgText)}</div>` : ''}
         <div class="price-box">
-          <div><div class="price-sub">${ru?'Семья':'Family'} (${st.a}+${r.format==='adults'?0:st.k}) · ${ru?'Сауна':'Sauna'}: ${loc(r.sauna)}</div><div class="price-sub">€${r.prices[st.spaDur]} / €${r.kidPrices[st.spaDur]}</div></div>
+          <div><div class="price-sub">${ru?'Семья':'Family'} (${st.a}+${r.format==='adults'?0:st.k}+${r.format==='adults'?0:st.s}) · ${ru?'Сауна':'Sauna'}: ${loc(r.sauna)}</div><div class="price-sub">€${r.prices[st.spaDur]} / €${r.kidPrices[st.spaDur]}</div></div>
           <div class="price-total">~€${price(r).toFixed(1)}</div>
         </div>
         <div class="wx-bar" onclick="open7Day('${r.name.replace(/'/g,"\\'")}',${r.lat},${r.lon})">
