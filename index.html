@@ -341,10 +341,12 @@ function renderWxBar(r) {
 function renderChgStrip(r) {
   const txt = loc(r.chgText);
   if (!txt) return "";
-  const isOk = r.chg === "ok" || /\+/.test(txt) || /откры|open|обнов/i.test(txt);
-  const isBad = r.chg === "bad" || /закры|closed|-\d/i.test(txt);
-  const cls = isBad ? "bad" : (isOk ? "ok" : "neutral");
-  const icon = isBad ? "🔻" : (isOk ? "🟢" : "ℹ️");
+  let cls = "neutral", icon = "ℹ️";
+  if (r.chg === "ok")        { cls = "ok";  icon = "🟢"; }
+  else if (r.chg === "bad")  { cls = "bad"; icon = "🔻"; }
+  else if (r.chg === "warn") { cls = "neutral"; icon = "ℹ️"; }
+  else if (/закры|closed/i.test(txt)) { cls = "bad"; icon = "🔻"; }
+  else if (/\+\d|откры|open/i.test(txt)) { cls = "ok"; icon = "🟢"; }
   return `<div class="chg-strip ${cls}"><span>${icon}</span><span>${esc(txt)}</span></div>`;
 }
 

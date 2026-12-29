@@ -258,8 +258,26 @@ def update_diff_dl(r: dict, info: dict, now: datetime):
         else: is_neg = True
 
     if parts_ru:
-        r["chg"] = "ok" if is_pos and not is_neg else ("bad" if is_neg and not is_pos else "warn")
-        r["chgText"] = {"ru": tag + "Со вчера: " + ", ".join(parts_ru), "en": tag + "Since yesterday: " + ", ".join(parts_en)}
+        d_open  = info.get("open", old_o)  - old_o
+        d_snowM = info.get("snowM", old_m) - old_m
+        d_snowV = info.get("snowV", old_v) - old_v
+
+        score = d_open * 3 + d_snowM * 2 + d_snowV * 1
+
+        # Если курорт полностью закрылся (0 лифтов) — всегда bad
+        if info.get("open", old_o) == 0:
+            r["chg"] = "bad"
+        elif score > 0:
+            r["chg"] = "ok"
+        elif score < 0:
+            r["chg"] = "bad"
+        else:
+            r["chg"] = "warn"
+
+        r["chgText"] = {
+            "ru": tag + "Со вчера: " + ", ".join(parts_ru),
+            "en": tag + "Since yesterday: " + ", ".join(parts_en),
+        }
 
 
 def main():
