@@ -2,10 +2,10 @@
   "meta": {
     "version": "v5.7",
     "updatedAt": {
-      "ru": "вторник, 29 декабря 2026, 16:21 CET",
-      "en": "Tuesday, December 29, 2026, 16:21 CET"
+      "ru": "вторник, 29 декабря 2026, 16:56 CET",
+      "en": "Tuesday, December 29, 2026, 16:56 CET"
     },
-    "updatedIso": "2026-12-29 16:21 CET"
+    "updatedIso": "2026-12-29 16:56 CET"
   },
   "dl": [
     {
@@ -2555,14 +2555,6 @@
           "duration": "",
           "showtimes": [
             {
-              "time": "16",
-              "format": "3D OV",
-              "hall": {
-                "ru": "",
-                "en": ""
-              }
-            },
-            {
               "time": "17",
               "format": "3D OV",
               "hall": {
@@ -2801,68 +2793,6 @@
       "tickets": "https://www.haydnkino.at/",
       "movies": [
         {
-          "title": "Dune: Part Three",
-          "genres": [
-            "action"
-          ],
-          "kids": false,
-          "age": "14+",
-          "duration": "",
-          "showtimes": [
-            {
-              "time": "16",
-              "format": "2D",
-              "hall": {
-                "ru": "",
-                "en": ""
-              }
-            },
-            {
-              "time": "17",
-              "format": "2D",
-              "hall": {
-                "ru": "",
-                "en": ""
-              }
-            },
-            {
-              "time": "19",
-              "format": "2D",
-              "hall": {
-                "ru": "",
-                "en": ""
-              }
-            },
-            {
-              "time": "20",
-              "format": "2D",
-              "hall": {
-                "ru": "",
-                "en": ""
-              }
-            }
-          ]
-        },
-        {
-          "title": "The Hunger Games: Sunrise on the Reaping",
-          "genres": [
-            "action"
-          ],
-          "kids": false,
-          "age": "12+",
-          "duration": "",
-          "showtimes": [
-            {
-              "time": "16",
-              "format": "2D",
-              "hall": {
-                "ru": "",
-                "en": ""
-              }
-            }
-          ]
-        },
-        {
           "title": "Avengers: Doomsday -2D-",
           "genres": [
             "action"
@@ -2881,6 +2811,14 @@
             },
             {
               "time": "19",
+              "format": "2D",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "20",
               "format": "2D",
               "hall": {
                 "ru": "",
@@ -2919,6 +2857,25 @@
           "showtimes": [
             {
               "time": "19",
+              "format": "2D",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            }
+          ]
+        },
+        {
+          "title": "Dune: Part Three",
+          "genres": [
+            "action"
+          ],
+          "kids": false,
+          "age": "14+",
+          "duration": "",
+          "showtimes": [
+            {
+              "time": "20",
               "format": "2D",
               "hall": {
                 "ru": "",
