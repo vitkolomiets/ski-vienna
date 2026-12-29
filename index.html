@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Зима и досуг под Веной — v5.3</title>
+<title>Зима и досуг под Веной — v5.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -94,7 +94,6 @@
   .badge.warn { background: var(--warn-bg); color: var(--warn); }
   .title { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; line-height: 1.12; }
   .meta-line { font-size: 12.5px; color: var(--muted); }
-  .meta-line.ski-stats { font-size: 14.5px; font-weight: 700; color: var(--text); }
   .chg-banner { font-size: 12px; font-weight: 600; padding: 5px 8px; border-radius: 7px; background: var(--bg); }
   .chg-ok .chg-banner { background: var(--ok-bg); color: var(--ok); }
   .chg-bad .chg-banner { background: var(--bad-bg); color: var(--bad); }
@@ -191,13 +190,10 @@ const GENRES = {
   comedy: { ru: "Комедия", en: "Comedy" },
   adventure: { ru: "Приключения", en: "Adventure" },
   action: { ru: "Экшен", en: "Action" },
-  scifi: { ru: "Фантастика", en: "Sci-Fi" },
-  drama: { ru: "Драма", en: "Drama" },
-  thriller: { ru: "Триллер", en: "Thriller" },
   family: { ru: "Семейный", en: "Family" }
 };
 
-let DATA = { meta: { version: "v5.3", updatedAt: { ru: "", en: "" } }, dl: [], xc: [], spa: [], cinema: [] };
+let DATA = { meta: { version: "v5.0", updatedAt: { ru: "", en: "" } }, dl: [], xc: [], spa: [], cinema: [] };
 let st = JSON.parse(localStorage.getItem("ski-vienna-unified") || "{}");
 st = Object.assign({
   mode: "dl", lang: "ru", theme: "light",
@@ -205,14 +201,16 @@ st = Object.assign({
   dlSort: "price", dlOpenOnly: false,
   xcStyle: "all", xcEntry: "all",
   spaFmt: "all", spaDur: "day",
-  cinQ: "", cinCinema: "all", cinCat: "all", cinPark: false,
+  cinQ: "", cinCinema: "all", cinKids: false, cinPark: false, cinGenre: "all", cinFmt: "all",
   cinResetV49: false
 }, st);
 // Ensure all movies are shown by default (clear stale cinKids/filter saved by earlier versions)
 if (!st.cinResetV49) {
-  st.cinCat = "all";
+  st.cinKids = false;
   st.cinPark = false;
   st.cinCinema = "all";
+  st.cinGenre = "all";
+  st.cinFmt = "all";
   st.cinQ = "";
   st.cinResetV49 = true;
   localStorage.setItem("ski-vienna-unified", JSON.stringify(st));
@@ -300,7 +298,7 @@ function updateSummary() {
   } else if (st.mode === "xc") {
     const stl = st.xcStyle === "all" ? (ru?"Все стили":"All styles") : st.xcStyle === "both" ? (ru?"Класс.+Конёк":"Classic+Skate") : (ru?"Классика":"Classic");
     const ent = st.xcEntry === "all" ? (ru?"Все":"All") : st.xcEntry === "free" ? (ru?"Бесплатно":"Free") : (ru?"Платно":"Paid");
-    s = `${ru?"🎿 Беговые":"🎿 Cross-Country"} · ${st.a}+${st.k}+${st.s} · ${stl} · ${ent}`;
+    s = `${ru?"🎿 Беговые":"🎿 Cross-Country"} · ${stl} · ${ent}`;
   } else if (st.mode === "spa") {
     const dur = st.spaDur === "h3" ? (ru?"3 ч":"3h") : st.spaDur === "eve" ? (ru?"Вечер":"Eve") : (ru?"Весь день":"Full day");
     const fmt = st.spaFmt === "all" ? (ru?"Все":"All") : st.spaFmt === "family" ? (ru?"Семейные":"Family") : "16+";
@@ -309,16 +307,17 @@ function updateSummary() {
     const cObj = DATA.cinema.find(c => c.id === st.cinCinema);
     const cName = cObj ? cObj.name.replace("Cineplexx ","").replace("Westfield ","").replace("English Cinema ","") : (ru?"Все кино":"All cinemas");
     const parts = [ru?"🎬 Кино":"🎬 Cinema", `${st.a}+${st.k}+${st.s}`, cName];
-    if (st.cinCat === "kids") parts.push(ru?"Детские":"Kids");
-    if (st.cinCat === "adult") parts.push("10+");
+    if (st.cinKids) parts.push(ru?"Детские":"Kids");
     if (st.cinPark) parts.push(ru?"Парковка":"Free Park");
+    if (st.cinGenre !== "all") parts.push(GENRES[st.cinGenre][st.lang]);
+    if (st.cinFmt !== "all") parts.push(st.cinFmt);
     s = parts.join(" · ");
   }
   $("filterSummary").textContent = s;
   const qBtn = $("filterResetQuick");
   if (qBtn) {
     const hasCinFilter = st.mode === "cinema" && (
-      st.cinCinema !== "all" || st.cinCat !== "all" || st.cinPark || (st.cinQ && st.cinQ.trim() !== "")
+      st.cinCinema !== "all" || st.cinKids || st.cinPark || st.cinGenre !== "all" || st.cinFmt !== "all" || (st.cinQ && st.cinQ.trim() !== "")
     );
     qBtn.style.display = hasCinFilter ? "inline-flex" : "none";
     qBtn.textContent = ru ? "✕ Сбросить" : "✕ Reset";
@@ -326,7 +325,7 @@ function updateSummary() {
   updateToggleLabel();
 }
 function resetCinemaFilters() {
-  st.cinCinema = "all"; st.cinCat = "all"; st.cinPark = false; st.cinQ = "";
+  st.cinCinema = "all"; st.cinKids = false; st.cinPark = false; st.cinGenre = "all"; st.cinFmt = "all"; st.cinQ = "";
   save(); collapseFilters(); render();
 }
 
@@ -335,8 +334,7 @@ function renderFilters() {
   const bar = $("filterBar");
   const famSteppers = `
     <div class="stepper"><span>${ru?"Взрослые":"Adults"}</span><button onclick="chgCount('a',-1)">−</button><strong>${st.a}</strong><button onclick="chgCount('a',1)">+</button></div>
-    <div class="stepper"><span>${ru?"Дети 6–15":"Kids 6–15"}</span><button onclick="chgCount('k',-1)">−</button><strong>${st.k}</strong><button onclick="chgCount('k',1)">+</button></div>
-    <div class="stepper"><span>${ru?"Дети &lt;6":"Kids &lt;6"}</span><button onclick="chgCount('s',-1)">−</button><strong>${st.s}</strong><button onclick="chgCount('s',1)">+</button></div>
+    <div class="stepper"><span>${ru?"Дети":"Kids"}</span><button onclick="chgCount('k',-1)">−</button><strong>${st.k}</strong><button onclick="chgCount('k',1)">+</button></div>
   `;
   if (st.mode === "dl") {
     const dlSteppers = `
@@ -352,7 +350,7 @@ function renderFilters() {
       <button class="done-btn" onclick="collapseFilters()">${ru?'Готово':'Done'}</button>
     </div>`;
   } else if (st.mode === "xc") {
-    bar.innerHTML = `<div class="filter-row">${famSteppers}</div><div class="filter-row">
+    bar.innerHTML = `<div class="filter-row">
       <button class="chip ${st.xcStyle==='all'?'active':''}" onclick="pickAndCollapse(()=>st.xcStyle='all')">${ru?'Все стили':'All styles'}</button>
       <button class="chip ${st.xcStyle==='both'?'active':''}" onclick="pickAndCollapse(()=>st.xcStyle='both')">${ru?'Классика + Конёк':'Classic + Skate'}</button>
       <button class="chip ${st.xcStyle==='classic'?'active':''}" onclick="pickAndCollapse(()=>st.xcStyle='classic')">${ru?'Классика':'Classic'}</button>
@@ -377,18 +375,21 @@ function renderFilters() {
       const sh = c.name.replace("Cineplexx ","").replace("Westfield ","").replace("English Cinema ","");
       cChips += `<button class="chip ${st.cinCinema===c.id?'active':''}" onclick="pickAndCollapse(()=>st.cinCinema='${c.id}')">${sh}</button>`;
     });
+    let gChips = Object.keys(GENRES).map(g => `<button class="chip ${st.cinGenre===g?'active':''}" onclick="pickAndCollapse(()=>st.cinGenre='${g}')">${GENRES[g][st.lang]}</button>`).join("");
+    let fChips = ["all","2D","3D","OmU","OV"].map(f => `<button class="chip ${st.cinFmt===f?'active':''}" onclick="pickAndCollapse(()=>st.cinFmt='${f}')">${f==='all'?(ru?'Все форматы':'All formats'):f}</button>`).join("");
     bar.innerHTML = `
       <div class="filter-row">
-        <input type="text" class="search-input" id="cinSearch" placeholder="${ru?'Поиск по названию фильма...':'Search movie title...'}" value="${(st.cinQ||'').replace(/"/g,'&quot;')}">
-        ${famSteppers}
+        <input type="text" class="search-input" id="cinSearch" placeholder="${ru?'Поиск по названию фильма...':'Search movie title...'}" value="${st.cinQ.replace(/"/g,'&quot;')}">
+        <div class="stepper"><span>${ru?"Взрослые":"Adults"}</span><button onclick="chgCount('a',-1)">−</button><strong>${st.a}</strong><button onclick="chgCount('a',1)">+</button></div>
+        <div class="stepper"><span>${ru?"Дети 6–15":"Kids 6–15"}</span><button onclick="chgCount('k',-1)">−</button><strong>${st.k}</strong><button onclick="chgCount('k',1)">+</button></div>
+        <div class="stepper"><span>${ru?"Дети &lt;6":"Kids &lt;6"}</span><button onclick="chgCount('s',-1)">−</button><strong>${st.s}</strong><button onclick="chgCount('s',1)">+</button></div>
       </div>
       <div class="filter-row">${cChips}</div>
       <div class="filter-row">
-        <button class="chip ${st.cinCat==='all'?'active':''}" onclick="pickAndCollapse(()=>st.cinCat='all')">${ru?'Все фильмы':'All movies'}</button>
-        <button class="chip toggle-ok ${st.cinCat==='kids'?'active':''}" onclick="pickAndCollapse(()=>st.cinCat='kids')">${ru?'Детские и семейные':'Kids & Family'}</button>
-        <button class="chip ${st.cinCat==='adult'?'active':''}" onclick="pickAndCollapse(()=>st.cinCat='adult')">10+</button>
+        <button class="chip toggle-ok ${st.cinKids?'active':''}" onclick="pickAndCollapse(()=>st.cinKids=!st.cinKids)">${ru?'Только детские / семейные':'Kids & Family only'}</button>
         <button class="chip toggle-ok ${st.cinPark?'active':''}" onclick="pickAndCollapse(()=>st.cinPark=!st.cinPark)">🅿️ ${ru?'Бесплатная парковка':'Free parking'}</button>
-        <button class="chip" style="border-color:var(--bad);color:var(--bad);font-weight:700" onclick="resetCinemaFilters()">✕ ${ru?'Сбросить':'Reset'}</button>
+        ${gChips} ${fChips}
+        <button class="chip" style="border-color:var(--bad);color:var(--bad);font-weight:700" onclick="pickAndCollapse(()=>{st.cinCinema='all';st.cinKids=false;st.cinPark=false;st.cinGenre='all';st.cinFmt='all';st.cinQ='';})">✕ ${ru?'Сбросить фильтры':'Reset filters'}</button>
         <button class="done-btn" onclick="collapseFilters()">${ru?'Готово':'Done'}</button>
       </div>
     `;
@@ -405,8 +406,9 @@ function renderCinemaGrid() {
     if (st.cinCinema !== "all" && c.id !== st.cinCinema) return;
     if (st.cinPark && !c.freeParking) return;
     c.movies.forEach(m => {
-      if (st.cinCat === "kids" && !m.kids) return;
-      if (st.cinCat === "adult" && m.kids) return;
+      if (st.cinKids && !m.kids) return;
+      if (st.cinGenre !== "all" && !m.genres.includes(st.cinGenre)) return;
+      if (st.cinFmt !== "all" && !m.showtimes.some(s => s.format.includes(st.cinFmt))) return;
       if (q && !m.title.toLowerCase().includes(q) && !c.name.toLowerCase().includes(q)) return;
       const is3DOnly = m.showtimes.every(s => s.format.includes("3D"));
       const aP = c.prices.adult2d + (is3DOnly ? c.prices.surcharge3d : 0);
@@ -421,7 +423,7 @@ function renderCinemaGrid() {
   $("kLbl4").textContent = ru ? "Мин. цена на семью" : "Lowest Family Total"; $("kVal4").textContent = rows.length ? `~€${Math.min(...rows.map(r=>r.total)).toFixed(2)}` : "—";
 
   if (!rows.length) {
-    $("grid").innerHTML = `<div class="empty"><p style="margin-bottom:10px">${ru?'По вашим фильтрам ничего не найдено.':'No movies match your filters.'}</p><button class="chip active" onclick="resetCinemaFilters()">${ru?'Сбросить фильтры':'Reset filters'}</button></div>`;
+    $("grid").innerHTML = `<div class="empty"><p style="margin-bottom:10px">${ru?'По вашим фильтрам ничего не найдено.':'No movies match your filters.'}</p><button class="chip active" onclick="pickAndCollapse(()=>{st.cinCinema='all';st.cinKids=false;st.cinPark=false;st.cinGenre='all';st.cinFmt='all';st.cinQ='';})">${ru?'Сбросить фильтры':'Reset filters'}</button></div>`;
     return;
   }
   $("grid").innerHTML = rows.map(({c,m,total,aP,kP,is3DOnly}) => `
@@ -490,7 +492,7 @@ function render() {
           <span class="badge ${r.status==='open'?'open':r.status==='closed'?'closed':'warn'}">${r.status==='open'?(ru?'Открыт':'Open'):r.status==='closed'?(ru?'Закрыт':'Closed'):(ru?'По расписанию':'Schedule')}</span>
         </div>
         <div class="title">${r.name}</div>
-        <div class="meta-line ski-stats">⛰ ${r.altMin}–${r.altMax} ${ru?'м':'m'} · 🛗 ${r.open}/${r.lifts} · ❄️ ${r.snowM}/${r.snowV} ${ru?'см':'cm'}</div>
+        <div class="meta-line">⛰ ${r.altMin}–${r.altMax} ${ru?'м':'m'} · 🛗 ${r.open}/${r.lifts} · ❄️ ${r.snowM}/${r.snowV} ${ru?'см':'cm'}</div>
         ${r.chgText && loc(r.chgText) ? `<div class="chg-banner">${loc(r.chgText)}</div>` : ''}
         <div class="price-box">
           <div><div class="price-sub">${ru?'Семья':'Family'} (${st.a}+${st.k}+${st.s})</div><div class="price-sub">€${r.adult} / €${r.child} / €${r.small}</div></div>
@@ -519,7 +521,7 @@ function render() {
           <span class="badge ${r.status==='open'?'open':'warn'}">${r.status==='open'?(ru?'Открыта':'Open'):(ru?'Проверить':'Check')}</span>
         </div>
         <div class="title">${r.name}</div>
-        <div class="meta-line ski-stats">⛰ ${r.altMin}–${r.altMax} ${ru?'м':'m'} · ${loc(r.styleLbl)} · 📏 ${r.kmKnown?r.openKm+'/'+r.totalKm:r.totalKm} ${ru?'км':'km'}</div>
+        <div class="meta-line">⛰ ${r.altMin}–${r.altMax} ${ru?'м':'m'} · ${loc(r.styleLbl)} · 📏 ${r.kmKnown?r.openKm+'/'+r.totalKm:r.totalKm} ${ru?'км':'km'}</div>
         <div class="price-box">
           <div class="price-sub">Loipenticket</div>
           <div class="price-total ${!r.paid?'is-free':''}">${r.paid?`~€${r.ticket}`:(ru?'Бесплатно':'Free')}</div>
@@ -535,7 +537,7 @@ function render() {
       </article>`).join("");
   } else {
     let list = DATA.spa.filter(r => st.spaFmt === "all" || r.format === st.spaFmt);
-    const price = r => st.a * r.prices[st.spaDur] + (r.format === "adults" ? 0 : st.k * r.kidPrices[st.spaDur] + st.s * ((r.smallPrices && r.smallPrices[st.spaDur]) || 0));
+    const price = r => st.a * r.prices[st.spaDur] + (r.format === "adults" ? 0 : st.k * r.kidPrices[st.spaDur]);
     $("kLbl1").textContent = ru?"Комплексов":"Spas"; $("kVal1").textContent = list.length;
     $("kLbl2").textContent = ru?"Открыто":"Open"; $("kVal2").textContent = list.filter(r=>r.status==="open").length;
     $("kLbl3").textContent = ru?"Семейных":"Family"; $("kVal3").textContent = list.filter(r=>r.format==="family").length;
@@ -549,7 +551,7 @@ function render() {
         <div class="title">${r.name}</div>
         ${r.chgText && loc(r.chgText) ? `<div class="chg-banner">${loc(r.chgText)}</div>` : ''}
         <div class="price-box">
-          <div><div class="price-sub">${ru?'Семья':'Family'} (${st.a}+${r.format==='adults'?0:st.k}+${r.format==='adults'?0:st.s}) · ${ru?'Сауна':'Sauna'}: ${loc(r.sauna)}</div><div class="price-sub">€${r.prices[st.spaDur]} / €${r.kidPrices[st.spaDur]}</div></div>
+          <div><div class="price-sub">${ru?'Семья':'Family'} (${st.a}+${r.format==='adults'?0:st.k}) · ${ru?'Сауна':'Sauna'}: ${loc(r.sauna)}</div><div class="price-sub">€${r.prices[st.spaDur]} / €${r.kidPrices[st.spaDur]}</div></div>
           <div class="price-total">~€${price(r).toFixed(1)}</div>
         </div>
         <div class="wx-bar" onclick="open7Day('${r.name.replace(/'/g,"\\'")}',${r.lat},${r.lon})">
