@@ -1,11 +1,11 @@
 {
   "meta": {
-    "version": "v5.5",
+    "version": "v5.6",
     "updatedAt": {
-      "ru": "вторник, 29 декабря 2026, 12:33 CET",
-      "en": "Tuesday, December 29, 2026, 12:33 CET"
+      "ru": "вторник, 29 декабря 2026, 12:50 CET",
+      "en": "Tuesday, December 29, 2026, 12:50 CET"
     },
-    "updatedIso": "2026-12-29 12:33 CET"
+    "updatedIso": "2026-12-29 12:50 CET"
   },
   "dl": [
     {
@@ -2582,286 +2582,92 @@
       "tickets": "https://cineplexx.at/cinemas/Cineplexx-Millennium-City?date=2026-12-29",
       "movies": [
         {
-          "title": "Das Neinhorn",
-          "genres": [
-            "animation",
-            "adventure",
-            "family"
-          ],
-          "kids": true,
-          "age": "0+",
-          "duration": "1:12",
-          "showtimes": [
-            {
-              "time": "14:00",
-              "format": "2D",
-              "hall": {
-                "ru": "Зал 4",
-                "en": "Hall 4"
-              }
-            },
-            {
-              "time": "15:45",
-              "format": "2D",
-              "hall": {
-                "ru": "Зал 4",
-                "en": "Hall 4"
-              }
-            }
-          ]
-        },
-        {
           "title": "Angry Birds 3 - Der Film",
           "genres": [
-            "animation",
-            "comedy",
-            "family"
-          ],
-          "kids": true,
-          "age": "0+",
-          "duration": "1:38",
-          "showtimes": [
-            {
-              "time": "14:15",
-              "format": "2D",
-              "hall": {
-                "ru": "Зал 12",
-                "en": "Hall 12"
-              }
-            },
-            {
-              "time": "15:30",
-              "format": "3D",
-              "hall": {
-                "ru": "Зал 8",
-                "en": "Hall 8"
-              }
-            },
-            {
-              "time": "18:15",
-              "format": "2D",
-              "hall": {
-                "ru": "Зал 10",
-                "en": "Hall 10"
-              }
-            }
-          ]
-        },
-        {
-          "title": "Asterix und das Königreich Nubien",
-          "genres": [
-            "animation",
-            "family"
-          ],
-          "kids": true,
-          "age": "0+",
-          "duration": "1:28",
-          "showtimes": [
-            {
-              "time": "15:00",
-              "format": "2D",
-              "hall": {
-                "ru": "Зал 13",
-                "en": "Hall 13"
-              }
-            },
-            {
-              "time": "17:00",
-              "format": "2D",
-              "hall": {
-                "ru": "Зал 13",
-                "en": "Hall 13"
-              }
-            }
-          ]
-        },
-        {
-          "title": "Der Kater mit Hut",
-          "genres": [
-            "animation",
-            "comedy",
-            "adventure"
-          ],
-          "kids": true,
-          "age": "0+",
-          "duration": "1:55",
-          "showtimes": [
-            {
-              "time": "15:15",
-              "format": "2D",
-              "hall": {
-                "ru": "Зал 6",
-                "en": "Hall 6"
-              }
-            }
-          ]
-        },
-        {
-          "title": "Rafadan Tayfa: Gordion",
-          "genres": [
-            "animation"
-          ],
-          "kids": true,
-          "age": "6+",
-          "duration": "1:30",
-          "showtimes": [
-            {
-              "time": "15:15",
-              "format": "2D OmU",
-              "hall": {
-                "ru": "Зал 5",
-                "en": "Hall 5"
-              }
-            }
-          ]
-        },
-        {
-          "title": "Jumanji: Open World",
-          "genres": [
-            "comedy",
-            "action",
-            "adventure"
-          ],
-          "kids": false,
-          "age": "10+",
-          "duration": "2:02",
-          "showtimes": [
-            {
-              "time": "14:00",
-              "format": "3D",
-              "hall": {
-                "ru": "Dolby Atmos",
-                "en": "Dolby Atmos"
-              }
-            },
-            {
-              "time": "16:45",
-              "format": "3D",
-              "hall": {
-                "ru": "Dolby Atmos",
-                "en": "Dolby Atmos"
-              }
-            },
-            {
-              "time": "20:30",
-              "format": "3D OV",
-              "hall": {
-                "ru": "OV",
-                "en": "OV"
-              }
-            }
-          ]
-        },
-        {
-          "title": "Dune: Messiah (Preview)",
-          "genres": [
-            "scifi",
-            "adventure",
-            "action"
-          ],
-          "kids": false,
-          "age": "12+",
-          "duration": "2:35",
-          "showtimes": [
-            {
-              "time": "17:15",
-              "format": "3D",
-              "hall": {
-                "ru": "Dolby Atmos",
-                "en": "Dolby Atmos"
-              }
-            },
-            {
-              "time": "20:00",
-              "format": "3D OV",
-              "hall": {
-                "ru": "Зал 1",
-                "en": "Hall 1"
-              }
-            }
-          ]
-        },
-        {
-          "title": "The Odyssey",
-          "genres": [
-            "action",
-            "adventure",
-            "drama"
-          ],
-          "kids": false,
-          "age": "12+",
-          "duration": "2:28",
-          "showtimes": [
-            {
-              "time": "16:30",
-              "format": "2D",
-              "hall": {
-                "ru": "Зал 2",
-                "en": "Hall 2"
-              }
-            },
-            {
-              "time": "19:45",
-              "format": "2D",
-              "hall": {
-                "ru": "Зал 2",
-                "en": "Hall 2"
-              }
-            }
-          ]
-        },
-        {
-          "title": "Nightwatch: Vienna",
-          "genres": [
-            "thriller",
             "action"
           ],
           "kids": false,
           "age": "16+",
-          "duration": "1:54",
+          "duration": "",
           "showtimes": [
             {
-              "time": "19:15",
-              "format": "2D",
+              "time": "12",
+              "format": "3D OV",
               "hall": {
-                "ru": "Зал 7",
-                "en": "Hall 7"
+                "ru": "",
+                "en": ""
               }
             },
             {
-              "time": "21:45",
-              "format": "2D",
+              "time": "13",
+              "format": "3D OV",
               "hall": {
-                "ru": "Зал 7",
-                "en": "Hall 7"
-              }
-            }
-          ]
-        },
-        {
-          "title": "Wiener Winter",
-          "genres": [
-            "comedy",
-            "drama"
-          ],
-          "kids": false,
-          "age": "12+",
-          "duration": "1:46",
-          "showtimes": [
-            {
-              "time": "18:00",
-              "format": "2D",
-              "hall": {
-                "ru": "Зал 9",
-                "en": "Hall 9"
+                "ru": "",
+                "en": ""
               }
             },
             {
-              "time": "20:45",
-              "format": "2D",
+              "time": "14",
+              "format": "3D OV",
               "hall": {
-                "ru": "Зал 9",
-                "en": "Hall 9"
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "15",
+              "format": "3D OV",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "16",
+              "format": "3D OV",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "17",
+              "format": "3D OV",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "18",
+              "format": "3D OV",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "19",
+              "format": "3D OV",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "20",
+              "format": "3D OV",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "21",
+              "format": "3D OV",
+              "hall": {
+                "ru": "",
+                "en": ""
               }
             }
           ]
@@ -3078,107 +2884,77 @@
       "tickets": "https://www.cineplexx.at/cinemas/Artis-International?date=2026-12-29",
       "movies": [
         {
-          "title": "Angry Birds 3 - The Movie (OV)",
+          "title": "Angry Birds 3 - Der Film",
           "genres": [
             "animation",
-            "comedy",
             "family"
           ],
           "kids": true,
           "age": "0+",
-          "duration": "1:38",
+          "duration": "",
           "showtimes": [
             {
-              "time": "14:30",
-              "format": "2D OV",
-              "hall": {
-                "ru": "Зал 2",
-                "en": "Hall 2"
-              }
-            },
-            {
-              "time": "16:30",
-              "format": "2D OV",
-              "hall": {
-                "ru": "Зал 2",
-                "en": "Hall 2"
-              }
-            }
-          ]
-        },
-        {
-          "title": "Jumanji: Open World (OV)",
-          "genres": [
-            "comedy",
-            "action",
-            "adventure"
-          ],
-          "kids": false,
-          "age": "10+",
-          "duration": "2:02",
-          "showtimes": [
-            {
-              "time": "15:00",
-              "format": "2D OV",
-              "hall": {
-                "ru": "Зал 1",
-                "en": "Hall 1"
-              }
-            },
-            {
-              "time": "18:00",
+              "time": "14",
               "format": "3D OV",
               "hall": {
-                "ru": "Зал 1",
-                "en": "Hall 1"
-              }
-            }
-          ]
-        },
-        {
-          "title": "Dune: Messiah (OV)",
-          "genres": [
-            "scifi",
-            "adventure",
-            "action"
-          ],
-          "kids": false,
-          "age": "12+",
-          "duration": "2:35",
-          "showtimes": [
-            {
-              "time": "17:45",
-              "format": "2D OV",
-              "hall": {
-                "ru": "Зал 1",
-                "en": "Hall 1"
+                "ru": "",
+                "en": ""
               }
             },
             {
-              "time": "20:45",
+              "time": "15",
               "format": "3D OV",
               "hall": {
-                "ru": "Зал 1",
-                "en": "Hall 1"
+                "ru": "",
+                "en": ""
               }
-            }
-          ]
-        },
-        {
-          "title": "The Last Letter (OV)",
-          "genres": [
-            "drama"
-          ],
-          "kids": false,
-          "age": "12+",
-          "duration": "1:58",
-          "showtimes": [
+            },
             {
-              "time": "19:00",
-              "format": "2D OV",
+              "time": "16",
+              "format": "3D OV",
               "hall": {
-                "ru": "Зал 3",
-                "en": "Hall 3"
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "17",
+              "format": "3D OV",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "18",
+              "format": "3D OV",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "19",
+              "format": "3D OV",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "20",
+              "format": "3D OV",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "21",
+              "format": "3D OV",
+              "hall": {
+                "ru": "",
+                "en": ""
               }
             }
           ]
@@ -3220,7 +2996,39 @@
               }
             },
             {
+              "time": "14",
+              "format": "2D",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "15",
+              "format": "2D",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
               "time": "16",
+              "format": "2D",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "17",
+              "format": "2D",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "19",
               "format": "2D",
               "hall": {
                 "ru": "",
@@ -3388,121 +3196,61 @@
       "tickets": "https://cineplexx.at/cinemas/Cineplexx-Mattersburg?date=2026-12-29",
       "movies": [
         {
-          "title": "Das Neinhorn",
-          "genres": [
-            "animation",
-            "adventure",
-            "family"
-          ],
-          "kids": true,
-          "age": "0+",
-          "duration": "1:12",
-          "showtimes": [
-            {
-              "time": "14:15",
-              "format": "2D",
-              "hall": {
-                "ru": "Зал 1",
-                "en": "Hall 1"
-              }
-            }
-          ]
-        },
-        {
           "title": "Angry Birds 3 - Der Film",
           "genres": [
             "animation",
-            "comedy",
             "family"
           ],
           "kids": true,
           "age": "0+",
-          "duration": "1:38",
+          "duration": "",
           "showtimes": [
             {
-              "time": "14:45",
-              "format": "2D",
+              "time": "14",
+              "format": "3D OV",
               "hall": {
-                "ru": "Зал 2",
-                "en": "Hall 2"
+                "ru": "",
+                "en": ""
               }
             },
             {
-              "time": "16:30",
-              "format": "3D",
+              "time": "15",
+              "format": "3D OV",
               "hall": {
-                "ru": "Зал 2",
-                "en": "Hall 2"
-              }
-            }
-          ]
-        },
-        {
-          "title": "Jumanji: Open World",
-          "genres": [
-            "comedy",
-            "action",
-            "adventure"
-          ],
-          "kids": false,
-          "age": "10+",
-          "duration": "2:02",
-          "showtimes": [
-            {
-              "time": "15:30",
-              "format": "3D",
-              "hall": {
-                "ru": "Зал 1",
-                "en": "Hall 1"
+                "ru": "",
+                "en": ""
               }
             },
             {
-              "time": "18:30",
-              "format": "3D",
+              "time": "16",
+              "format": "3D OV",
               "hall": {
-                "ru": "Зал 1",
-                "en": "Hall 1"
+                "ru": "",
+                "en": ""
               }
-            }
-          ]
-        },
-        {
-          "title": "The Odyssey",
-          "genres": [
-            "action",
-            "adventure",
-            "drama"
-          ],
-          "kids": false,
-          "age": "12+",
-          "duration": "2:28",
-          "showtimes": [
+            },
             {
-              "time": "19:00",
-              "format": "2D",
+              "time": "17",
+              "format": "3D OV",
               "hall": {
-                "ru": "Зал 3",
-                "en": "Hall 3"
+                "ru": "",
+                "en": ""
               }
-            }
-          ]
-        },
-        {
-          "title": "Wiener Winter",
-          "genres": [
-            "comedy",
-            "drama"
-          ],
-          "kids": false,
-          "age": "12+",
-          "duration": "1:46",
-          "showtimes": [
+            },
             {
-              "time": "20:15",
-              "format": "2D",
+              "time": "19",
+              "format": "3D OV",
               "hall": {
-                "ru": "Зал 2",
-                "en": "Hall 2"
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "20",
+              "format": "3D OV",
+              "hall": {
+                "ru": "",
+                "en": ""
               }
             }
           ]
