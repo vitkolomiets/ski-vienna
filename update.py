@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
 """
-Fully automated daily updater for Vienna Winter & Cinema Dashboard (v5.4).
+Fully automated daily updater for Vienna Winter & Cinema Dashboard (v5.5).
 Reads and writes ONLY data.json (clean separation of data from index.html).
 
 Updates automatically on every run:
   1. meta.updatedAt (RU/EN) & meta.updatedIso (Europe/Vienna).
   2. Live daytime (08:00-16:00) weather from Open-Meteo for ALL 34 resort/spa locations.
   3. Downhill resorts (dl):
-       - Primary: official resort website (via Playwright Chromium, fallback urllib).
-       - Fallback: bergfex.com/schneebericht/ (via Playwright Chromium, avoiding 403).
-       - Keeps previous values if both sources are unavailable.
+       - Primary: official resort website (urllib first, Playwright fallback).
+       - Fallback: bergfex.com/schneebericht/ (via Playwright Chromium).
+       - Improved regexes + short diagnostic snippet for any KEEP resort.
   4. Cross-Country trails (xc):
-       - Primary: official trail/region website (via Playwright Chromium, fallback urllib).
-       - Fallback: bergfex.com/langlaufen/ (via Playwright Chromium).
+       - Removed dead wechsel-loipe.at domain to avoid DNS timeouts.
+       - Official working URLs -> bergfex.com/langlaufen/ (via Playwright).
+       - Improved regexes + short diagnostic snippet for any KEEP trail.
   5. Calendar & text rules for dl and spa (with (DD.MM) prefix).
   6. Cinema (cinema): refreshes ?date=YYYY-MM-DD in Cineplexx ticket links AND
      dynamically scrapes live movies & showtimes via Playwright (DOM + JSON-LD fallback)
-     with cookie-banner dismissal and smart kids/age classification.
+     with cookie-banner dismissal, networkidle wait for SPA, and diagnostic log on KEEP.
 """
 
 import json
@@ -75,11 +76,8 @@ SNOW_URLS_DL = {
     "puchberg": "https://www.bergfex.com/puchberg-schneeberg/schneebericht/",
 }
 
+# Dead wechsel-loipe.at removed so Wechsel trails go straight to bergfex-pw without DNS timeouts
 OFFICIAL_URLS_XC = {
-    "wechsel": "https://www.wechsel-loipe.at/",
-    "feistritz": "https://www.wechsel-loipe.at/",
-    "moenich_xc": "https://www.wechsel-loipe.at/",
-    "corona_xc": "https://www.wechsel-loipe.at/",
     "staegyd": "https://www.staegyd.at/langlaufen",
     "annaberg_xc": "https://www.annaberg.info/langlaufen",
     "mariazell_xc": "https://www.mariazellerland-blog.at/",
@@ -130,26 +128,43 @@ def classify_kids(title: str, age_str: str = "", raw_text: str = "") -> tuple[bo
     return (False, age_str or "12+")
 
 
-def fetch_html_urllib(url: str, timeout: int = 15) -> str:
+def html_to_text(page: str) -> str:
+    if HAS_BS4:
+        return BeautifulSoup(page, "html.parser").get_text(" ", strip=True)
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
+
+
+def debug_snippet(page: str, keywords=("Lifte", "Berg", "Tal", "cm", "Loipen", "km"), max_len=160) -> str:
+    """Returns a short snippet around the first matching keyword for log diagnostics."""
+    txt = html_to_text(page)
+    for kw in keywords:
+        idx = txt.lower().find(kw.lower())
+        if idx != -1:
+            start = max(0, idx - 20)
+            end = min(len(txt), idx + max_len)
+            return f"[{kw}] " + re.sub(r"\s+", " ", txt[start:end])[:max_len]
+    return f"[len={len(txt)}] " + re.sub(r"\s+", " ", txt[:max_len])
+
+
+def fetch_html_urllib(url: str, timeout: int = 12) -> str:
     req = urllib.request.Request(url, headers=BROWSER_HEADERS)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8", errors="ignore")
 
 
 def dismiss_cookies(page):
-    """Best-effort dismissal of common Austrian/EU cookie banners."""
     for label in ("Alle akzeptieren", "Akzeptieren", "Accept all", "Zustimmen", "Einverstanden", "OK"):
         try:
             btn = page.locator(f"button:has-text('{label}')").first
-            if btn.is_visible(timeout=800):
-                btn.click(timeout=1200)
-                page.wait_for_timeout(500)
+            if btn.is_visible(timeout=500):
+                btn.click(timeout=800)
+                page.wait_for_timeout(300)
                 return
         except Exception:
             continue
 
 
-def fetch_html_playwright(pw_browser, url: str, wait_ms: int = 2500, timeout_ms: int = 30000) -> str:
+def fetch_html_playwright(pw_browser, url: str, wait_ms: int = 1500, timeout_ms: int = 20000, wait_networkidle: bool = False) -> str:
     context = pw_browser.new_context(
         user_agent=BROWSER_HEADERS["User-Agent"],
         locale="de-AT",
@@ -157,21 +172,21 @@ def fetch_html_playwright(pw_browser, url: str, wait_ms: int = 2500, timeout_ms:
     )
     page = context.new_page()
     try:
-        page.goto(url, wait_until="domcontentloaded", timeout=timeout_ms)
+        until = "networkidle" if wait_networkidle else "domcontentloaded"
+        page.goto(url, wait_until=until, timeout=timeout_ms)
         page.wait_for_timeout(wait_ms)
         dismiss_cookies(page)
-        page.wait_for_timeout(800)
+        page.wait_for_timeout(500)
         return page.content()
     finally:
         page.close()
         context.close()
 
 
-def fetch_html_smart(url: str, pw_browser=None, use_pw_first: bool = False, wait_ms: int = 2000) -> str:
-    """Fetches HTML via Playwright or urllib with automatic fallback."""
+def fetch_html_smart(url: str, pw_browser=None, use_pw_first: bool = False, wait_ms: int = 1500, wait_networkidle: bool = False) -> str:
     if use_pw_first and pw_browser:
         try:
-            html = fetch_html_playwright(pw_browser, url, wait_ms=wait_ms)
+            html = fetch_html_playwright(pw_browser, url, wait_ms=wait_ms, wait_networkidle=wait_networkidle)
             if html and len(html) > 500:
                 return html
         except Exception:
@@ -182,7 +197,7 @@ def fetch_html_smart(url: str, pw_browser=None, use_pw_first: bool = False, wait
             return html
     except Exception:
         if pw_browser and not use_pw_first:
-            return fetch_html_playwright(pw_browser, url, wait_ms=wait_ms)
+            return fetch_html_playwright(pw_browser, url, wait_ms=wait_ms, wait_networkidle=wait_networkidle)
         raise
     return ""
 
@@ -203,7 +218,7 @@ def fetch_weather(lat: float, lon: float, today_iso: str):
         f"?latitude={lat}&longitude={lon}&hourly=temperature_2m,weathercode,windspeed_10m"
         f"&timezone=Europe%2FVienna&start_date={today_iso}&end_date={today_iso}"
     )
-    req = urllib.request.Request(url, headers={"User-Agent": "vienna-winter-dashboard/5.4"})
+    req = urllib.request.Request(url, headers={"User-Agent": "vienna-winter-dashboard/5.5"})
     with urllib.request.urlopen(req, timeout=15) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     hourly = data["hourly"]
@@ -229,26 +244,41 @@ def fetch_weather(lat: float, lon: float, today_iso: str):
 
 
 def parse_snow_dl(page: str) -> dict:
-    """Extracts snow depth and lift counts from official resort pages or bergfex."""
+    """Broader regexes for snow depth and lift counts across official pages & bergfex."""
     res = {}
-    text = BeautifulSoup(page, "html.parser").get_text(" ", strip=True) if HAS_BS4 else re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
-    m = re.search(r"(?:Berg|Mountain|Gipfel|Schneehöhe\s*Berg)[^0-9]{0,25}(\d{1,3})\s*cm", text, re.IGNORECASE)
+    text = html_to_text(page)
+
+    # Mountain snow (allow up to 60 chars between label and cm value)
+    m = re.search(r"(?:Berg|Mountain|Gipfel|Schneehöhe\s*Berg)[^0-9]{0,60}?(\d{1,3})\s*cm", text, re.IGNORECASE)
     if m:
         res["snowM"] = int(m.group(1))
-    m = re.search(r"(?:Tal|Valley|Ort|Schneehöhe\s*Tal)[^0-9]{0,25}(\d{1,3})\s*cm", text, re.IGNORECASE)
+
+    # Valley snow
+    m = re.search(r"(?:Tal|Valley|Ort|Schneehöhe\s*Tal)[^0-9]{0,60}?(\d{1,3})\s*cm", text, re.IGNORECASE)
     if m:
         res["snowV"] = int(m.group(1))
-    m = re.search(r"(?:Offene\s+Lifte|Lifte\s+geöffnet|Lifte|Lifts)[^0-9]{0,30}(\d{1,2})\s*(?:/|von|of)\s*(\d{1,2})", text, re.IGNORECASE)
+
+    # Lifts: "6 / 11", "6 von 11", "6 of 11", "Offene Lifte 6/11", or "6 Lifte ... von 11"
+    m = re.search(r"(?:Offene\s+Lifte|Lifte\s+geöffnet|Anlagen|Lifte|Lifts)[^0-9]{0,50}?(\d{1,2})\s*(?:/|von|of)\s*(\d{1,2})", text, re.IGNORECASE)
     if m:
         res["open"], res["lifts"] = int(m.group(1)), int(m.group(2))
+    else:
+        m2 = re.search(r"(\d{1,2})\s*(?:/|von|of)\s*(\d{1,2})\s*(?:Lifte|Anlagen|Lifts)", text, re.IGNORECASE)
+        if m2:
+            res["open"], res["lifts"] = int(m2.group(1)), int(m2.group(2))
     return res
 
 
 def parse_km_xc(page: str) -> dict:
-    text = BeautifulSoup(page, "html.parser").get_text(" ", strip=True) if HAS_BS4 else re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
-    m = re.search(r"(?:Loipen|Gesamt|Total|Trails|präpariert)[^0-9]{0,30}(\d{1,3}(?:[.,]\d)?)\s*(?:/|von|of)\s*(\d{1,3})\s*km", text, re.IGNORECASE)
+    text = html_to_text(page)
+    # "65 / 100 km", "65 von 100 km"
+    m = re.search(r"(?:Loipen|Gesamt|Total|Trails|präpariert|offen)[^0-9]{0,50}?(\d{1,3}(?:[.,]\d)?)\s*(?:/|von|of)\s*(\d{1,3})\s*km", text, re.IGNORECASE)
     if m:
         return {"openKm": int(round(float(m.group(1).replace(",", "."))))}
+    # Fallback: "65 km gespurt/offen/präpariert"
+    m2 = re.search(r"(\d{1,3}(?:[.,]\d)?)\s*km\s*(?:gespurt|präpariert|offen|geöffnet)", text, re.IGNORECASE)
+    if m2:
+        return {"openKm": int(round(float(m2.group(1).replace(",", "."))))}
     return {}
 
 
@@ -340,7 +370,13 @@ def update_cinema_section(data: dict, today_iso: str, pw_browser=None):
 
         html = ""
         try:
-            html = fetch_html_smart(fetch_url, pw_browser=pw_browser, use_pw_first=True, wait_ms=3000)
+            html = fetch_html_smart(
+                fetch_url,
+                pw_browser=pw_browser,
+                use_pw_first=True,
+                wait_ms=4000,
+                wait_networkidle=("cineplexx.at" in base_url),
+            )
         except Exception as e:
             print(f"[CINEMA SKIP] {c['id']}: {e}")
             continue
@@ -356,7 +392,7 @@ def update_cinema_section(data: dict, today_iso: str, pw_browser=None):
             c["movies"] = parsed
             print(f"[CINEMA LD OK] {c['id']}: {len(parsed)} movies ({sum(1 for m in parsed if m['kids'])} kids)")
         else:
-            print(f"[CINEMA KEEP] {c['id']}: no movies extracted, keeping previous {len(c.get('movies', []))}")
+            print(f"[CINEMA KEEP] {c['id']}: len={len(html)}, keeping previous {len(c.get('movies', []))}")
 
 
 def apply_rules(data: dict, now: datetime):
@@ -383,12 +419,12 @@ def main():
     ru_date = f"{RU_WEEKDAYS[now.weekday()]}, {now.day} {RU_MONTHS[now.month]} {now.year}, {time_str}"
     en_date = f"{now.strftime('%A, %B')} {now.day}, {now.year}, {time_str}"
 
-    print(f"Updater v5.4 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
+    print(f"Updater v5.5 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
 
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    data["meta"]["version"] = "v5.4"
+    data["meta"]["version"] = "v5.5"
     data["meta"]["updatedIso"] = f"{today_iso} {time_str}"
     data["meta"]["updatedAt"] = {"ru": ru_date, "en": en_date}
 
@@ -416,8 +452,8 @@ def main():
     cache = {}
     def get_page(url: str, use_pw_first: bool = False) -> str:
         if url not in cache:
-            cache[url] = fetch_html_smart(url, pw_browser=pw_browser, use_pw_first=use_pw_first, wait_ms=2000)
-            time.sleep(0.4)
+            cache[url] = fetch_html_smart(url, pw_browser=pw_browser, use_pw_first=use_pw_first, wait_ms=1500)
+            time.sleep(0.3)
         return cache[url]
 
     try:
@@ -426,20 +462,22 @@ def main():
             rid = r["id"]
             info = {}
             src = ""
-            # Step A: Official site
+            last_html = ""
+
             off_url = OFFICIAL_URLS_DL.get(rid)
             if off_url:
                 try:
-                    info = parse_snow_dl(get_page(off_url, use_pw_first=False))
+                    last_html = get_page(off_url, use_pw_first=False)
+                    info = parse_snow_dl(last_html)
                     if info:
                         src = "official"
                 except Exception as e:
                     print(f"[DL OFF MISS] {rid}: {e}")
 
-            # Step B: Bergfex fallback via Playwright
             if not info and rid in SNOW_URLS_DL:
                 try:
-                    info = parse_snow_dl(get_page(SNOW_URLS_DL[rid], use_pw_first=True))
+                    last_html = get_page(SNOW_URLS_DL[rid], use_pw_first=True)
+                    info = parse_snow_dl(last_html)
                     if info:
                         src = "bergfex-pw"
                 except Exception as e:
@@ -453,17 +491,21 @@ def main():
                     r["status"] = "open" if info["open"] > 0 else "closed"
                 print(f"[DL OK:{src}] {rid}: {info}")
             else:
-                print(f"[DL KEEP] {rid}: no fresh data, keeping {r['open']}/{r['lifts']} lifts, {r['snowM']}/{r['snowV']} cm")
+                snip = debug_snippet(last_html) if last_html else "no html"
+                print(f"[DL KEEP] {rid}: keeping {r['open']}/{r['lifts']}, {r['snowM']}/{r['snowV']} cm | {snip}")
 
         # 3. Cross-Country trails: Official site first -> Bergfex (via Playwright) fallback
         for r in data.get("xc", []):
             rid = r["id"]
             info = {}
             src = ""
+            last_html = ""
+
             off_url = OFFICIAL_URLS_XC.get(rid)
             if off_url:
                 try:
-                    info = parse_km_xc(get_page(off_url, use_pw_first=False))
+                    last_html = get_page(off_url, use_pw_first=False)
+                    info = parse_km_xc(last_html)
                     if info:
                         src = "official"
                 except Exception as e:
@@ -471,7 +513,8 @@ def main():
 
             if not info and rid in SNOW_URLS_XC:
                 try:
-                    info = parse_km_xc(get_page(SNOW_URLS_XC[rid], use_pw_first=True))
+                    last_html = get_page(SNOW_URLS_XC[rid], use_pw_first=True)
+                    info = parse_km_xc(last_html)
                     if info:
                         src = "bergfex-pw"
                 except Exception as e:
@@ -481,7 +524,8 @@ def main():
                 r["openKm"], r["kmKnown"] = info["openKm"], True
                 print(f"[XC OK:{src}] {rid}: {info}")
             else:
-                print(f"[XC KEEP] {rid}: keeping {r.get('openKm')} km")
+                snip = debug_snippet(last_html, keywords=("Loipen", "km", "gespurt", "offen")) if last_html else "no html"
+                print(f"[XC KEEP] {rid}: keeping {r.get('openKm')} km | {snip}")
 
         # 4. Calendar & text rules
         apply_rules(data, now)
