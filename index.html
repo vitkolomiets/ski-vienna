@@ -1,177 +1,241 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Зима и досуг под Веной — v5.0</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Зима и досуг под Веной / Vienna Winter Hub — v5.7</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
-  :root {
-    --bg: #f1f5f9;
-    --surface: #ffffff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --accent: #1747e6;
-    --accent-soft: #eff6ff;
-    --ok: #0f8a4a;
-    --ok-bg: #dcfce7;
-    --warn: #b45309;
-    --warn-bg: #fef3c7;
-    --bad: #dc2626;
-    --bad-bg: #fee2e2;
-    --slate: #475569;
-    --shadow: 0 2px 10px rgba(15, 23, 42, .06);
-  }
-  [data-theme="dark"] {
-    --bg: #0f172a;
-    --surface: #1e293b;
-    --text: #f8fafc;
-    --muted: #94a3b8;
-    --border: #334155;
-    --accent: #3b82f6;
-    --accent-soft: #1e3a8a;
-    --ok: #4ade80;
-    --ok-bg: rgba(21, 128, 61, .22);
-    --warn: #fbbf24;
-    --warn-bg: rgba(180, 83, 9, .22);
-    --bad: #f87171;
-    --bad-bg: rgba(220, 38, 38, .22);
-    --shadow: 0 4px 16px rgba(0, 0, 0, .35);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Barlow', sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
-  .hero { background: linear-gradient(135deg, #1747e6 0%, #1e3a8a 100%); color: #fff; padding: 16px 20px 22px; }
-  .hero-inner { max-width: 1200px; margin: 0 auto; }
-  .top-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; opacity: .94; margin-bottom: 10px; }
-  .controls-right { display: flex; gap: 6px; align-items: center; }
-  .pill-btn { background: rgba(255,255,255,.16); color: #fff; border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
-  .pill-btn.active { background: #fff; color: #1747e6; }
-  h1 { font-family: 'Barlow Condensed', sans-serif; font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: .3px; margin-bottom: 12px; }
-  .mode-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-  .tbtn { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 10px; padding: 8px 14px; font-size: 13.5px; font-weight: 700; cursor: pointer; transition: .15s; }
-  .tbtn.active { background: #fff; color: #1747e6; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-  .kpi { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 10px 14px; }
-  .kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; opacity: .82; }
-  .kpi .val { font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 700; margin-top: 2px; }
-
-  /* Collapsible 44px sticky filter bar (v4.4 behavior restored for all 4 tabs) */
-  .filters-wrap { position: sticky; top: 0; z-index: 25; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); }
-  .filter-toggle-row {
-    max-width: 1200px; margin: 0 auto; height: 44px; padding: 0 20px;
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
-  }
-  .filter-summary { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .filter-toggle-btn {
-    flex-shrink: 0; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border);
-    border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
-  }
-  .filters-panel { display: none; border-top: 1px solid var(--border); background: var(--surface); }
-  .filters-wrap.expanded .filters-panel { display: block; }
-  .filters { max-width: 1200px; margin: 0 auto; padding: 12px 20px; display: flex; flex-direction: column; gap: 9px; }
-  .filter-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-  .search-input { flex: 1; min-width: 190px; padding: 7px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 13.5px; }
-  .stepper { display: inline-flex; align-items: center; gap: 5px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; font-size: 12.5px; }
-  .stepper button { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; cursor: pointer; }
-  .chip { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; }
-  .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .chip.toggle-ok.active { background: var(--ok); border-color: var(--ok); color: #fff; }
-  .done-btn { margin-left: auto; background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 6px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-
-  main { max-width: 1200px; margin: 16px auto 40px; padding: 0 20px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
-  .card { background: var(--surface); border: 2px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 9px; }
-  .card.chg-ok { border-color: #16a34a; }
-  .card.chg-warn { border-color: #d97706; }
-  .card.chg-bad { border-color: #dc2626; }
-  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .reg-tag { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: 6px; }
-  .badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; }
-  .badge.open { background: var(--ok-bg); color: var(--ok); }
-  .badge.closed { background: var(--bad-bg); color: var(--bad); }
-  .badge.warn { background: var(--warn-bg); color: var(--warn); }
-  .title { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 700; line-height: 1.12; }
-  .meta-line { font-size: 12.5px; color: var(--muted); }
-  .chg-banner { font-size: 12px; font-weight: 600; padding: 5px 8px; border-radius: 7px; background: var(--bg); }
-  .chg-ok .chg-banner { background: var(--ok-bg); color: var(--ok); }
-  .chg-bad .chg-banner { background: var(--bad-bg); color: var(--bad); }
-  .price-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .price-total { font-family: 'Barlow Condensed', sans-serif; font-size: 24px; font-weight: 800; }
-  .price-total.is-free { font-family: 'Barlow', sans-serif; font-size: 19px; font-weight: 700; text-transform: none; color: var(--ok); }
-  .price-sub { font-size: 11.5px; color: var(--muted); }
-  .wx-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 6px; text-align: center; cursor: pointer; }
-  .wx-slot { font-size: 11px; }
-  .wx-slot strong { display: block; font-size: 11px; color: var(--muted); }
-  .parking-box { font-size: 12px; padding: 7px 10px; border-radius: 8px; line-height: 1.35; }
-  .parking-box.free { background: var(--ok-bg); color: var(--ok); }
-  .parking-box.paid { background: var(--warn-bg); color: var(--warn); }
-  .showtimes { display: flex; flex-wrap: wrap; gap: 6px; }
-  .st-badge { font-size: 12px; font-weight: 600; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; }
-  .note { font-size: 12.5px; color: var(--muted); }
-  .actions { display: flex; gap: 7px; margin-top: auto; padding-top: 4px; }
-  .abtn { flex: 1; display: block; text-align: center; text-decoration: none; font-size: 12.5px; font-weight: 700; padding: 9px 8px; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
-  .abtn.maps { background: var(--accent); }
-  .abtn.tickets { background: #0f8a4a; }
-  .abtn.free { background: var(--slate); }
-  .abtn.cam { flex: 0 0 42px; background: #1e40af; }
-  .empty { text-align: center; padding: 40px 20px; background: var(--surface); border-radius: 14px; border: 1px solid var(--border); }
-  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
-  .modal-bg.open { display: flex; }
-  .modal { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px; max-width: 460px; width: 100%; padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,.35); }
-  .modal-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  .wx-day-row { display: grid; grid-template-columns: 95px 36px 1fr 1fr; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; align-items: center; }
+:root{color-scheme:light dark;--bg:light-dark(#f1f5f9,#0b1220);--ink:light-dark(#0f172a,#eef2f8);--mute:light-dark(#5a6476,#9aa6b8);--line:light-dark(#e2e8f0,#1f2a3d);--card:light-dark(#ffffff,#111a2c);--blue:#1747e6;--blue2:light-dark(#e9efff,#16245a);--red:#e2231a;--ok:light-dark(#0f8a4a,#3fcf86);--ok-bg:light-dark(#dcfce7,rgba(21,128,61,.24));--warn:light-dark(#d97706,#f59e0b);--warn-bg:light-dark(#fef3c7,rgba(180,83,9,.24));--bad:light-dark(#dc2626,#ff6b6b);--bad-bg:light-dark(#fee2e2,rgba(220,38,38,.24));--trip:#6b21a8;--trip-bg:light-dark(#f3e8ff,#2e1065);--alt:#0369a1;--alt-bg:light-dark(#e0f2fe,#082f49);--wx:#0f766e;--wx-bg:light-dark(#ccfbf1,#042f2e);--wx-cell:light-dark(#f4f7fb,#162238);--xc:#0f766e;--xc2:light-dark(#e6fffa,#042f2e);--spa:#7e22ce;--spa2:light-dark(#faf5ff,#2e1065);--cin:#b91c1c;--cin2:light-dark(#fef2f2,#450a0a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+/* Distinct tab header colors */
+.hero{background:#1747e6;color:#fff;position:relative;overflow:hidden;transition:background .25s ease}
+body[data-mode=dl] .hero{background:#1747e6}
+body[data-mode=xc] .hero{background:#0f766e}
+body[data-mode=spa] .hero{background:#7e22ce}
+body[data-mode=cinema] .hero{background:#b91c1c}
+.hero .wrap{position:relative;z-index:1;padding-top:18px;padding-bottom:22px}
+.hero svg.mtn{position:absolute;inset:auto 0 0 0;width:100%;height:48%;z-index:0}
+.hero-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.upd{font-size:13.5px;opacity:.94;margin:0}
+.ver-pill{display:inline-block;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:1px 7px;font-size:11.5px;font-weight:700;margin-left:6px}
+.toggles{display:flex;gap:7px;align-items:center}
+.tbtn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.32);border-radius:18px;padding:4px 11px;font-size:12.5px;font-weight:600}
+.tbtn.active{background:#fff;color:#1747e6}
+body[data-mode=xc] .tbtn.active{color:#0f766e}
+body[data-mode=spa] .tbtn.active{color:#7e22ce}
+body[data-mode=cinema] .tbtn.active{color:#b91c1c}
+.mode-tabs{display:inline-flex;flex-wrap:wrap;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:3px;gap:4px;margin:10px 0 12px}
+.mtab{background:transparent;border:none;color:#fff;padding:6px 13px;border-radius:18px;font-size:13.5px;font-weight:700;transition:background .15s,color .15s;white-space:nowrap}
+#tabDl:not(.active){background:rgba(23,71,230,.45)}
+#tabXc:not(.active){background:rgba(15,118,110,.45)}
+#tabSpa:not(.active){background:rgba(126,34,206,.45)}
+#tabCinema:not(.active){background:rgba(185,28,28,.45)}
+.mtab.active{background:#fff;color:#1747e6}
+body[data-mode=xc] .mtab.active{color:#0f766e}
+body[data-mode=spa] .mtab.active{color:#7e22ce}
+body[data-mode=cinema] .mtab.active{color:#b91c1c}
+.hero h1{font-size:clamp(28px,5.5vw,44px);font-weight:800}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:14px}
+.kpi{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:9px 12px}
+.kpi .big{font-size:26px;font-weight:700}
+.kpi span{display:block;font-size:12px;opacity:.9}
+/* Collapsible 44px sticky filter bar */
+.fam{border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:25;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.fam-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:6px 0;cursor:pointer}
+.fam-summary{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fam-actions{display:flex;gap:6px;align-items:center;flex:none}
+.fam-toggle{background:var(--blue2);border:1px solid var(--line);border-radius:16px;padding:4px 12px;font-size:12.5px;font-weight:700;color:var(--blue)}
+body[data-mode=xc] .fam-toggle{background:var(--xc2);color:#0f766e}
+body[data-mode=spa] .fam-toggle{background:var(--spa2);color:#7e22ce}
+body[data-mode=cinema] .fam-toggle{background:var(--cin2);color:#b91c1c}
+.fam-reset-q{background:var(--bad-bg);border:1px solid var(--bad);color:var(--bad);border-radius:16px;padding:4px 10px;font-size:12px;font-weight:700;display:none}
+.fam-panel{overflow:hidden;max-height:0;opacity:0;transition:max-height .24s ease,opacity .2s ease}
+.fam.open .fam-panel{max-height:520px;opacity:1;border-top:1px solid var(--line)}
+.fam-inner{display:flex;flex-direction:column;gap:8px;padding:10px 0 12px}
+.frow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.frow .lbl{font-size:12.5px;font-weight:600;color:var(--mute)}
+.step{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 7px;font-size:13px}
+.step b{min-width:1.2em;text-align:center}
+.step button{width:24px;height:24px;border-radius:6px;border:1px solid var(--line);background:var(--card);font-size:16px;line-height:1}
+.chip{min-height:32px;padding:0 11px;border-radius:16px;border:1px solid var(--line);background:var(--bg);font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.chip.active,.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.multi.active{background:#1747e6;color:#fff;border-color:#1747e6}
+body[data-mode=xc] .chip.multi.active{background:#0f766e;border-color:#0f766e}
+body[data-mode=spa] .chip.multi.active{background:#7e22ce;border-color:#7e22ce}
+body[data-mode=cinema] .chip.multi.active{background:#b91c1c;border-color:#b91c1c}
+.chip .ord{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.28);font-size:10.5px;font-weight:800}
+.search-input{flex:1;min-width:190px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:13.5px}
+.done-btn{margin-left:auto;background:var(--ok);color:#fff;border:none;border-radius:8px;padding:6px 14px;font-size:12.5px;font-weight:700}
+/* Cards */
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,365px),1fr));gap:14px;padding:18px 0 8px}
+.c{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:9px;transition:box-shadow .15s,border-color .15s}
+.c.longtrip{border-color:color-mix(in srgb,var(--trip) 45%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--trip-bg) 38%,var(--card)) 0%,var(--card) 56px)}
+.c.chg-ok{border:2.5px solid var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent)}
+.c.chg-warn{border:2px solid var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 20%,transparent)}
+.c.chg-bad{border:2px solid var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 22%,transparent)}
+.c.off{opacity:.88}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.c h3{font-size:23px;font-weight:700}
+.meta{font-size:12.5px;color:var(--mute)}
+.badge-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.alt-badge,.wx-badge,.spa-badge,.cin-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:6px}
+.alt-badge{color:var(--alt);background:var(--alt-bg)}
+.wx-badge{color:var(--wx);background:var(--wx-bg)}
+.spa-badge{color:#7e22ce;background:var(--spa2)}
+.cin-badge{color:#b91c1c;background:var(--cin2)}
+.badges{display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex:none}
+.st{font-size:12px;font-weight:700;padding:3px 9px;border-radius:10px;white-space:nowrap}
+.st.open{color:var(--ok);background:var(--ok-bg)}
+.st.we{color:var(--warn);background:var(--warn-bg)}
+.st.closed{color:var(--bad);background:var(--bad-bg)}
+.trip-badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;white-space:nowrap;color:var(--trip);background:var(--trip-bg)}
+/* Green inline change banner for snow & lifts */
+.chg-strip{font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:8px;display:flex;align-items:center;gap:6px;line-height:1.3}
+.chg-strip.ok{background:var(--ok-bg);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent)}
+.chg-strip.bad{background:var(--bad-bg);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 35%,transparent)}
+.chg-strip.neutral{background:var(--bg);color:var(--mute);font-weight:500;border:1px solid var(--line)}
+/* Separate status strip for lifts, snow & slopes */
+.stat-strip-wrap{background:var(--wx-cell);border:1px solid var(--line);border-radius:10px;padding:7px 8px 6px;width:100%}
+.stat-strip-lbl{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center}
+.stat-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.stat-slot{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:5px;text-align:center;line-height:1.15}
+.stat-slot .big{font-size:20px;font-weight:700;color:var(--ink)}
+.stat-slot small{display:block;font-size:10.5px;color:var(--mute);margin-top:2px}
+.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:#1747e6}
+body[data-mode=xc] .bar i{background:#0f766e}
+/* Weather Bar */
+.wx-strip-wrap{background:var(--wx-cell);border:1px solid var(--line);border-radius:10px;padding:6px 8px;width:100%;text-align:left;cursor:pointer}
+.wx-strip-wrap:hover{border-color:var(--wx)}
+.wx-strip-lbl{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;display:flex;justify-content:space-between}
+.wx-strip-hint{color:var(--wx);text-transform:none;letter-spacing:0}
+.wx-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.wx-slot{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:4px 2px;text-align:center;line-height:1.15}
+.wx-slot .hr{display:block;font-size:10.5px;font-weight:700;color:var(--mute)}
+.wx-slot .ic{display:block;font-size:15px;margin:2px 0}
+.wx-slot .tp{display:block;font-size:11.5px;font-weight:700}
+.price{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 11px;border-radius:10px;background:var(--blue2)}
+body[data-mode=xc] .price{background:var(--xc2)}
+body[data-mode=spa] .price{background:var(--spa2)}
+body[data-mode=cinema] .price{background:var(--cin2)}
+.price .big{font-size:28px;font-weight:800;color:light-dark(#1747e6,#9db4ff)}
+body[data-mode=xc] .price .big{color:light-dark(#0f766e,#5eead4)}
+body[data-mode=spa] .price .big{color:light-dark(#7e22ce,#d8b4fe)}
+body[data-mode=cinema] .price .big{color:light-dark(#b91c1c,#fca5a5)}
+.price .big.is-free{font-family:Barlow,sans-serif;font-size:19px;font-weight:700;color:var(--ok)}
+.price .sub{font-size:12px;color:var(--mute);text-align:right}
+.parking-box{font-size:12px;padding:6px 9px;border-radius:8px;line-height:1.3}
+.parking-box.free{background:var(--ok-bg);color:var(--ok)}
+.parking-box.paid{background:var(--warn-bg);color:var(--warn)}
+.showtimes{display:flex;flex-wrap:wrap;gap:5px}
+.st-badge{font-size:12px;font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:3px 7px}
+.note{font-size:13px;color:var(--mute);margin:0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:auto;padding-top:4px}
+.actions.has-cam{grid-template-columns:1fr 1fr auto}
+.abtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;font-size:12.5px;font-weight:700;padding:8px;border-radius:8px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.abtn.drive{background:#1747e6}
+.abtn.tickets{background:#0f8a4a}
+.abtn.sched{background:#b91c1c}
+.abtn.free{background:#475569}
+.abtn.cam{background:#0369a1;padding:8px 11px}
+.cmp{background:var(--blue2);margin-top:16px}
+body[data-mode=xc] .cmp{background:var(--xc2)}
+body[data-mode=spa] .cmp{background:var(--spa2)}
+body[data-mode=cinema] .cmp{background:var(--cin2)}
+.cmp .wrap{padding-top:20px;padding-bottom:24px}
+.cmp h2{font-size:clamp(24px,4.5vw,32px);font-weight:700;margin-bottom:4px}
+.cmp p{margin:0 0 12px;color:var(--mute);font-size:13.5px}
+.br{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.8em;gap:8px;align-items:center;padding:4px 0;font-size:13.5px}
+.br .t{height:20px;border-radius:4px;background:var(--line);overflow:hidden}
+.br .t i{display:block;height:100%;background:#1747e6}
+body[data-mode=xc] .br .t i{background:#0f766e}
+body[data-mode=spa] .br .t i{background:#7e22ce}
+.br.off .t i{background:var(--mute);opacity:.5}
+.br.best .t i{background:var(--red)}
+.br b{text-align:right;font-variant-numeric:tabular-nums}
+.br .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+footer .wrap{padding-top:16px;padding-bottom:30px;font-size:12.5px;color:var(--mute)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;max-width:460px;width:100%;max-height:85vh;overflow-y:auto;padding:16px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.fc-row{display:grid;grid-template-columns:1.3fr auto auto auto auto;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13.5px}
+.empty{grid-column:1/-1;text-align:center;padding:36px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 </style>
 </head>
-<body>
+<body data-mode="dl">
+
 <header class="hero" id="hero">
-  <div class="hero-inner">
-    <div class="top-row">
-      <div id="updatedText">Загрузка данных из data.json…</div>
-      <div class="controls-right">
-        <button class="pill-btn active" id="langRu">RU</button>
-        <button class="pill-btn" id="langEn">EN</button>
-        <button class="pill-btn" id="themeBtn">🌙</button>
+  <svg class="mtn" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 200 L0 120 L140 60 L230 110 L360 20 L470 100 L560 70 L700 140 L820 40 L940 110 L1060 70 L1200 130 L1200 200Z" fill="rgba(255,255,255,.10)"/>
+    <path d="M0 200 L0 160 L180 110 L300 150 L430 90 L560 150 L690 110 L820 160 L960 100 L1100 150 L1200 130 L1200 200Z" fill="rgba(255,255,255,.16)"/>
+  </svg>
+  <div class="wrap">
+    <div class="hero-top">
+      <p class="upd"><span id="upd">Загрузка data.json…</span> <span class="ver-pill" id="verPill">v5.7</span></p>
+      <div class="toggles">
+        <button class="tbtn" id="langRu">RU</button>
+        <button class="tbtn" id="langEn">EN</button>
+        <button class="tbtn" id="themeBtn" aria-label="Toggle theme">🌙</button>
       </div>
     </div>
-    <h1 id="heroTitle">Зима и досуг под Веной</h1>
-    <div class="mode-tabs" id="modeTabs">
-      <button class="tbtn active" data-mode="dl" id="tabDl">⛷ Горные (13)</button>
-      <button class="tbtn" data-mode="xc" id="tabXc">🎿 Беговые (12)</button>
-      <button class="tbtn" data-mode="spa" id="tabSpa">♨️ SPA / Термы (9)</button>
-      <button class="tbtn" data-mode="cinema" id="tabCinema">🎬 Кино (5)</button>
+    <div class="mode-tabs" role="tablist">
+      <button class="mtab" id="tabDl" role="tab">⛷ Горные (13)</button>
+      <button class="mtab" id="tabXc" role="tab">🎿 Беговые (12)</button>
+      <button class="mtab" id="tabSpa" role="tab">♨️ SPA / Термы (9)</button>
+      <button class="mtab" id="tabCinema" role="tab">🎬 Кино (5)</button>
     </div>
-    <div class="kpis">
-      <div class="kpi"><div class="lbl" id="kLbl1">—</div><div class="val" id="kVal1">0</div></div>
-      <div class="kpi"><div class="lbl" id="kLbl2">—</div><div class="val" id="kVal2">0</div></div>
-      <div class="kpi"><div class="lbl" id="kLbl3">—</div><div class="val" id="kVal3">0</div></div>
-      <div class="kpi"><div class="lbl" id="kLbl4">—</div><div class="val" id="kVal4">—</div></div>
-    </div>
+    <h1 id="headline">Зима и досуг под Веной</h1>
+    <div class="kpis" id="kpis"></div>
   </div>
 </header>
 
-<div class="filters-wrap" id="filtersWrap">
-  <div class="filter-toggle-row" id="filterToggleRow">
-    <div class="filter-summary" id="filterSummary">—</div>
-    <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
-      <button class="filter-toggle-btn" id="filterResetQuick" type="button" style="display:none;background:var(--bad-bg);color:var(--bad);border-color:var(--bad)" onclick="event.stopPropagation();resetCinemaFilters()">✕ Сбросить</button>
-      <button class="filter-toggle-btn" id="filterToggleBtn" type="button">Фильтры ▾</button>
+<nav class="fam" id="famNav" aria-label="Filters and multi-select sorting">
+  <div class="wrap">
+    <div class="fam-bar" id="famBar">
+      <span class="fam-summary" id="famSummary">—</span>
+      <div class="fam-actions">
+        <button type="button" class="fam-reset-q" id="famResetQ" onclick="event.stopPropagation();resetCurrentFilters()">✕ Сброс</button>
+        <button type="button" class="fam-toggle" id="famToggle" aria-expanded="false">Фильтры ▾</button>
+      </div>
+    </div>
+    <div class="fam-panel" id="famPanel">
+      <div class="fam-inner" id="famInner"></div>
     </div>
   </div>
-  <div class="filters-panel" id="filtersPanel">
-    <div class="filters" id="filterBar"></div>
-  </div>
-</div>
+</nav>
 
-<main>
-  <div class="grid" id="grid"></div>
+<main class="wrap">
+  <div class="list" id="list"></div>
 </main>
 
-<div class="modal-bg" id="wxModal">
+<section class="cmp" id="cmpSec">
+  <div class="wrap">
+    <h2 id="cmpTitle"></h2>
+    <p id="cmpSub"></p>
+    <div id="bars"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p id="foot"></p>
+    <p id="foot2"></p>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="wxModal" role="dialog" aria-modal="true">
   <div class="modal">
-    <div class="modal-hdr">
-      <strong id="wxModalTitle">7 дней</strong>
+    <div class="modal-head">
+      <h3 id="wxModalTitle">7 дней</h3>
       <button class="chip" id="wxModalClose">✕</button>
     </div>
     <div id="wxModalBody"></div>
@@ -180,399 +244,450 @@
 
 <script>
 const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const loc = v => (v && typeof v === "object") ? (v[st.lang] ?? v.ru ?? v.en ?? "") : (v ?? "");
+const fmtTemp = t => (t > 0 ? `+${t}°` : `${t}°`);
+const KC = 2.5;
 
-$("wxModalClose").addEventListener("click", () => $("wxModal").classList.remove("open"));
-$("wxModal").addEventListener("click", e => { if (e.target === $("wxModal")) $("wxModal").classList.remove("open"); });
+let DATA = { meta: { version: "v5.7", updatedAt: { ru: "", en: "" }, updatedIso: "" }, dl: [], xc: [], spa: [], cinema: [] };
+let st = {
+  mode: "dl", lang: "ru", theme: "",
+  a: 2, k: 1, s: 1,
+  // Multi-select priority sort arrays (e.g. ["price", "snow"] = cheapest + best snow)
+  dlSorts: ["price"], dlOnlyOpen: false, dlOnlyChg: false,
+  xcSorts: ["drive"], xcStyles: [], xcEntry: "all",
+  spaSorts: ["drive"], spaFmts: [], spaDur: "day",
+  cinQ: "", cinCinemas: [], cinCat: "all", cinPark: false
+};
+try { st = Object.assign(st, JSON.parse(localStorage.getItem("ski-vienna-v57") || "{}")); } catch(_) {}
+if (!Array.isArray(st.dlSorts)) st.dlSorts = ["price"];
+if (!Array.isArray(st.xcSorts)) st.xcSorts = ["drive"];
+if (!Array.isArray(st.xcStyles)) st.xcStyles = [];
+if (!Array.isArray(st.spaSorts)) st.spaSorts = ["drive"];
+if (!Array.isArray(st.spaFmts)) st.spaFmts = [];
+if (!Array.isArray(st.cinCinemas)) st.cinCinemas = [];
+if (st.theme) document.documentElement.setAttribute("data-theme", st.theme);
 
-const GENRES = {
-  all: { ru: "Все жанры", en: "All genres" },
-  animation: { ru: "Анимация", en: "Animation" },
-  comedy: { ru: "Комедия", en: "Comedy" },
-  adventure: { ru: "Приключения", en: "Adventure" },
-  action: { ru: "Экшен", en: "Action" },
-  family: { ru: "Семейный", en: "Family" }
+let menuOpen = false;
+function setMenuOpen(v) {
+  menuOpen = v;
+  $("famNav").classList.toggle("open", v);
+  $("famToggle").setAttribute("aria-expanded", String(v));
+  $("famToggle").textContent = v ? (st.lang==="ru"?"Готово ▴":"Done ▴") : (st.lang==="ru"?"Фильтры ▾":"Filters ▾");
+}
+$("famBar").addEventListener("click", () => setMenuOpen(!menuOpen));
+document.addEventListener("click", e => { if (menuOpen && !$("famNav").contains(e.target)) setMenuOpen(false); });
+function save() { try { localStorage.setItem("ski-vienna-v57", JSON.stringify(st)); } catch(_) {} }
+
+// Toggle item inside a multi-select array
+function toggleMulti(arrKey, val, keepOne = false) {
+  const arr = [...st[arrKey]];
+  const idx = arr.indexOf(val);
+  if (idx >= 0) {
+    if (!keepOne || arr.length > 1) arr.splice(idx, 1);
+  } else {
+    arr.push(val);
+  }
+  st[arrKey] = arr;
+  save(); render();
+}
+
+// Compute multi-criteria rank score (lower is better)
+function multiScore(items, sorts, getters) {
+  if (!sorts.length) return items;
+  const ranks = new Map();
+  items.forEach(it => ranks.set(it, 0));
+  sorts.forEach((key, priorityIdx) => {
+    const fn = getters[key];
+    if (!fn) return;
+    const weight = 1 - priorityIdx * 0.12; // earlier click slightly higher priority
+    const sorted = items.slice().sort((a, b) => fn(a) - fn(b));
+    sorted.forEach((it, idx) => ranks.set(it, ranks.get(it) + idx * weight));
+  });
+  return items.slice().sort((a, b) => ranks.get(a) - ranks.get(b));
+}
+
+function resetCurrentFilters() {
+  if (st.mode === "dl") { st.dlSorts = ["price"]; st.dlOnlyOpen = false; st.dlOnlyChg = false; }
+  else if (st.mode === "xc") { st.xcSorts = ["drive"]; st.xcStyles = []; st.xcEntry = "all"; }
+  else if (st.mode === "spa") { st.spaSorts = ["drive"]; st.spaFmts = []; st.spaDur = "day"; }
+  else { st.cinQ = ""; st.cinCinemas = []; st.cinCat = "all"; st.cinPark = false; }
+  save(); render();
+}
+
+const eur = v => "€" + (Math.round(v*100)/100).toLocaleString(st.lang==="ru"?"ru-RU":"en-US",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+const famDl = r => st.a*r.adult + st.k*r.child + st.s*r.small;
+const spaPrice = r => (r.prices && r.prices[st.spaDur] !== undefined) ? r.prices[st.spaDur] : r.dayPrice;
+const spaKid = r => (r.kidPrices && r.kidPrices[st.spaDur] !== undefined) ? r.kidPrices[st.spaDur] : 0;
+const spaFam = r => st.a*spaPrice(r) + (r.format==="adults" ? 0 : (st.k+st.s)*spaKid(r));
+
+const SORT_LABELS = {
+  price: {ru:"Дешевле",en:"Cheapest"},
+  drive: {ru:"Ближе",en:"Closest"},
+  snow:  {ru:"Лучший снег",en:"Best snow"},
+  alt:   {ru:"Выше горы",en:"Highest peak"},
+  lifts: {ru:"Больше лифтов",en:"Most lifts"},
+  km:    {ru:"Длиннее сеть",en:"Longest trails"}
 };
 
-let DATA = { meta: { version: "v5.0", updatedAt: { ru: "", en: "" } }, dl: [], xc: [], spa: [], cinema: [] };
-let st = JSON.parse(localStorage.getItem("ski-vienna-unified") || "{}");
-st = Object.assign({
-  mode: "dl", lang: "ru", theme: "light",
-  a: 2, k: 1, s: 0,
-  dlSort: "price", dlOpenOnly: false,
-  xcStyle: "all", xcEntry: "all",
-  spaFmt: "all", spaDur: "day",
-  cinQ: "", cinCinema: "all", cinKids: false, cinPark: false, cinGenre: "all", cinFmt: "all",
-  cinResetV49: false
-}, st);
-// Ensure all movies are shown by default (clear stale cinKids/filter saved by earlier versions)
-if (!st.cinResetV49) {
-  st.cinKids = false;
-  st.cinPark = false;
-  st.cinCinema = "all";
-  st.cinGenre = "all";
-  st.cinFmt = "all";
-  st.cinQ = "";
-  st.cinResetV49 = true;
-  localStorage.setItem("ski-vienna-unified", JSON.stringify(st));
+function renderWxBar(r) {
+  if (!r.wxSlots || !r.wxSlots.length) return "";
+  return `<button type="button" class="wx-strip-wrap" data-wx="${esc(r.id)}">
+    <div class="wx-strip-lbl"><span>${st.lang==="ru"?"Погода (08:00–16:00)":"Weather (08:00–16:00)"}</span><span class="wx-strip-hint">${st.lang==="ru"?"7 дней ▾":"7 days ▾"}</span></div>
+    <div class="wx-strip">${r.wxSlots.map(([h,ic,tp]) => `<div class="wx-slot"><span class="hr">${h}</span><span class="ic">${ic}</span><span class="tp">${fmtTemp(tp)}</span></div>`).join("")}</div>
+  </button>`;
 }
 
-let filtersOpen = false;
-function setFiltersOpen(open) {
-  filtersOpen = open;
-  $("filtersWrap").classList.toggle("expanded", open);
-  updateToggleLabel();
-}
-function collapseFilters() { setFiltersOpen(false); }
-function updateToggleLabel() {
-  const ru = st.lang === "ru";
-  $("filterToggleBtn").textContent = filtersOpen
-    ? (ru ? "Готово ▴" : "Done ▴")
-    : (ru ? "Фильтры ▾" : "Filters ▾");
-}
-$("filterToggleRow").addEventListener("click", e => {
-  if (e.target.closest("#filterToggleBtn")) {
-    setFiltersOpen(!filtersOpen);
-  } else {
-    setFiltersOpen(!filtersOpen);
-  }
-});
-document.addEventListener("click", e => {
-  if (filtersOpen && !e.target.closest("#filtersWrap")) collapseFilters();
-});
-window.addEventListener("scroll", () => {
-  if (filtersOpen && window.scrollY > $("hero").offsetHeight) collapseFilters();
-}, { passive: true });
-
-function save() { localStorage.setItem("ski-vienna-unified", JSON.stringify(st)); }
-function chgCount(key, delta) { st[key] = Math.max(0, Math.min(10, st[key] + delta)); save(); render(); }
-function pickAndCollapse(fn) { fn(); save(); collapseFilters(); render(); }
-
-$("langRu").onclick = () => { st.lang = "ru"; save(); render(); };
-$("langEn").onclick = () => { st.lang = "en"; save(); render(); };
-$("themeBtn").onclick = () => { st.theme = st.theme === "dark" ? "light" : "dark"; save(); render(); };
-document.querySelectorAll(".tbtn").forEach(btn => {
-  btn.onclick = () => { st.mode = btn.dataset.mode; save(); collapseFilters(); render(); };
-});
-
-function wmoIcon(code) {
-  if (code === 0) return "☀️";
-  if (code <= 2) return "⛅";
-  if (code === 3) return "☁️";
-  if (code === 45 || code === 48) return "🌫️";
-  if (code >= 71 && code <= 86) return "🌨️";
-  return "🌧️";
-}
-
-function loc(val) {
-  if (val && typeof val === "object") return val[st.lang] ?? val.en ?? val.ru ?? "";
-  return val ?? "";
-}
-
-async function open7Day(name, lat, lon) {
-  $("wxModalTitle").textContent = `${name} — ${st.lang === "ru" ? "7 дней" : "7 days"}`;
-  $("wxModalBody").innerHTML = st.lang === "ru" ? "Загрузка…" : "Loading…";
-  $("wxModal").classList.add("open");
-  try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weathercode,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_sum,windspeed_10m_max&timezone=Europe%2FVienna&forecast_days=7`;
-    const res = await fetch(url);
-    const j = await res.json();
-    const d = j.daily;
-    $("wxModalBody").innerHTML = d.time.map((dt, i) => `
-      <div class="wx-day-row">
-        <strong>${dt.slice(5)}</strong>
-        <span>${wmoIcon(d.weathercode[i])}</span>
-        <span>${Math.round(d.temperature_2m_min[i])}…${Math.round(d.temperature_2m_max[i])}°C</span>
-        <span>${d.snowfall_sum[i] > 0 ? "❄️ " + d.snowfall_sum[i].toFixed(1) + " cm" : "💧 " + d.precipitation_sum[i].toFixed(1) + " mm"} · 💨 ${Math.round(d.windspeed_10m_max[i])}</span>
-      </div>`).join("");
-  } catch (e) {
-    $("wxModalBody").textContent = st.lang === "ru" ? "Ошибка загрузки прогноза" : "Forecast load error";
-  }
-}
-
-function updateSummary() {
-  const ru = st.lang === "ru";
-  let s = "";
-  if (st.mode === "dl") {
-    const srt = st.dlSort === "price" ? (ru?"Дешевле":"Cheapest") : st.dlSort === "drive" ? (ru?"Ближе":"Closest") : (ru?"Снег":"Snow");
-    s = `${ru?"⛷ Горные":"⛷ Downhill"} · ${st.a}+${st.k}+${st.s} · ${srt}${st.dlOpenOnly ? (ru?" · Открытые":" · Open") : ""}`;
-  } else if (st.mode === "xc") {
-    const stl = st.xcStyle === "all" ? (ru?"Все стили":"All styles") : st.xcStyle === "both" ? (ru?"Класс.+Конёк":"Classic+Skate") : (ru?"Классика":"Classic");
-    const ent = st.xcEntry === "all" ? (ru?"Все":"All") : st.xcEntry === "free" ? (ru?"Бесплатно":"Free") : (ru?"Платно":"Paid");
-    s = `${ru?"🎿 Беговые":"🎿 Cross-Country"} · ${stl} · ${ent}`;
-  } else if (st.mode === "spa") {
-    const dur = st.spaDur === "h3" ? (ru?"3 ч":"3h") : st.spaDur === "eve" ? (ru?"Вечер":"Eve") : (ru?"Весь день":"Full day");
-    const fmt = st.spaFmt === "all" ? (ru?"Все":"All") : st.spaFmt === "family" ? (ru?"Семейные":"Family") : "16+";
-    s = `${ru?"♨️ SPA":"♨️ SPA"} · ${st.a}+${st.k}+${st.s} · ${dur} · ${fmt}`;
-  } else {
-    const cObj = DATA.cinema.find(c => c.id === st.cinCinema);
-    const cName = cObj ? cObj.name.replace("Cineplexx ","").replace("Westfield ","").replace("English Cinema ","") : (ru?"Все кино":"All cinemas");
-    const parts = [ru?"🎬 Кино":"🎬 Cinema", `${st.a}+${st.k}+${st.s}`, cName];
-    if (st.cinKids) parts.push(ru?"Детские":"Kids");
-    if (st.cinPark) parts.push(ru?"Парковка":"Free Park");
-    if (st.cinGenre !== "all") parts.push(GENRES[st.cinGenre][st.lang]);
-    if (st.cinFmt !== "all") parts.push(st.cinFmt);
-    s = parts.join(" · ");
-  }
-  $("filterSummary").textContent = s;
-  const qBtn = $("filterResetQuick");
-  if (qBtn) {
-    const hasCinFilter = st.mode === "cinema" && (
-      st.cinCinema !== "all" || st.cinKids || st.cinPark || st.cinGenre !== "all" || st.cinFmt !== "all" || (st.cinQ && st.cinQ.trim() !== "")
-    );
-    qBtn.style.display = hasCinFilter ? "inline-flex" : "none";
-    qBtn.textContent = ru ? "✕ Сбросить" : "✕ Reset";
-  }
-  updateToggleLabel();
-}
-function resetCinemaFilters() {
-  st.cinCinema = "all"; st.cinKids = false; st.cinPark = false; st.cinGenre = "all"; st.cinFmt = "all"; st.cinQ = "";
-  save(); collapseFilters(); render();
+function renderChgStrip(r) {
+  const txt = loc(r.chgText);
+  if (!txt) return "";
+  const isOk = r.chg === "ok" || /\+/.test(txt) || /откры|open|обнов/i.test(txt);
+  const isBad = r.chg === "bad" || /закры|closed|-\d/i.test(txt);
+  const cls = isBad ? "bad" : (isOk ? "ok" : "neutral");
+  const icon = isBad ? "🔻" : (isOk ? "🟢" : "ℹ️");
+  return `<div class="chg-strip ${cls}"><span>${icon}</span><span>${esc(txt)}</span></div>`;
 }
 
 function renderFilters() {
   const ru = st.lang === "ru";
-  const bar = $("filterBar");
-  const famSteppers = `
-    <div class="stepper"><span>${ru?"Взрослые":"Adults"}</span><button onclick="chgCount('a',-1)">−</button><strong>${st.a}</strong><button onclick="chgCount('a',1)">+</button></div>
-    <div class="stepper"><span>${ru?"Дети":"Kids"}</span><button onclick="chgCount('k',-1)">−</button><strong>${st.k}</strong><button onclick="chgCount('k',1)">+</button></div>
-  `;
+  const stepHtml = `<div class="step"><span>${ru?"Взр.":"Ad."}</span><button data-k="a" data-d="-1">−</button><b>${st.a}</b><button data-k="a" data-d="1">+</button></div>
+    <div class="step"><span>6–15</span><button data-k="k" data-d="-1">−</button><b>${st.k}</b><button data-k="k" data-d="1">+</button></div>
+    <div class="step"><span>&lt;6</span><button data-k="s" data-d="-1">−</button><b>${st.s}</b><button data-k="s" data-d="1">+</button></div>`;
+
+  let html = "";
+  let showReset = false;
+
   if (st.mode === "dl") {
-    const dlSteppers = `
-      <div class="stepper"><span>${ru?"Взрослые":"Adults"}</span><button onclick="chgCount('a',-1)">−</button><strong>${st.a}</strong><button onclick="chgCount('a',1)">+</button></div>
-      <div class="stepper"><span>${ru?"Дети 6–15":"Kids 6–15"}</span><button onclick="chgCount('k',-1)">−</button><strong>${st.k}</strong><button onclick="chgCount('k',1)">+</button></div>
-      <div class="stepper"><span>${ru?"Дети &lt;6 (обычно €0)":"Kids &lt;6 (usually €0)"}</span><button onclick="chgCount('s',-1)">−</button><strong>${st.s}</strong><button onclick="chgCount('s',1)">+</button></div>
-    `;
-    bar.innerHTML = `<div class="filter-row">${dlSteppers}
-      <button class="chip ${st.dlSort==='price'?'active':''}" onclick="pickAndCollapse(()=>st.dlSort='price')">${ru?'Дешевле':'Cheapest'}</button>
-      <button class="chip ${st.dlSort==='drive'?'active':''}" onclick="pickAndCollapse(()=>st.dlSort='drive')">${ru?'Ближе':'Closest'}</button>
-      <button class="chip ${st.dlSort==='snow'?'active':''}" onclick="pickAndCollapse(()=>st.dlSort='snow')">${ru?'Больше снега':'Most snow'}</button>
-      <button class="chip toggle-ok ${st.dlOpenOnly?'active':''}" onclick="pickAndCollapse(()=>st.dlOpenOnly=!st.dlOpenOnly)">${ru?'Только открытые':'Open only'}</button>
-      <button class="done-btn" onclick="collapseFilters()">${ru?'Готово':'Done'}</button>
-    </div>`;
+    const chips = ["price","drive","snow","alt","lifts"].map(k => {
+      const i = st.dlSorts.indexOf(k);
+      return `<button type="button" class="chip multi ${i>=0?'active':''}" onclick="toggleMulti('dlSorts','${k}',true)">${SORT_LABELS[k][st.lang]}${i>=0?` <span class="ord">${i+1}</span>`:""}</button>`;
+    }).join("");
+    showReset = st.dlSorts.length > 1 || st.dlOnlyOpen || st.dlOnlyChg;
+    html = `<div class="frow">${stepHtml}</div>
+      <div class="frow"><span class="lbl">${ru?"Приоритеты (мультивыбор):":"Priorities (multi-select):"}</span>${chips}</div>
+      <div class="frow">
+        <button type="button" class="chip ${st.dlOnlyOpen?'active':''}" onclick="st.dlOnlyOpen=!st.dlOnlyOpen;save();render()">${ru?"Только открытые":"Open only"}</button>
+        <button type="button" class="chip ${st.dlOnlyChg?'active':''}" onclick="st.dlOnlyChg=!st.dlOnlyChg;save();render()">🟢 ${ru?"С изменениями за день":"Changed today"}</button>
+        <button type="button" class="done-btn" onclick="setMenuOpen(false)">${ru?"Готово":"Done"}</button>
+      </div>`;
+    $("famSummary").textContent = `${ru?"⛷ Горные":"⛷ Downhill"} · ${st.a}+${st.k}+${st.s} · ${st.dlSorts.map(k=>SORT_LABELS[k][st.lang]).join(" + ")}${st.dlOnlyChg?" · 🟢":""}`;
   } else if (st.mode === "xc") {
-    bar.innerHTML = `<div class="filter-row">
-      <button class="chip ${st.xcStyle==='all'?'active':''}" onclick="pickAndCollapse(()=>st.xcStyle='all')">${ru?'Все стили':'All styles'}</button>
-      <button class="chip ${st.xcStyle==='both'?'active':''}" onclick="pickAndCollapse(()=>st.xcStyle='both')">${ru?'Классика + Конёк':'Classic + Skate'}</button>
-      <button class="chip ${st.xcStyle==='classic'?'active':''}" onclick="pickAndCollapse(()=>st.xcStyle='classic')">${ru?'Классика':'Classic'}</button>
-      <button class="chip ${st.xcEntry==='all'?'active':''}" onclick="pickAndCollapse(()=>st.xcEntry='all')">${ru?'Вход: все':'Entry: all'}</button>
-      <button class="chip ${st.xcEntry==='free'?'active':''}" onclick="pickAndCollapse(()=>st.xcEntry='free')">${ru?'Бесплатно':'Free'}</button>
-      <button class="chip ${st.xcEntry==='paid'?'active':''}" onclick="pickAndCollapse(()=>st.xcEntry='paid')">${ru?'Платно (Loipenticket)':'Paid'}</button>
-      <button class="done-btn" onclick="collapseFilters()">${ru?'Готово':'Done'}</button>
-    </div>`;
+    const chips = ["drive","km","alt"].map(k => {
+      const i = st.xcSorts.indexOf(k);
+      return `<button type="button" class="chip multi ${i>=0?'active':''}" onclick="toggleMulti('xcSorts','${k}',true)">${SORT_LABELS[k][st.lang]}${i>=0?` <span class="ord">${i+1}</span>`:""}</button>`;
+    }).join("");
+    showReset = st.xcSorts.length > 1 || st.xcStyles.length > 0 || st.xcEntry !== "all";
+    html = `<div class="frow"><span class="lbl">${ru?"Приоритеты (мультивыбор):":"Priorities (multi-select):"}</span>${chips}</div>
+      <div class="frow">
+        <span class="lbl">${ru?"Стиль:":"Style:"}</span>
+        <button type="button" class="chip multi ${st.xcStyles.includes('classic')?'active':''}" onclick="toggleMulti('xcStyles','classic')">${ru?"Классика":"Classic"}</button>
+        <button type="button" class="chip multi ${st.xcStyles.includes('both')?'active':''}" onclick="toggleMulti('xcStyles','both')">${ru?"Классика + Конёк":"Classic + Skate"}</button>
+        <span class="lbl" style="margin-left:6px">${ru?"Вход:":"Entry:"}</span>
+        <button type="button" class="chip ${st.xcEntry==='all'?'active':''}" onclick="st.xcEntry='all';save();render()">${ru?"Все":"All"}</button>
+        <button type="button" class="chip ${st.xcEntry==='free'?'active':''}" onclick="st.xcEntry='free';save();render()">${ru?"Бесплатно":"Free"}</button>
+        <button type="button" class="chip ${st.xcEntry==='paid'?'active':''}" onclick="st.xcEntry='paid';save();render()">${ru?"Платно":"Paid"}</button>
+        <button type="button" class="done-btn" onclick="setMenuOpen(false)">${ru?"Готово":"Done"}</button>
+      </div>`;
+    $("famSummary").textContent = `${ru?"🎿 Беговые":"🎿 XC"} · ${st.xcSorts.map(k=>SORT_LABELS[k][st.lang]).join(" + ")}`;
   } else if (st.mode === "spa") {
-    bar.innerHTML = `<div class="filter-row">${famSteppers}
-      <button class="chip ${st.spaDur==='h3'?'active':''}" onclick="pickAndCollapse(()=>st.spaDur='h3')">${ru?'3 часа':'3h'}</button>
-      <button class="chip ${st.spaDur==='eve'?'active':''}" onclick="pickAndCollapse(()=>st.spaDur='eve')">${ru?'Вечер':'Evening'}</button>
-      <button class="chip ${st.spaDur==='day'?'active':''}" onclick="pickAndCollapse(()=>st.spaDur='day')">${ru?'Весь день':'Full day'}</button>
-      <button class="chip ${st.spaFmt==='all'?'active':''}" onclick="pickAndCollapse(()=>st.spaFmt='all')">${ru?'Все':'All'}</button>
-      <button class="chip ${st.spaFmt==='family'?'active':''}" onclick="pickAndCollapse(()=>st.spaFmt='family')">${ru?'Семейные':'Family'}</button>
-      <button class="chip ${st.spaFmt==='adults'?'active':''}" onclick="pickAndCollapse(()=>st.spaFmt='adults')">${ru?'16+ / релакс':'16+ / relax'}</button>
-      <button class="done-btn" onclick="collapseFilters()">${ru?'Готово':'Done'}</button>
-    </div>`;
+    const chips = ["drive","price"].map(k => {
+      const i = st.spaSorts.indexOf(k);
+      return `<button type="button" class="chip multi ${i>=0?'active':''}" onclick="toggleMulti('spaSorts','${k}',true)">${SORT_LABELS[k][st.lang]}${i>=0?` <span class="ord">${i+1}</span>`:""}</button>`;
+    }).join("");
+    showReset = st.spaSorts.length > 1 || st.spaFmts.length > 0 || st.spaDur !== "day";
+    html = `<div class="frow">${stepHtml}</div>
+      <div class="frow"><span class="lbl">${ru?"Приоритеты (мультивыбор):":"Priorities (multi-select):"}</span>${chips}
+        <span class="lbl" style="margin-left:6px">${ru?"Формат:":"Format:"}</span>
+        <button type="button" class="chip multi ${st.spaFmts.includes('family')?'active':''}" onclick="toggleMulti('spaFmts','family')">${ru?"Семейные":"Family"}</button>
+        <button type="button" class="chip multi ${st.spaFmts.includes('adults')?'active':''}" onclick="toggleMulti('spaFmts','adults')">16+</button>
+      </div>
+      <div class="frow">
+        <span class="lbl">${ru?"Длительность:":"Duration:"}</span>
+        <button type="button" class="chip ${st.spaDur==='h3'?'active':''}" onclick="st.spaDur='h3';save();render()">${ru?"3 ч":"3h"}</button>
+        <button type="button" class="chip ${st.spaDur==='eve'?'active':''}" onclick="st.spaDur='eve';save();render()">${ru?"Вечер":"Evening"}</button>
+        <button type="button" class="chip ${st.spaDur==='day'?'active':''}" onclick="st.spaDur='day';save();render()">${ru?"Весь день":"Full day"}</button>
+        <button type="button" class="done-btn" onclick="setMenuOpen(false)">${ru?"Готово":"Done"}</button>
+      </div>`;
+    $("famSummary").textContent = `${ru?"♨️ SPA":"♨️ SPA"} · ${st.a}+${st.k}+${st.s} · ${st.spaSorts.map(k=>SORT_LABELS[k][st.lang]).join(" + ")}`;
   } else {
-    let cChips = `<button class="chip ${st.cinCinema==='all'?'active':''}" onclick="pickAndCollapse(()=>st.cinCinema='all')">${ru?'Все кинотеатры':'All cinemas'}</button>`;
-    DATA.cinema.forEach(c => {
+    const cChips = DATA.cinema.map(c => {
       const sh = c.name.replace("Cineplexx ","").replace("Westfield ","").replace("English Cinema ","");
-      cChips += `<button class="chip ${st.cinCinema===c.id?'active':''}" onclick="pickAndCollapse(()=>st.cinCinema='${c.id}')">${sh}</button>`;
-    });
-    let gChips = Object.keys(GENRES).map(g => `<button class="chip ${st.cinGenre===g?'active':''}" onclick="pickAndCollapse(()=>st.cinGenre='${g}')">${GENRES[g][st.lang]}</button>`).join("");
-    let fChips = ["all","2D","3D","OmU","OV"].map(f => `<button class="chip ${st.cinFmt===f?'active':''}" onclick="pickAndCollapse(()=>st.cinFmt='${f}')">${f==='all'?(ru?'Все форматы':'All formats'):f}</button>`).join("");
-    bar.innerHTML = `
-      <div class="filter-row">
-        <input type="text" class="search-input" id="cinSearch" placeholder="${ru?'Поиск по названию фильма...':'Search movie title...'}" value="${st.cinQ.replace(/"/g,'&quot;')}">
-        <div class="stepper"><span>${ru?"Взрослые":"Adults"}</span><button onclick="chgCount('a',-1)">−</button><strong>${st.a}</strong><button onclick="chgCount('a',1)">+</button></div>
-        <div class="stepper"><span>${ru?"Дети 6–15":"Kids 6–15"}</span><button onclick="chgCount('k',-1)">−</button><strong>${st.k}</strong><button onclick="chgCount('k',1)">+</button></div>
-        <div class="stepper"><span>${ru?"Дети &lt;6":"Kids &lt;6"}</span><button onclick="chgCount('s',-1)">−</button><strong>${st.s}</strong><button onclick="chgCount('s',1)">+</button></div>
-      </div>
-      <div class="filter-row">${cChips}</div>
-      <div class="filter-row">
-        <button class="chip toggle-ok ${st.cinKids?'active':''}" onclick="pickAndCollapse(()=>st.cinKids=!st.cinKids)">${ru?'Только детские / семейные':'Kids & Family only'}</button>
-        <button class="chip toggle-ok ${st.cinPark?'active':''}" onclick="pickAndCollapse(()=>st.cinPark=!st.cinPark)">🅿️ ${ru?'Бесплатная парковка':'Free parking'}</button>
-        ${gChips} ${fChips}
-        <button class="chip" style="border-color:var(--bad);color:var(--bad);font-weight:700" onclick="pickAndCollapse(()=>{st.cinCinema='all';st.cinKids=false;st.cinPark=false;st.cinGenre='all';st.cinFmt='all';st.cinQ='';})">✕ ${ru?'Сбросить фильтры':'Reset filters'}</button>
-        <button class="done-btn" onclick="collapseFilters()">${ru?'Готово':'Done'}</button>
-      </div>
-    `;
-    $("cinSearch").addEventListener("input", e => { st.cinQ = e.target.value; save(); updateSummary(); renderCinemaGrid(); });
+      return `<button type="button" class="chip multi ${st.cinCinemas.includes(c.id)?'active':''}" onclick="toggleMulti('cinCinemas','${c.id}')">${esc(sh)}</button>`;
+    }).join("");
+    showReset = st.cinCinemas.length > 0 || st.cinCat !== "all" || st.cinPark || (st.cinQ && st.cinQ.trim());
+    html = `<div class="frow"><input type="text" class="search-input" id="cinQ" placeholder="${ru?"Поиск фильма...":"Search movie..."}" value="${esc(st.cinQ)}">${stepHtml}</div>
+      <div class="frow"><span class="lbl">${ru?"Кинотеатры (мультивыбор):":"Cinemas (multi-select):"}</span>${cChips}</div>
+      <div class="frow">
+        <button type="button" class="chip ${st.cinCat==='all'?'active':''}" onclick="st.cinCat='all';save();render()">${ru?"Все фильмы":"All movies"}</button>
+        <button type="button" class="chip ${st.cinCat==='kids'?'active':''}" onclick="st.cinCat='kids';save();render()">${ru?"Детские":"Kids"}</button>
+        <button type="button" class="chip ${st.cinCat==='adult'?'active':''}" onclick="st.cinCat='adult';save();render()">10+</button>
+        <button type="button" class="chip ${st.cinPark?'active':''}" onclick="st.cinPark=!st.cinPark;save();render()">🅿️ ${ru?"Беспл. парковка":"Free parking"}</button>
+        <button type="button" class="done-btn" onclick="setMenuOpen(false)">${ru?"Готово":"Done"}</button>
+      </div>`;
+    $("famSummary").textContent = `${ru?"🎬 Кино":"🎬 Cinema"} · ${st.a}+${st.k}+${st.s}${st.cinCinemas.length?` · ${st.cinCinemas.length} ${ru?"кино":"cin."}`:""}`;
   }
-  updateSummary();
+
+  $("famInner").innerHTML = html;
+  $("famResetQ").style.display = showReset ? "inline-flex" : "none";
+  $("famResetQ").textContent = ru ? "✕ Сброс" : "✕ Reset";
+  $("famInner").querySelectorAll("[data-k]").forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation();
+    const k = b.dataset.k;
+    st[k] = Math.max(k==="a"?1:0, Math.min(8, st[k] + Number(b.dataset.d)));
+    save(); render();
+  }));
+  const cq = $("cinQ");
+  if (cq) cq.addEventListener("input", e => { st.cinQ = e.target.value; save(); renderCinemaOnly(); });
 }
 
-function renderCinemaGrid() {
+function renderCinemaOnly() {
   const ru = st.lang === "ru";
   const q = (st.cinQ || "").trim().toLowerCase();
   const rows = [];
   DATA.cinema.forEach(c => {
-    if (st.cinCinema !== "all" && c.id !== st.cinCinema) return;
+    if (st.cinCinemas.length && !st.cinCinemas.includes(c.id)) return;
     if (st.cinPark && !c.freeParking) return;
-    c.movies.forEach(m => {
-      if (st.cinKids && !m.kids) return;
-      if (st.cinGenre !== "all" && !m.genres.includes(st.cinGenre)) return;
-      if (st.cinFmt !== "all" && !m.showtimes.some(s => s.format.includes(st.cinFmt))) return;
+    (c.movies || []).forEach(m => {
+      if (st.cinCat === "kids" && !m.kids) return;
+      if (st.cinCat === "adult" && m.kids) return;
       if (q && !m.title.toLowerCase().includes(q) && !c.name.toLowerCase().includes(q)) return;
-      const is3DOnly = m.showtimes.every(s => s.format.includes("3D"));
-      const aP = c.prices.adult2d + (is3DOnly ? c.prices.surcharge3d : 0);
-      const kP = c.prices.child2d + (is3DOnly ? c.prices.surcharge3d : 0);
-      const total = st.a * aP + (st.k + st.s) * kP;
-      rows.push({ c, m, total, aP, kP, is3DOnly });
+      const is3d = (m.showtimes || []).length > 0 && m.showtimes.every(s => (s.format||"").includes("3D"));
+      const aP = c.prices.adult2d + (is3d ? c.prices.surcharge3d : 0);
+      const kP = c.prices.child2d + (is3d ? c.prices.surcharge3d : 0);
+      rows.push({ c, m, total: st.a*aP + (st.k+st.s)*kP, aP, kP, is3d });
     });
   });
-  $("kLbl1").textContent = ru ? "Фильмов" : "Movies"; $("kVal1").textContent = rows.length;
-  $("kLbl2").textContent = ru ? "Сеансов" : "Screenings"; $("kVal2").textContent = rows.reduce((s,r)=>s+r.m.showtimes.length,0);
-  $("kLbl3").textContent = ru ? "Детских / семейных" : "Kids / Family"; $("kVal3").textContent = rows.filter(r=>r.m.kids).length;
-  $("kLbl4").textContent = ru ? "Мин. цена на семью" : "Lowest Family Total"; $("kVal4").textContent = rows.length ? `~€${Math.min(...rows.map(r=>r.total)).toFixed(2)}` : "—";
+
+  $("kpis").innerHTML = [
+    [rows.length, ru?"Фильмов":"Movies"],
+    [rows.reduce((s,r)=>s+(r.m.showtimes||[]).length,0), ru?"Сеансов":"Showtimes"],
+    [rows.filter(r=>r.m.kids).length, ru?"Детских":"Kids"],
+    [rows.length ? eur(Math.min(...rows.map(r=>r.total))) : "—", ru?"Мин. на семью":"Min family"]
+  ].map(([v,l]) => `<div class="kpi"><div class="big">${esc(v)}</div><span>${esc(l)}</span></div>`).join("");
 
   if (!rows.length) {
-    $("grid").innerHTML = `<div class="empty"><p style="margin-bottom:10px">${ru?'По вашим фильтрам ничего не найдено.':'No movies match your filters.'}</p><button class="chip active" onclick="pickAndCollapse(()=>{st.cinCinema='all';st.cinKids=false;st.cinPark=false;st.cinGenre='all';st.cinFmt='all';st.cinQ='';})">${ru?'Сбросить фильтры':'Reset filters'}</button></div>`;
+    $("list").innerHTML = `<div class="empty">${ru?"По вашим фильтрам фильмов не найдено.":"No movies match your filters."}</div>`;
     return;
   }
-  $("grid").innerHTML = rows.map(({c,m,total,aP,kP,is3DOnly}) => `
-    <article class="card">
-      <div class="card-top">
-        <span class="reg-tag">${c.name}</span>
-        <div style="display:flex;gap:4px">
-          ${m.kids ? `<span class="badge open">${ru?'Для детей':'Kids'}</span>` : ''}
-          <span class="badge" style="background:var(--bg);border:1px solid var(--border)">${m.age}</span>
-        </div>
+  $("list").innerHTML = rows.map(({c,m,total,aP,kP,is3d}) => `<article class="c">
+    <div class="top">
+      <div><h3>${esc(m.title)}</h3><div class="meta">${esc(c.name)}</div>
+        <div class="badge-row"><span class="cin-badge">${esc(m.age||"12+")}</span>${m.kids?`<span class="st open">${ru?"Детский":"Kids"}</span>`:""}</div>
       </div>
-      <div class="title">${m.title}</div>
-      <div class="meta-line">⏱ ${m.duration} · ${m.genres.map(g=>GENRES[g][st.lang]).join(', ')}</div>
-      <div class="price-box">
-        <div>
-          <div class="price-sub">${ru?'Семья':'Family'} (${st.a}+${st.k}+${st.s})${is3DOnly?' · 3D':''}</div>
-          <div class="price-sub">${st.a}×€${aP.toFixed(2)} + ${st.k+st.s}×€${kP.toFixed(2)}</div>
-        </div>
-        <div class="price-total">~€${total.toFixed(2)}</div>
-      </div>
-      <div class="parking-box ${c.freeParking?'free':'paid'}">
-        <strong>${c.freeParking?(ru?'🅿️ Бесплатная парковка':'🅿️ Free parking'):(ru?'🅿️ Платная / метро':'🅿️ Paid / metro')}:</strong> ${loc(c.parkingNote)}
-      </div>
-      <div class="showtimes">
-        ${m.showtimes.map(s => {
-          const h = loc(s.hall);
-          return `<span class="st-badge"><strong>${s.time}</strong> · ${s.format}${h ? ' · ' + h : ''}</span>`;
-        }).join('')}
-      </div>
-      <div class="actions">
-        <a class="abtn maps" href="${c.maps}" target="_blank" rel="noopener noreferrer">🚗 ${ru?'Маршрут':'Directions'}</a>
-        <a class="abtn tickets" href="${c.tickets}" target="_blank" rel="noopener noreferrer">🎟️ ${ru?'Билеты онлайн':'Buy Tickets'}</a>
-      </div>
-    </article>`).join("");
+    </div>
+    <div class="price"><div><div class="big">~${eur(total)}</div><div class="meta">${ru?"семья":"family"} (${st.a}+${st.k}+${st.s})${is3d?" · 3D":""}</div></div>
+      <div class="sub">${st.a}×${eur(aP)} + ${st.k+st.s}×${eur(kP)}</div></div>
+    <div class="parking-box ${c.freeParking?'free':'paid'}"><strong>${c.freeParking?(ru?"🅿️ Беспл. парковка":"🅿️ Free parking"):(ru?"🅿️ Платная / метро":"🅿️ Paid / metro")}:</strong> ${esc(loc(c.parkingNote))}</div>
+    <div class="showtimes">${(m.showtimes||[]).map(s=>`<span class="st-badge"><strong>${esc(s.time)}</strong> · ${esc(s.format)}</span>`).join("")}</div>
+    <div class="actions">
+      <a class="abtn drive" href="${esc(c.maps)}" target="_blank" rel="noopener noreferrer">🚗 ${ru?"Маршрут":"Drive"}</a>
+      <a class="abtn sched" href="${esc(c.tickets)}" target="_blank" rel="noopener noreferrer">📅 ${ru?"Расписание":"Schedule"}</a>
+    </div>
+  </article>`).join("");
 }
 
 function render() {
   const ru = st.lang === "ru";
-  document.documentElement.setAttribute("data-theme", st.theme);
-  $("themeBtn").textContent = st.theme === "dark" ? "☀️" : "🌙";
+  document.documentElement.lang = st.lang;
+  document.body.dataset.mode = st.mode;
   $("langRu").classList.toggle("active", ru);
   $("langEn").classList.toggle("active", !ru);
-  $("heroTitle").textContent = ru ? "Зима и досуг под Веной" : "Vienna Winter & Family Hub";
-  $("updatedText").textContent = `${ru?'Обновлено':'Updated'}: ${DATA.meta.updatedAt[st.lang]} · ${DATA.meta.version}`;
-  $("tabDl").textContent = `${ru?'⛷ Горные':'⛷ Downhill'} (${DATA.dl.length})`;
-  $("tabXc").textContent = `${ru?'🎿 Беговые':'🎿 Cross-Country'} (${DATA.xc.length})`;
-  $("tabSpa").textContent = `${ru?'♨️ SPA / Термы':'♨️ SPA / Thermal'} (${DATA.spa.length})`;
-  $("tabCinema").textContent = `${ru?'🎬 Кино':'🎬 Cinema'} (${DATA.cinema.length})`;
-  document.querySelectorAll(".tbtn").forEach(b => b.classList.toggle("active", b.dataset.mode === st.mode));
+  $("themeBtn").textContent = st.theme === "dark" ? "☀️" : "🌙";
+  $("upd").textContent = `${ru?"Обновлено: ":"Updated: "}${loc(DATA.meta.updatedAt)} · ${DATA.meta.version||"v5.7"}`;
+  $("verPill").textContent = DATA.meta.version || "v5.7";
+  $("tabDl").textContent = `${ru?"⛷ Горные":"⛷ Downhill"} (${DATA.dl.length})`;
+  $("tabXc").textContent = `${ru?"🎿 Беговые":"🎿 Cross-country"} (${DATA.xc.length})`;
+  $("tabSpa").textContent = `${ru?"♨️ SPA / Термы":"♨️ SPA / Thermal"} (${DATA.spa.length})`;
+  $("tabCinema").textContent = `${ru?"🎬 Кино":"🎬 Cinema"} (${DATA.cinema.length})`;
+  $("tabDl").classList.toggle("active", st.mode==="dl");
+  $("tabXc").classList.toggle("active", st.mode==="xc");
+  $("tabSpa").classList.toggle("active", st.mode==="spa");
+  $("tabCinema").classList.toggle("active", st.mode==="cinema");
+  $("cmpSec").style.display = st.mode === "cinema" ? "none" : "block";
+  $("foot").textContent = `${DATA.meta.version||"v5.7"} · ${loc(DATA.meta.updatedAt)} (${DATA.dl.length} DL + ${DATA.xc.length} XC + ${DATA.spa.length} SPA + ${DATA.cinema.length} Cinema)`;
+  $("foot2").textContent = ru ? "Мультивыбор сортировки учитывает порядок кликов (1, 2, 3…). Изменения по снегу и подъёмникам со вчерашнего дня выделены зелёной рамкой и строкой." : "Multi-select sorting combines criteria in click order (1, 2, 3…). Snow & lift changes since yesterday are highlighted in green.";
+
   renderFilters();
 
-  if (st.mode === "cinema") return renderCinemaGrid();
+  if (st.mode === "cinema") {
+    $("headline").textContent = ru ? `Расписание кинотеатров Вены (${DATA.cinema.length})` : `Vienna Cinema Showtimes (${DATA.cinema.length})`;
+    renderCinemaOnly();
+    return;
+  }
 
   if (st.mode === "dl") {
-    let list = DATA.dl.filter(r => !st.dlOpenOnly || r.status === "open");
-    const price = r => st.a * r.adult + st.k * r.child + st.s * r.small;
-    list.sort((x,y) => st.dlSort === "drive" ? x.drive - y.drive : st.dlSort === "snow" ? y.snowM - x.snowM : price(x) - price(y));
-    $("kLbl1").textContent = ru?"Курортов":"Resorts"; $("kVal1").textContent = list.length;
-    $("kLbl2").textContent = ru?"Открыто":"Open"; $("kVal2").textContent = list.filter(r=>r.status==="open").length;
-    $("kLbl3").textContent = ru?"Макс. снег":"Max snow"; $("kVal3").textContent = list.length ? `${Math.max(...list.map(r=>r.snowM))} ${ru?'см':'cm'}` : "—";
-    $("kLbl4").textContent = ru?"Мин. ски-пасс":"Min family pass"; $("kVal4").textContent = list.length ? `€${Math.min(...list.map(price)).toFixed(0)}` : "—";
-    $("grid").innerHTML = list.map(r => `
-      <article class="card ${r.chg?'chg-'+r.chg:''}">
-        <div class="card-top">
-          <span class="reg-tag">${loc(r.reg)} · ${r.drive} ${ru?'мин':'min'}</span>
-          <span class="badge ${r.status==='open'?'open':r.status==='closed'?'closed':'warn'}">${r.status==='open'?(ru?'Открыт':'Open'):r.status==='closed'?(ru?'Закрыт':'Closed'):(ru?'По расписанию':'Schedule')}</span>
+    let items = DATA.dl.filter(r => (!st.dlOnlyOpen || r.status==="open") && (!st.dlOnlyChg || r.chg==="ok" || r.chg==="bad"));
+    items = multiScore(items, st.dlSorts, {
+      price: r => famDl(r),
+      drive: r => r.drive,
+      snow:  r => -(r.snowM || 0),
+      alt:   r => -(r.altMax || 0),
+      lifts: r => -((r.open || 0) / Math.max(1, r.lifts || 1))
+    });
+    const openR = DATA.dl.filter(r => r.status==="open");
+    const best = openR.slice().sort((a,b) => famDl(a)-famDl(b))[0];
+    $("headline").textContent = ru ? `${openR.length} из ${DATA.dl.length} горнолыжек открыты` : `${openR.length} of ${DATA.dl.length} ski resorts open`;
+    $("kpis").innerHTML = [
+      [best ? eur(famDl(best)) : "—", ru ? `дешевле: ${best?.name.split(" (")[0]||"—"}` : `cheapest: ${best?.name.split(" (")[0]||"—"}`],
+      [`${DATA.dl.reduce((s,r)=>s+r.open,0)} / ${DATA.dl.reduce((s,r)=>s+r.lifts,0)}`, ru?"подъёмников":"lifts open"],
+      [`${Math.max(...DATA.dl.map(r=>r.snowM||0))} ${ru?"см":"cm"}`, ru?"макс. снег":"max snow"],
+      [DATA.dl.filter(r=>r.chg==="ok").length, ru?"обновились сегодня":"updated today"]
+    ].map(([v,l]) => `<div class="kpi"><div class="big">${esc(v)}</div><span>${esc(l)}</span></div>`).join("");
+
+    $("list").innerHTML = items.map(r => {
+      const pct = r.lifts ? Math.round(r.open/r.lifts*100) : 0;
+      const chgCls = r.chg === "ok" ? "chg-ok" : (r.chg === "bad" ? "chg-bad" : (r.chg === "warn" ? "chg-warn" : ""));
+      const stCls = r.status==="open"?"open":(r.status==="closed"?"closed":"we");
+      const stLbl = r.status==="open"?(ru?"Открыт":"Open"):(r.status==="closed"?(ru?"Закрыт":"Closed"):(ru?"Выходные":"Weekends"));
+      return `<article class="c ${r.longTrip?"longtrip":""} ${chgCls} ${r.status!=="open"?"off":""}">
+        <div class="top">
+          <div><h3>${esc(r.name)}</h3><div class="meta">${esc(loc(r.reg))} · ~${r.drive} ${ru?"мин":"min"}</div>
+            <div class="badge-row"><span class="alt-badge">⛰️ ${r.altMin}–${r.altMax} ${ru?"м":"m"}</span>${r.wx?`<span class="wx-badge">${esc(loc(r.wx))}</span>`:""}</div>
+          </div>
+          <div class="badges"><span class="st ${stCls}">${stLbl}</span>${r.longTrip?`<span class="trip-badge">🚗 2ч+</span>`:""}</div>
         </div>
-        <div class="title">${r.name}</div>
-        <div class="meta-line">⛰ ${r.altMin}–${r.altMax} ${ru?'м':'m'} · 🛗 ${r.open}/${r.lifts} · ❄️ ${r.snowM}/${r.snowV} ${ru?'см':'cm'}</div>
-        ${r.chgText && loc(r.chgText) ? `<div class="chg-banner">${loc(r.chgText)}</div>` : ''}
-        <div class="price-box">
-          <div><div class="price-sub">${ru?'Семья':'Family'} (${st.a}+${st.k}+${st.s})</div><div class="price-sub">€${r.adult} / €${r.child} / €${r.small}</div></div>
-          <div class="price-total">€${price(r).toFixed(1)}</div>
+        ${renderChgStrip(r)}
+        <div class="stat-strip-wrap">
+          <div class="stat-strip-lbl"><span>${ru?"Лифты, снег и трассы":"Lifts, snow & slopes"}</span><span>${pct}% ${ru?"открыто":"open"}</span></div>
+          <div class="stat-strip">
+            <div class="stat-slot"><div class="big">${r.open}/${r.lifts}</div><small>${ru?"лифтов":"lifts"}</small><div class="bar"><i style="width:${pct}%"></i></div></div>
+            <div class="stat-slot"><div class="big">${r.snowM}</div><small>${ru?"см гора":"cm mtn"}</small></div>
+            <div class="stat-slot"><div class="big">${r.snowV}</div><small>${ru?"см долина":"cm val"}</small></div>
+          </div>
         </div>
-        <div class="wx-bar" onclick="open7Day('${r.name.replace(/'/g,"\\'")}',${r.lat},${r.lon})" title="${ru?'Нажмите для прогноза на 7 дней':'Click for 7-day forecast'}">
-          ${r.wxSlots.map(s=>`<div class="wx-slot"><strong>${s[0]}</strong>${s[1]} ${s[2]}°</div>`).join('')}
+        ${renderWxBar(r)}
+        <div class="price"><div><div class="big">${eur(famDl(r))}</div><div class="meta">${ru?"семья онлайн":"family online"}</div></div>
+          <div class="sub">${ru?"с KeyCard":"incl. KC"} ${eur(famDl(r)+(st.a+st.k+st.s)*KC)}</div></div>
+        <p class="note">${esc(loc(r.note))}</p>
+        <div class="actions ${r.webcam?"has-cam":""}">
+          <a class="abtn drive" href="${esc(r.maps)}" target="_blank" rel="noopener noreferrer">🚗 ${ru?"Маршрут":"Drive"}</a>
+          <a class="abtn tickets" href="${esc(r.tickets)}" target="_blank" rel="noopener noreferrer">🎟️ ${ru?"Билеты":"Tickets"}</a>
+          ${r.webcam?`<a class="abtn cam" href="${esc(r.webcam)}" target="_blank" rel="noopener noreferrer" title="Webcam">📹</a>`:""}
         </div>
-        <div class="note">${loc(r.note)}</div>
-        <div class="actions">
-          <a class="abtn maps" href="${r.maps}" target="_blank" rel="noopener noreferrer">🚗 ${ru?'Маршрут':'Drive'}</a>
-          <a class="abtn tickets" href="${r.tickets}" target="_blank" rel="noopener noreferrer">🎟️ ${ru?'Билеты онлайн':'Buy Tickets'}</a>
-          ${r.webcam ? `<a class="abtn cam" href="${r.webcam}" target="_blank" rel="noopener noreferrer" title="Webcam">📹</a>` : ''}
-        </div>
-      </article>`).join("");
+      </article>`;
+    }).join("");
+
+    $("cmpTitle").textContent = ru ? "Сравнение стоимости для семьи" : "Family Price Comparison";
+    $("cmpSub").textContent = ru ? "Красным отмечен самый выгодный открытый курорт." : "Red marks the best-value open resort.";
+    const byP = DATA.dl.slice().sort((a,b)=>famDl(a)-famDl(b));
+    const mx = Math.max(...byP.map(famDl), 1);
+    $("bars").innerHTML = byP.map(r=>`<div class="br ${r.status!=='open'?'off':''} ${best&&r.id===best.id?'best':''}"><span class="nm">${esc(r.name)}</span><span class="t"><i style="width:${famDl(r)/mx*100}%"></i></span><b>${eur(famDl(r))}</b></div>`).join("");
   } else if (st.mode === "xc") {
-    let list = DATA.xc.filter(r => (st.xcStyle==="all" || r.style===st.xcStyle) && (st.xcEntry==="all" || (st.xcEntry==="free"?!r.paid:r.paid)));
-    $("kLbl1").textContent = ru?"Трасс":"Trails"; $("kVal1").textContent = list.length;
-    $("kLbl2").textContent = ru?"Открыто":"Open"; $("kVal2").textContent = list.filter(r=>r.status==="open").length;
-    $("kLbl3").textContent = ru?"Открыто км":"Open km"; $("kVal3").textContent = list.reduce((s,r)=>s+(r.openKm||0),0);
-    $("kLbl4").textContent = ru?"Бесплатных":"Free trails"; $("kVal4").textContent = list.filter(r=>!r.paid).length;
-    $("grid").innerHTML = list.map(r => `
-      <article class="card">
-        <div class="card-top">
-          <span class="reg-tag">${loc(r.reg)} · ${r.drive} ${ru?'мин':'min'}</span>
-          <span class="badge ${r.status==='open'?'open':'warn'}">${r.status==='open'?(ru?'Открыта':'Open'):(ru?'Проверить':'Check')}</span>
+    let items = DATA.xc.filter(r => (!st.xcStyles.length || st.xcStyles.includes(r.style)) && (st.xcEntry==="all" || (st.xcEntry==="free"?!r.paid:r.paid)));
+    items = multiScore(items, st.xcSorts, { drive: r => r.drive, km: r => -(r.totalKm||0), alt: r => -(r.altMax||0) });
+    const openXc = DATA.xc.filter(r => r.status==="open");
+    $("headline").textContent = ru ? `${openXc.length} из ${DATA.xc.length} беговых трасс открыты` : `${openXc.length} of ${DATA.xc.length} XC trails open`;
+    $("kpis").innerHTML = [
+      [`~${DATA.xc.reduce((s,r)=>s+(r.kmKnown?r.openKm:0),0)} / ${DATA.xc.reduce((s,r)=>s+r.totalKm,0)}`, ru?"открыто / всего км":"open / total km"],
+      [`${DATA.xc.filter(r=>!r.paid).length}`, ru?"бесплатных":"free trails"],
+      [`${Math.max(...DATA.xc.map(r=>r.altMax||0))} ${ru?"м":"m"}`, ru?"макс. высота":"max altitude"],
+      [`${Math.max(...DATA.xc.map(r=>r.totalKm||0))} ${ru?"км":"km"}`, ru?"самая длинная":"longest"]
+    ].map(([v,l]) => `<div class="kpi"><div class="big">${esc(v)}</div><span>${esc(l)}</span></div>`).join("");
+
+    $("list").innerHTML = items.map(r => {
+      const pct = r.kmKnown ? Math.round((r.openKm/Math.max(1,r.totalKm))*100) : 0;
+      return `<article class="c ${r.longTrip?"longtrip":""} ${r.chg==="ok"?"chg-ok":""}">
+        <div class="top">
+          <div><h3>${esc(r.name)}</h3><div class="meta">${esc(loc(r.reg))} · ~${r.drive} ${ru?"мин":"min"}</div>
+            <div class="badge-row"><span class="alt-badge">⛰️ ${r.altMin}–${r.altMax} ${ru?"м":"m"}</span>${r.wx?`<span class="wx-badge">${esc(loc(r.wx))}</span>`:""}</div>
+          </div>
+          <span class="st ${r.status==='open'?'open':'we'}">${r.status==='open'?(ru?"Открыта":"Open"):(ru?"Проверить":"Check")}</span>
         </div>
-        <div class="title">${r.name}</div>
-        <div class="meta-line">⛰ ${r.altMin}–${r.altMax} ${ru?'м':'m'} · ${loc(r.styleLbl)} · 📏 ${r.kmKnown?r.openKm+'/'+r.totalKm:r.totalKm} ${ru?'км':'km'}</div>
-        <div class="price-box">
-          <div class="price-sub">Loipenticket</div>
-          <div class="price-total ${!r.paid?'is-free':''}">${r.paid?`~€${r.ticket}`:(ru?'Бесплатно':'Free')}</div>
+        ${renderChgStrip(r)}
+        <div class="stat-strip-wrap">
+          <div class="stat-strip-lbl"><span>${ru?"Трассы и стиль":"Trails & style"}</span><span>${pct}% ${ru?"открыто":"open"}</span></div>
+          <div class="stat-strip">
+            <div class="stat-slot"><div class="big">${r.kmKnown?`~${r.openKm}/${r.totalKm}`:`—/${r.totalKm}`}</div><small>${ru?"км":"km"}</small><div class="bar"><i style="width:${pct}%"></i></div></div>
+            <div class="stat-slot"><div class="big">${r.drive}'</div><small>${ru?"мин":"min"}</small></div>
+            <div class="stat-slot"><div class="big" style="font-size:14px;padding-top:3px">${esc(loc(r.styleLbl))}</div><small>${ru?"стиль":"style"}</small></div>
+          </div>
         </div>
-        <div class="wx-bar" onclick="open7Day('${r.name.replace(/'/g,"\\'")}',${r.lat},${r.lon})">
-          ${r.wxSlots.map(s=>`<div class="wx-slot"><strong>${s[0]}</strong>${s[1]} ${s[2]}°</div>`).join('')}
-        </div>
-        <div class="note">${loc(r.note)}</div>
+        ${renderWxBar(r)}
+        <div class="price"><div><div class="big ${!r.paid?'is-free':''}">${r.paid?`~${eur(r.ticket)}`:(ru?"Бесплатно":"Free")}</div><div class="meta">Loipenticket</div></div></div>
+        <p class="note">${esc(loc(r.note))}</p>
         <div class="actions">
-          <a class="abtn maps" href="${r.maps}" target="_blank" rel="noopener noreferrer">🚗 ${ru?'Маршрут':'Drive'}</a>
-          <a class="abtn ${r.paid?'tickets':'free'}" href="${r.info}" target="_blank" rel="noopener noreferrer">${r.paid?(ru?'🎟️ Билеты онлайн':'🎟️ Buy Tickets'):(ru?'ℹ️ Бесплатно / Статус':'ℹ️ Free / Status')}</a>
+          <a class="abtn drive" href="${esc(r.maps)}" target="_blank" rel="noopener noreferrer">🚗 ${ru?"Маршрут":"Drive"}</a>
+          <a class="abtn ${r.paid?'tickets':'free'}" href="${esc(r.info)}" target="_blank" rel="noopener noreferrer">${r.paid?(ru?"🎟️ Билеты":"🎟️ Tickets"):(ru?"ℹ️ Статус":"ℹ️ Status")}</a>
         </div>
-      </article>`).join("");
+      </article>`;
+    }).join("");
+
+    $("cmpTitle").textContent = ru ? "Протяжённость сети трасс (км)" : "Trail Network Length (km)";
+    $("cmpSub").textContent = "";
+    const byK = DATA.xc.slice().sort((a,b)=>b.totalKm-a.totalKm);
+    const mx = Math.max(...byK.map(r=>r.totalKm), 1);
+    $("bars").innerHTML = byK.map(r=>`<div class="br ${r.id==='wechsel'?'best':''}"><span class="nm">${esc(r.name)}</span><span class="t"><i style="width:${r.totalKm/mx*100}%"></i></span><b>${r.totalKm} км</b></div>`).join("");
   } else {
-    let list = DATA.spa.filter(r => st.spaFmt === "all" || r.format === st.spaFmt);
-    const price = r => st.a * r.prices[st.spaDur] + (r.format === "adults" ? 0 : st.k * r.kidPrices[st.spaDur]);
-    $("kLbl1").textContent = ru?"Комплексов":"Spas"; $("kVal1").textContent = list.length;
-    $("kLbl2").textContent = ru?"Открыто":"Open"; $("kVal2").textContent = list.filter(r=>r.status==="open").length;
-    $("kLbl3").textContent = ru?"Семейных":"Family"; $("kVal3").textContent = list.filter(r=>r.format==="family").length;
-    $("kLbl4").textContent = ru?"Мин. тариф":"Min family"; $("kVal4").textContent = list.length ? `~€${Math.min(...list.map(price)).toFixed(0)}` : "—";
-    $("grid").innerHTML = list.map(r => `
-      <article class="card ${r.chg?'chg-'+r.chg:''}">
-        <div class="card-top">
-          <span class="reg-tag">${loc(r.reg)} · ${r.drive} ${ru?'мин':'min'}</span>
-          <span class="badge ${r.status==='open'?'open':'closed'}">${loc(r.fmtLbl)}</span>
+    let items = DATA.spa.filter(r => !st.spaFmts.length || st.spaFmts.includes(r.format));
+    items = multiScore(items, st.spaSorts, { drive: r => r.drive, price: r => spaFam(r) });
+    const best = DATA.spa.slice().sort((a,b)=>spaFam(a)-spaFam(b))[0];
+    $("headline").textContent = ru ? `${DATA.spa.length} SPA и терм до 2 ч от Вены` : `${DATA.spa.length} SPAs & thermal baths`;
+    $("kpis").innerHTML = [
+      [DATA.spa.filter(r=>r.format==='family').length, ru?"семейных":"family"],
+      [DATA.spa.filter(r=>r.format==='adults').length, "16+"],
+      [best ? eur(spaFam(best)) : "—", ru?"мин. цена":"cheapest"],
+      [`~${Math.min(...DATA.spa.map(r=>r.drive))}'`, ru?"ближайшие":"closest"]
+    ].map(([v,l]) => `<div class="kpi"><div class="big">${esc(v)}</div><span>${esc(l)}</span></div>`).join("");
+
+    $("list").innerHTML = items.map(r => `<article class="c ${r.chg==='ok'?'chg-ok':''}">
+      <div class="top">
+        <div><h3>${esc(r.name)}</h3><div class="meta">${esc(loc(r.reg))} · ~${r.drive} ${ru?"мин":"min"}</div>
+          <div class="badge-row"><span class="spa-badge">♨️ ${esc(loc(r.fmtLbl))}</span>${r.wx?`<span class="wx-badge">${esc(loc(r.wx))}</span>`:""}</div>
         </div>
-        <div class="title">${r.name}</div>
-        ${r.chgText && loc(r.chgText) ? `<div class="chg-banner">${loc(r.chgText)}</div>` : ''}
-        <div class="price-box">
-          <div><div class="price-sub">${ru?'Семья':'Family'} (${st.a}+${r.format==='adults'?0:st.k}) · ${ru?'Сауна':'Sauna'}: ${loc(r.sauna)}</div><div class="price-sub">€${r.prices[st.spaDur]} / €${r.kidPrices[st.spaDur]}</div></div>
-          <div class="price-total">~€${price(r).toFixed(1)}</div>
-        </div>
-        <div class="wx-bar" onclick="open7Day('${r.name.replace(/'/g,"\\'")}',${r.lat},${r.lon})">
-          ${r.wxSlots.map(s=>`<div class="wx-slot"><strong>${s[0]}</strong>${s[1]} ${s[2]}°</div>`).join('')}
-        </div>
-        <div class="note">${loc(r.note)}</div>
-        <div class="actions">
-          <a class="abtn maps" href="${r.maps}" target="_blank" rel="noopener noreferrer">🚗 ${ru?'Маршрут':'Drive'}</a>
-          <a class="abtn tickets" href="${r.info}" target="_blank" rel="noopener noreferrer">🌐 ${ru?'Сайт / Билеты':'Website / Tickets'}</a>
-        </div>
-      </article>`).join("");
+        <span class="st open">${ru?"Открыт":"Open"}</span>
+      </div>
+      ${renderChgStrip(r)}
+      ${renderWxBar(r)}
+      <div class="price"><div><div class="big">~${eur(spaFam(r))}</div><div class="meta">${ru?"семья":"family"} (${st.spaDur})</div></div>
+        <div class="sub">${ru?"взр.":"ad."} ${eur(spaPrice(r))}</div></div>
+      <p class="note">${esc(loc(r.note))}</p>
+      <div class="actions">
+        <a class="abtn drive" href="${esc(r.maps)}" target="_blank" rel="noopener noreferrer">🚗 ${ru?"Маршрут":"Drive"}</a>
+        <a class="abtn tickets" href="${esc(r.info)}" target="_blank" rel="noopener noreferrer">🌐 ${ru?"Сайт / Билеты":"Website / Tickets"}</a>
+      </div>
+    </article>`).join("");
+
+    $("cmpTitle").textContent = ru ? "Стоимость SPA для вашей семьи" : "SPA Family Cost Comparison";
+    $("cmpSub").textContent = "";
+    const byP = DATA.spa.slice().sort((a,b)=>spaFam(a)-spaFam(b));
+    const mx = Math.max(...byP.map(spaFam), 1);
+    $("bars").innerHTML = byP.map(r=>`<div class="br ${best&&r.id===best.id?'best':''}"><span class="nm">${esc(r.name)}</span><span class="t"><i style="width:${spaFam(r)/mx*100}%"></i></span><b>~${eur(spaFam(r))}</b></div>`).join("");
   }
+
+  $("list").querySelectorAll("[data-wx]").forEach(btn => btn.addEventListener("click", () => open7Day(btn.dataset.wx)));
 }
+
+async function open7Day(id) {
+  const all = [...DATA.dl, ...DATA.xc, ...DATA.spa];
+  const item = all.find(x => x.id === id);
+  if (!item || item.lat === undefined) return;
+  $("wxModalTitle").textContent = `${item.name} — 7 ${st.lang==="ru"?"дней":"days"}`;
+  $("wxModalBody").textContent = st.lang==="ru"?"Загрузка…":"Loading…";
+  $("wxModal").classList.add("open");
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${item.lat}&longitude=${item.lon}&daily=weathercode,temperature_2m_max,temperature_2m_min,snowfall_sum,precipitation_sum,windspeed_10m_max&timezone=Europe%2FVienna&forecast_days=7`);
+    const d = (await r.json()).daily;
+    $("wxModalBody").innerHTML = d.time.map((dt,i)=>`<div class="fc-row"><strong>${dt.slice(5)}</strong><span>${d.snowfall_sum[i]>=0.5?"🌨️":"⛅"}</span><span>${Math.round(d.temperature_2m_min[i])} / ${Math.round(d.temperature_2m_max[i])}°C</span><span>${d.snowfall_sum[i]>=0.5?`❄️ ${d.snowfall_sum[i].toFixed(1)} cm`:`💧 ${d.precipitation_sum[i].toFixed(1)} mm`}</span><span>💨 ${Math.round(d.windspeed_10m_max[i])}</span></div>`).join("");
+  } catch(_) { $("wxModalBody").textContent = "Error loading forecast"; }
+}
+$("wxModalClose").onclick = () => $("wxModal").classList.remove("open");
+$("wxModal").onclick = e => { if (e.target === $("wxModal")) $("wxModal").classList.remove("open"); };
+
+$("tabDl").onclick = () => { st.mode="dl"; save(); setMenuOpen(false); render(); };
+$("tabXc").onclick = () => { st.mode="xc"; save(); setMenuOpen(false); render(); };
+$("tabSpa").onclick = () => { st.mode="spa"; save(); setMenuOpen(false); render(); };
+$("tabCinema").onclick = () => { st.mode="cinema"; save(); setMenuOpen(false); render(); };
+$("langRu").onclick = () => { st.lang="ru"; save(); render(); };
+$("langEn").onclick = () => { st.lang="en"; save(); render(); };
+$("themeBtn").onclick = () => { st.theme = st.theme==="dark"?"light":"dark"; document.documentElement.setAttribute("data-theme", st.theme); save(); render(); };
 
 async function boot() {
   try {
     const res = await fetch("data.json?t=" + Date.now());
     DATA = await res.json();
     render();
-  } catch (e) {
-    $("updatedText").textContent = "Ошибка загрузки data.json (откройте через Live Server или GitHub Pages).";
+  } catch(e) {
+    $("upd").textContent = "Ошибка загрузки data.json (" + e.message + ")";
   }
 }
 boot();

@@ -1,11 +1,11 @@
 {
   "meta": {
-    "version": "v5.0",
+    "version": "v5.7",
     "updatedAt": {
-      "ru": "вторник, 29 декабря 2026, 14:20 CET",
-      "en": "Tuesday, December 29, 2026, 14:20 CET"
+      "ru": "вторник, 29 декабря 2026, 14:16 CET",
+      "en": "Tuesday, December 29, 2026, 14:16 CET"
     },
-    "updatedIso": "2026-12-29 14:20 CET"
+    "updatedIso": "2026-12-29 14:16 CET"
   },
   "dl": [
     {
@@ -29,52 +29,52 @@
       "status": "open",
       "chg": "",
       "wx": {
-        "ru": "⛅ 4…7°C · облачно, ~9 км/ч",
-        "en": "⛅ 4…7°C · partly cloudy, ~9 km/h"
+        "ru": "🌨️ −2…0°C · лёгкий снег ~0,6 см",
+        "en": "🌨️ −2…0°C · light snow ~0.6 cm"
       },
       "wxSlots": [
         [
           "08:00",
-          "⛅",
-          4,
-          7
+          "☁️",
+          -2,
+          10
         ],
         [
           "10:00",
-          "☁️",
-          5,
-          9
+          "🌨️",
+          -1,
+          11
         ],
         [
           "12:00",
-          "⛅",
-          7,
-          14
+          "🌨️",
+          0,
+          12
         ],
         [
           "14:00",
-          "⛅",
-          7,
+          "☁️",
+          0,
           11
         ],
         [
           "16:00",
-          "⛅",
-          5,
-          5
+          "☁️",
+          -1,
+          10
         ]
       ],
       "chgText": {
-        "ru": "(29.12) Обычный режим",
-        "en": "(29.12) Regular schedule"
+        "ru": "(29.12) Без изменений со вчера",
+        "en": "(29.12) No changes since yesterday"
       },
       "baseNote": {
         "ru": "Единый тариф 2026/27 с 3 лет: €34 онлайн, €36 в кассе. Санная трасса 1 км.",
         "en": "Flat 2026/27 rate from age 3: €34 online, €36 desk. 1 km sledding run."
       },
       "note": {
-        "ru": "5/6 подъёмников, снег 50/50 см. Единый тариф 2026/27 с 3 лет: €34 онлайн, €36 в кассе. Санная трасса 1 км.",
-        "en": "5/6 lifts, snow 50/50 cm. Flat 2026/27 rate from age 3: €34 online, €36 desk. 1 km sledding run."
+        "ru": "5/6 подъёмников, снег 50/50 см. Единый тариф 2026/27 с 3 лет: €34 онлайн, €36 в кассе.",
+        "en": "5/6 lifts, snow 50/50 cm. Flat 2026/27 rate from age 3: €34 online, €36 desk."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Wexl+Arena+St.+Corona+am+Wechsel",
       "tickets": "https://wexlarena.axess.shop/",
@@ -103,44 +103,44 @@
       "status": "open",
       "chg": "",
       "wx": {
-        "ru": "⛅ 3…6°C · облачно, ~7 км/ч",
-        "en": "⛅ 3…6°C · partly cloudy, ~7 km/h"
+        "ru": "🌨️ −2…0°C · лёгкий снег",
+        "en": "🌨️ −2…0°C · light snow"
       },
       "wxSlots": [
         [
           "08:00",
-          "⛅",
-          3,
-          6
+          "☁️",
+          -2,
+          11
         ],
         [
           "10:00",
-          "⛅",
-          4,
-          10
+          "🌨️",
+          -1,
+          12
         ],
         [
           "12:00",
-          "⛅",
-          6,
-          10
+          "🌨️",
+          0,
+          13
         ],
         [
           "14:00",
-          "⛅",
-          6,
-          6
+          "☁️",
+          0,
+          12
         ],
         [
           "16:00",
-          "⛅",
-          4,
-          4
+          "☁️",
+          -2,
+          10
         ]
       ],
       "chgText": {
-        "ru": "(29.12) Обычный режим: 09:00–16:00",
-        "en": "(29.12) Regular hours: 09:00–16:00"
+        "ru": "(29.12) Без изменений со вчера",
+        "en": "(29.12) No changes since yesterday"
       },
       "baseNote": {
         "ru": "Динамические онлайн-цены: взрослый от €32,90; до 6 лет бесплатно.",
@@ -177,44 +177,44 @@
       "status": "open",
       "chg": "",
       "wx": {
-        "ru": "⛅ 0…2°C · облачно, ~20 км/ч",
-        "en": "⛅ 0…2°C · partly cloudy, ~20 km/h"
+        "ru": "🌨️ −2…0°C · снег ~0,6 см",
+        "en": "🌨️ −2…0°C · ~0.6 cm snow"
       },
       "wxSlots": [
         [
           "08:00",
           "☁️",
-          0,
-          25
+          -2,
+          10
         ],
         [
           "10:00",
-          "☁️",
-          0,
-          22
+          "🌨️",
+          -1,
+          12
         ],
         [
           "12:00",
-          "⛅",
-          1,
-          22
+          "🌨️",
+          0,
+          13
         ],
         [
           "14:00",
-          "⛅",
-          2,
-          19
+          "☁️",
+          -1,
+          12
         ],
         [
           "16:00",
           "☁️",
-          1,
-          12
+          -2,
+          10
         ]
       ],
       "chgText": {
-        "ru": "(29.12) Обычный режим: 08:30–16:00",
-        "en": "(29.12) Regular hours: 08:30–16:00"
+        "ru": "(29.12) Без изменений со вчера",
+        "en": "(29.12) No changes since yesterday"
       },
       "baseNote": {
         "ru": "Дневной 2026/27: €67 взр., €33,50 реб.; до 6 лет бесплатно.",
@@ -251,52 +251,52 @@
       "status": "open",
       "chg": "",
       "wx": {
-        "ru": "⛅ 3…5°C · облачно, ~11 км/ч",
-        "en": "⛅ 3…5°C · partly cloudy, ~11 km/h"
+        "ru": "🌨️ −2…0°C · снег ~0,6 см",
+        "en": "🌨️ −2…0°C · ~0.6 cm snow"
       },
       "wxSlots": [
         [
           "08:00",
-          "🌧️",
-          3,
+          "☁️",
+          -2,
           10
         ],
         [
           "10:00",
-          "☁️",
-          3,
+          "🌨️",
+          -1,
           12
         ],
         [
           "12:00",
-          "⛅",
-          4,
-          15
+          "🌨️",
+          0,
+          13
         ],
         [
           "14:00",
-          "⛅",
-          5,
+          "☁️",
+          -1,
           12
         ],
         [
           "16:00",
-          "⛅",
-          4,
-          8
+          "☁️",
+          -2,
+          10
         ]
       ],
       "chgText": {
-        "ru": "(29.12) Ежедневный зимний режим",
-        "en": "(29.12) Daily winter schedule"
+        "ru": "(29.12) Без изменений со вчера",
+        "en": "(29.12) No changes since yesterday"
       },
       "baseNote": {
         "ru": "Дневной 2026/27: €59,50 взр., €30 реб.; до 6 лет бесплатно. Санная трасса 3 км.",
         "en": "Official 2026/27 day pass: €59.50 adult, €30 child; under 6 free. 3 km sledding run."
       },
       "note": {
-        "ru": "2/2 подъёмников, снег 60/50 см. Дневной 2026/27: €59,50 взр., €30 реб.; до 6 лет бесплатно. Санная трасса 3 км.",
-        "en": "2/2 lifts, snow 60/50 cm. Official 2026/27 day pass: €59.50 adult, €30 child; under 6 free. 3 km sledding run."
+        "ru": "2/2 подъёмников, снег 60/50 см. Дневной 2026/27: €59,50 взр., €30 реб.; до 6 лет бесплатно.",
+        "en": "2/2 lifts, snow 60/50 cm. Official 2026/27 day pass: €59.50 adult, €30 child; under 6 free."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Semmering-Hirschenkogel+Bergbahnen",
       "tickets": "https://semmering.axess.shop/en",
@@ -314,63 +314,63 @@
       "drive": 90,
       "altMin": 890,
       "altMax": 1300,
-      "open": 5,
+      "open": 6,
       "lifts": 6,
-      "snowM": 90,
-      "snowV": 60,
+      "snowM": 100,
+      "snowV": 50,
       "adult": 32.9,
       "child": 19.2,
       "small": 0,
       "walkup": 135,
       "status": "open",
-      "chg": "",
+      "chg": "ok",
       "wx": {
-        "ru": "☁️ 2…4°C · пасмурно, ~22 км/ч",
-        "en": "☁️ 2…4°C · cloudy, ~22 km/h"
+        "ru": "🌨️ −3…0°C · возможен снег",
+        "en": "🌨️ −3…0°C · snow possible"
       },
       "wxSlots": [
         [
           "08:00",
-          "🌧️",
-          2,
-          24
+          "☁️",
+          -3,
+          8
         ],
         [
           "10:00",
-          "☁️",
-          2,
-          22
+          "🌨️",
+          -1,
+          9
         ],
         [
           "12:00",
-          "☁️",
-          3,
-          22
+          "🌨️",
+          0,
+          11
         ],
         [
           "14:00",
-          "⛅",
-          4,
-          22
+          "☁️",
+          -1,
+          10
         ],
         [
           "16:00",
           "☁️",
-          3,
-          19
+          -2,
+          9
         ]
       ],
       "chgText": {
-        "ru": "(29.12) Обычный режим: 09:00–16:00",
-        "en": "(29.12) Regular hours: 09:00–16:00"
+        "ru": "(29.12) Со вчера: лифты: 5 → 6 (+1), снег гора: 90 → 100 см (+10), долина: 60 → 50 см (-10)",
+        "en": "(29.12) Since yesterday: lifts: 5 → 6 (+1), snow mtn: 90 → 100 cm (+10), valley: 60 → 50 cm (-10)"
       },
       "baseNote": {
         "ru": "Обычный режим 09:00–16:00. Семейный парк Anna-Land.",
         "en": "Regular hours 09:00–16:00. Anna-Land family park."
       },
       "note": {
-        "ru": "5/6 подъёмников, снег 90/60 см. Обычный режим 09:00–16:00. Семейный парк Anna-Land.",
-        "en": "5/6 lifts, snow 90/60 cm. Regular hours 09:00–16:00. Anna-Land family park."
+        "ru": "6/6 подъёмников, снег 100/50 см. Обычный режим 09:00–16:00. Семейный парк Anna-Land.",
+        "en": "6/6 lifts, snow 100/50 cm. Regular hours 09:00–16:00. Anna-Land family park."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Annaberger+Lifte+Annaberg",
       "tickets": "https://shop.annaberg.info/annaberg",
@@ -388,7 +388,7 @@
       "drive": 70,
       "altMin": 840,
       "altMax": 1210,
-      "open": 0,
+      "open": 1,
       "lifts": 3,
       "snowM": 30,
       "snowV": 30,
@@ -396,55 +396,55 @@
       "child": 26.5,
       "small": 0,
       "walkup": 95.5,
-      "status": "weekend",
+      "status": "open",
       "chg": "ok",
       "wx": {
-        "ru": "⛅ 5…8°C · облачно, ~20 км/ч",
-        "en": "⛅ 5…8°C · partly cloudy, ~20 km/h"
+        "ru": "🌨️ −2…0°C · лёгкий снег",
+        "en": "🌨️ −2…0°C · light snow"
       },
       "wxSlots": [
         [
           "08:00",
-          "🌧️",
-          5,
-          25
+          "☁️",
+          -2,
+          10
         ],
         [
           "10:00",
-          "⛅",
-          6,
-          26
+          "🌨️",
+          -1,
+          11
         ],
         [
           "12:00",
-          "⛅",
-          8,
-          21
+          "🌨️",
+          0,
+          12
         ],
         [
           "14:00",
-          "⛅",
-          8,
-          16
+          "☁️",
+          0,
+          11
         ],
         [
           "16:00",
-          "⛅",
-          7,
-          12
+          "☁️",
+          -2,
+          10
         ]
       ],
       "chgText": {
-        "ru": "(29.12) Ежедневный сезон (уточняйте подъёмники)",
-        "en": "(29.12) Daily season (check lift status)"
+        "ru": "(29.12) Со вчера: лифты: 0 → 1 (+1)",
+        "en": "(29.12) Since yesterday: lifts: 0 → 1 (+1)"
       },
       "baseNote": {
         "ru": "Комбинированный билет: €34,50 взр., €26,50 реб.; до 6 лет бесплатно.",
         "en": "Combo ticket: €34.50 adult, €26.50 child; under 6 free."
       },
       "note": {
-        "ru": "0/3 подъёмников, снег 30/30 см. Комбинированный билет: €34,50 взр., €26,50 реб.; до 6 лет бесплатно.",
-        "en": "0/3 lifts, snow 30/30 cm. Combo ticket: €34.50 adult, €26.50 child; under 6 free."
+        "ru": "1/3 подъёмников, снег 30/30 см. Комбитикет: €34,50 взр., €26,50 реб.",
+        "en": "1/3 lifts, snow 30/30 cm. Combo ticket: €34.50 adult, €26.50 child."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Schneeberg+Sesselbahn+Puchberg",
       "tickets": "https://www.schneebergsesselbahn.at/preise-im-sommer",
@@ -473,44 +473,44 @@
       "status": "open",
       "chg": "",
       "wx": {
-        "ru": "☁️ 4…6°C · пасмурно, ~5 км/ч",
-        "en": "☁️ 4…6°C · cloudy, ~5 km/h"
+        "ru": "⛅ −3…1°C · переменная облачность",
+        "en": "⛅ −3…1°C · partly cloudy"
       },
       "wxSlots": [
         [
           "08:00",
-          "🌧️",
-          4,
-          7
+          "☁️",
+          -3,
+          8
         ],
         [
           "10:00",
-          "🌧️",
-          4,
+          "⛅",
+          -1,
           9
         ],
         [
           "12:00",
-          "☁️",
-          6,
-          3
+          "⛅",
+          1,
+          11
         ],
         [
           "14:00",
           "☁️",
-          6,
-          2
+          0,
+          10
         ],
         [
           "16:00",
           "☁️",
-          5,
-          2
+          -2,
+          8
         ]
       ],
       "chgText": {
-        "ru": "(29.12) Обычный режим: 09:00–16:00",
-        "en": "(29.12) Regular hours: 09:00–16:00"
+        "ru": "(29.12) Без изменений со вчера",
+        "en": "(29.12) No changes since yesterday"
       },
       "baseNote": {
         "ru": "Ежедневно 09:00–16:00; до 6 лет бесплатно.",
@@ -545,54 +545,54 @@
       "small": 0,
       "walkup": 105,
       "status": "closed",
-      "chg": "",
+      "chg": "bad",
       "wx": {
-        "ru": "⛅ 5…8°C · облачно, ~6 км/ч",
-        "en": "⛅ 5…8°C · partly cloudy, ~6 km/h"
+        "ru": "☁️ −2…1°C · облачно",
+        "en": "☁️ −2…1°C · cloudy"
       },
       "wxSlots": [
         [
           "08:00",
-          "⛅",
-          5,
-          11
+          "☁️",
+          -2,
+          8
         ],
         [
           "10:00",
           "☁️",
-          6,
-          5
+          -1,
+          9
         ],
         [
           "12:00",
           "⛅",
-          7,
-          5
+          1,
+          10
         ],
         [
           "14:00",
-          "⛅",
-          8,
-          4
+          "☁️",
+          0,
+          9
         ],
         [
           "16:00",
-          "⛅",
-          7,
-          3
+          "☁️",
+          -2,
+          8
         ]
       ],
       "chgText": {
-        "ru": "(29.12) По-прежнему закрыт (0/4)",
-        "en": "(29.12) Still closed (0/4)"
+        "ru": "(29.12) Закрыт (0/4 подъёмников)",
+        "en": "(29.12) Closed (0/4 lifts)"
       },
       "baseNote": {
         "ru": "Семейный 4 ч — €84,50, когда откроется; до 6 лет бесплатно.",
         "en": "Family 4-hour pass €84.50 when open; under 6 free."
       },
       "note": {
-        "ru": "0/4 подъёмников, снег 30/25 см. Семейный 4 ч — €84,50, когда откроется; до 6 лет бесплатно.",
-        "en": "0/4 lifts, snow 30/25 cm. Family 4-hour pass €84.50 when open; under 6 free."
+        "ru": "0/4 подъёмников, снег 30/25 см. Семейный 4 ч — €84,50, когда откроется.",
+        "en": "0/4 lifts, snow 30/25 cm. Family 4-hour pass €84.50 when open."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Skilift+Hauereck+St.+Kathrein+am+Hauenstein",
       "tickets": "https://www.hauereck.com/tickets-preise",
@@ -619,54 +619,54 @@
       "small": 0,
       "walkup": 100,
       "status": "open",
-      "chg": "ok",
+      "chg": "",
       "wx": {
-        "ru": "☁️ 0…1°C · пасмурно, ~22 км/ч",
-        "en": "☁️ 0…1°C · cloudy, ~22 km/h"
+        "ru": "🌨️ −4…0°C · лёгкий снег",
+        "en": "🌨️ −4…0°C · light snow"
       },
       "wxSlots": [
         [
           "08:00",
           "☁️",
-          0,
-          28
+          -4,
+          9
         ],
         [
           "10:00",
-          "🌧️",
-          0,
-          26
+          "🌨️",
+          -2,
+          10
         ],
         [
           "12:00",
-          "☁️",
-          1,
-          22
+          "🌨️",
+          0,
+          11
         ],
         [
           "14:00",
           "☁️",
-          1,
-          20
+          -1,
+          10
         ],
         [
           "16:00",
           "☁️",
-          1,
-          15
+          -3,
+          9
         ]
       ],
       "chgText": {
-        "ru": "(29.12) Открыт ежедневно (с 23 дек по 28 фев)",
-        "en": "(29.12) Open daily (Dec 23 – Feb 28)"
+        "ru": "(29.12) Без изменений со вчера",
+        "en": "(29.12) No changes since yesterday"
       },
       "baseNote": {
         "ru": "Дети до 15 лет катаются БЕСПЛАТНО с родителями!",
         "en": "Kids up to age 15 ski FREE with parents!"
       },
       "note": {
-        "ru": "5/6 подъёмников, снег 50/40 см. Дети до 15 лет катаются БЕСПЛАТНО с родителями!",
-        "en": "5/6 lifts, snow 50/40 cm. Kids up to age 15 ski FREE with parents!"
+        "ru": "5/6 подъёмников, снег 50/40 см. Дети до 15 лет катаются БЕСПЛАТНО!",
+        "en": "5/6 lifts, snow 50/40 cm. Kids up to age 15 ski FREE!"
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Skigebiet+Niederalpl",
       "tickets": "https://www.niederalpl.at/",
@@ -695,52 +695,52 @@
       "status": "open",
       "chg": "",
       "wx": {
-        "ru": "☁️ 4…6°C · пасмурно, ~8 км/ч",
-        "en": "☁️ 4…6°C · cloudy, ~8 km/h"
+        "ru": "🌨️ −4…0°C · возможен снег",
+        "en": "🌨️ −4…0°C · snow showers"
       },
       "wxSlots": [
         [
           "08:00",
-          "🌧️",
-          4,
-          12
+          "☁️",
+          -4,
+          9
         ],
         [
           "10:00",
-          "☁️",
-          4,
-          8
+          "🌨️",
+          -2,
+          11
         ],
         [
           "12:00",
-          "☁️",
-          5,
-          8
+          "🌨️",
+          0,
+          12
         ],
         [
           "14:00",
-          "⛅",
-          6,
-          7
+          "🌨️",
+          -1,
+          11
         ],
         [
           "16:00",
           "☁️",
-          5,
-          5
+          -3,
+          9
         ]
       ],
       "chgText": {
-        "ru": "(29.12) Пиковый сезон (Hauptsaison): €53 взр. / €25 реб.",
-        "en": "(29.12) Peak season (Hauptsaison): €53 adult / €25 child"
+        "ru": "(29.12) Без изменений со вчера",
+        "en": "(29.12) No changes since yesterday"
       },
       "baseNote": {
         "ru": "Ежедневно 09:00–16:00; общий билет с Mariazeller Bürgeralpe.",
         "en": "Daily 09:00–16:00; shared ticket with Mariazeller Bürgeralpe."
       },
       "note": {
-        "ru": "4/4 подъёмников, снег 70/80 см. Ежедневно 09:00–16:00; общий билет с Mariazeller Bürgeralpe.",
-        "en": "4/4 lifts, snow 70/80 cm. Daily 09:00–16:00; shared ticket with Mariazeller Bürgeralpe."
+        "ru": "4/4 подъёмников, снег 70/80 см. Общий билет с Mariazeller Bürgeralpe.",
+        "en": "4/4 lifts, snow 70/80 cm. Shared ticket with Mariazeller Bürgeralpe."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Gemeindealpe+Mitterbach",
       "tickets": "https://gemeindealpe.skiperformance.com/",
@@ -767,46 +767,46 @@
       "small": 0,
       "walkup": 134,
       "status": "open",
-      "chg": "ok",
+      "chg": "",
       "wx": {
-        "ru": "☁️ 3…4°C · пасмурно, ~10 км/ч",
-        "en": "☁️ 3…4°C · cloudy, ~10 km/h"
+        "ru": "☁️ −3…0°C · облачно",
+        "en": "☁️ −3…0°C · cloudy"
       },
       "wxSlots": [
         [
           "08:00",
-          "🌧️",
-          3,
-          12
+          "☁️",
+          -3,
+          8
         ],
         [
           "10:00",
           "☁️",
-          3,
-          11
+          -1,
+          9
         ],
         [
           "12:00",
-          "☁️",
-          4,
-          11
+          "⛅",
+          0,
+          10
         ],
         [
           "14:00",
-          "⛅",
-          4,
-          10
+          "☁️",
+          0,
+          9
         ],
         [
           "16:00",
           "☁️",
-          4,
-          7
+          -2,
+          8
         ]
       ],
       "chgText": {
-        "ru": "(29.12) Открыт ежедневно (зима 2026/27)",
-        "en": "(29.12) Open daily (winter 2026/27)"
+        "ru": "(29.12) Без изменений со вчера",
+        "en": "(29.12) No changes since yesterday"
       },
       "baseNote": {
         "ru": "Общий билет с Gemeindealpe.",
@@ -842,54 +842,54 @@
       "small": 0,
       "walkup": 145,
       "status": "open",
-      "chg": "ok",
+      "chg": "",
       "wx": {
-        "ru": "☁️ 2…4°C · пасмурно, ~20 км/ч",
-        "en": "☁️ 2…4°C · cloudy, ~20 km/h"
+        "ru": "🌨️ −5…−1°C · лёгкий снег",
+        "en": "🌨️ −5…−1°C · light snow"
       },
       "wxSlots": [
         [
           "08:00",
-          "🌧️",
-          2,
-          23
+          "☁️",
+          -5,
+          8
         ],
         [
           "10:00",
-          "☁️",
-          2,
-          21
+          "🌨️",
+          -3,
+          9
         ],
         [
           "12:00",
-          "☁️",
-          3,
-          21
+          "🌨️",
+          -1,
+          10
         ],
         [
           "14:00",
-          "☁️",
-          4,
-          20
+          "🌨️",
+          -2,
+          9
         ],
         [
           "16:00",
           "☁️",
-          3,
-          17
+          -4,
+          8
         ]
       ],
       "chgText": {
-        "ru": "(29.12) Обычный режим: 09:00–16:00 (€38/€22)",
-        "en": "(29.12) Regular hours: 09:00–16:00 (€38/€22)"
+        "ru": "(29.12) Без изменений со вчера",
+        "en": "(29.12) No changes since yesterday"
       },
       "baseNote": {
         "ru": "16 км трасс, прокат и школы. Ориентировочные динамические онлайн-цены.",
         "en": "16 km slopes, rentals & schools. Approximate dynamic online pricing."
       },
       "note": {
-        "ru": "7/7 подъёмников, снег 90/60 см. 16 км трасс, прокат и школы. Ориентировочные динамические онлайн-цены.",
-        "en": "7/7 lifts, snow 90/60 cm. 16 km slopes, rentals & schools. Approximate dynamic online pricing."
+        "ru": "7/7 подъёмников, снег 90/60 см. 16 км трасс, прокат и школы.",
+        "en": "7/7 lifts, snow 90/60 cm. 16 km slopes, rentals & schools."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=%C3%96tscherlifte+Lackenhof",
       "tickets": "https://www.oetscher.at/wintertickets",
@@ -908,8 +908,8 @@
       "longTrip": true,
       "altMin": 1380,
       "altMax": 1808,
-      "open": 6,
-      "lifts": 9,
+      "open": 7,
+      "lifts": 8,
       "snowM": 100,
       "snowV": 70,
       "adult": 42,
@@ -919,52 +919,52 @@
       "status": "open",
       "chg": "ok",
       "wx": {
-        "ru": "☁️ -1…0°C · пасмурно, ~23 км/ч",
-        "en": "☁️ -1…0°C · cloudy, ~23 km/h"
+        "ru": "🌨️ −8…−5°C · ветер ~5 км/ч",
+        "en": "🌨️ −8…−5°C · wind ~5 km/h"
       },
       "wxSlots": [
         [
           "08:00",
           "☁️",
-          -1,
-          27
+          -8,
+          4
         ],
         [
           "10:00",
-          "☁️",
-          -1,
-          24
+          "🌨️",
+          -7,
+          4
         ],
         [
           "12:00",
-          "☁️",
-          0,
-          24
+          "🌨️",
+          -5,
+          5
         ],
         [
           "14:00",
-          "☁️",
-          0,
-          22
+          "🌨️",
+          -6,
+          5
         ],
         [
           "16:00",
-          "⛅",
-          0,
-          19
+          "☁️",
+          -7,
+          4
         ]
       ],
       "chgText": {
-        "ru": "(29.12) Обычный режим: 09:00–16:00 (€42/€24)",
-        "en": "(29.12) Regular hours: 09:00–16:00 (€42/€24)"
+        "ru": "(29.12) Со вчера: лифты: 6 → 7 (+1)",
+        "en": "(29.12) Since yesterday: lifts: 6 → 7 (+1)"
       },
       "baseNote": {
         "ru": "Самый высокий и снежный (до 1808 м): стабильный снег, 09:00–16:00.",
         "en": "Highest & deepest snow (up to 1,808 m): reliable snow, 09:00–16:00."
       },
       "note": {
-        "ru": "6/9 подъёмников, снег 100/70 см. Самый высокий и снежный (до 1808 м): стабильный снег, 09:00–16:00.",
-        "en": "6/9 lifts, snow 100/70 cm. Highest & deepest snow (up to 1,808 m): reliable snow, 09:00–16:00."
+        "ru": "7/8 подъёмников, снег 100/70 см. Самый высокий и снежный (до 1808 м).",
+        "en": "7/8 lifts, snow 100/70 cm. Highest & deepest snow (up to 1,808 m)."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Hochkar+Bergbahnen+G%C3%B6stling",
       "tickets": "https://shop.hochkar.com/hochkar",
@@ -996,47 +996,47 @@
       "ticket": 10,
       "status": "open",
       "wx": {
-        "ru": "⛅ 1…3°C · облачно, ~16 км/ч",
-        "en": "⛅ 1…3°C · partly cloudy, ~16 km/h"
+        "ru": "🌨️ −3…0°C · лёгкий снег",
+        "en": "🌨️ −3…0°C · light snow"
       },
       "wxSlots": [
         [
           "08:00",
-          "⛅",
-          1,
-          21
+          "☁️",
+          -3,
+          11
         ],
         [
           "10:00",
-          "☁️",
-          2,
-          20
+          "🌨️",
+          -2,
+          12
         ],
         [
           "12:00",
-          "⛅",
-          3,
-          21
-        ],
-        [
-          "14:00",
-          "⛅",
-          3,
+          "🌨️",
+          0,
           13
         ],
         [
+          "14:00",
+          "☁️",
+          -1,
+          12
+        ],
+        [
           "16:00",
-          "⛅",
-          2,
-          6
+          "☁️",
+          -2,
+          11
         ]
       ],
       "note": {
-        "ru": "Высокогорная панорамная лыжня (~100 км в общей сети Векселя). Старт от Steyersberger Schwaig, есть прокат. Нужен Loipenticket (~€10).",
-        "en": "High-altitude panoramic trail (~100 km in the Wechsel network). Start at Steyersberger Schwaig, rentals available. Loipenticket (~€10) required."
+        "ru": "Высокогорная панорамная лыжня (~100 км в сети Векселя). Старт от Steyersberger Schwaig.",
+        "en": "High-altitude panoramic trail (~100 km in the Wechsel network)."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Steyersberger+Schwaig+Wechsel",
-      "info": "https://www.wechsel-loipe.at/loipenticket",
+      "info": "https://www.wieneralpen.at/langlaufen",
       "lat": 47.5653,
       "lon": 15.9681
     },
@@ -1062,47 +1062,47 @@
       "ticket": 10,
       "status": "open",
       "wx": {
-        "ru": "⛅ 1…4°C · облачно, ~17 км/ч",
-        "en": "⛅ 1…4°C · partly cloudy, ~17 km/h"
+        "ru": "☁️ −3…0°C · ветер ~12 км/ч",
+        "en": "☁️ −3…0°C · wind ~12 km/h"
       },
       "wxSlots": [
         [
           "08:00",
-          "🌧️",
-          1,
-          23
+          "☁️",
+          -3,
+          10
         ],
         [
           "10:00",
           "☁️",
-          2,
-          21
+          -2,
+          12
         ],
         [
           "12:00",
           "⛅",
-          3,
-          17
+          0,
+          13
         ],
         [
           "14:00",
-          "⛅",
-          4,
-          14
+          "☁️",
+          -1,
+          12
         ],
         [
           "16:00",
-          "⛅",
-          3,
-          8
+          "☁️",
+          -2,
+          10
         ]
       ],
       "note": {
-        "ru": "Удобный старт прямо с перевала (1 290 м) с подключением к сети Wechsel Panoramaloipe. Лёгкие и средние лесные участки.",
-        "en": "Easy access straight from the mountain pass (1,290 m) connecting to the Wechsel Panoramaloipe. Gentle and moderate forest sections."
+        "ru": "Удобный старт прямо с перевала (1 290 м) с подключением к сети Wechsel Panoramaloipe.",
+        "en": "Easy access straight from the mountain pass (1,290 m)."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Feistritzsattel+Parkplatz",
-      "info": "https://www.wechsel-loipe.at/loipenticket",
+      "info": "https://www.wieneralpen.at/langlaufen",
       "lat": 47.5719,
       "lon": 15.8644
     },
@@ -1128,44 +1128,44 @@
       "ticket": 0,
       "status": "check",
       "wx": {
-        "ru": "⛅ 2…4°C · облачно, ~23 км/ч",
-        "en": "⛅ 2…4°C · partly cloudy, ~23 km/h"
+        "ru": "☁️ −2…1°C · облачно",
+        "en": "☁️ −2…1°C · cloudy"
       },
       "wxSlots": [
         [
           "08:00",
-          "🌧️",
-          2,
-          24
+          "☁️",
+          -2,
+          9
         ],
         [
           "10:00",
           "☁️",
-          3,
-          23
+          -1,
+          10
         ],
         [
           "12:00",
           "⛅",
-          4,
-          24
+          1,
+          12
         ],
         [
           "14:00",
-          "⛅",
-          4,
-          23
+          "☁️",
+          0,
+          11
         ],
         [
           "16:00",
-          "⛅",
-          3,
-          20
+          "☁️",
+          -1,
+          9
         ]
       ],
       "note": {
-        "ru": "При хорошем снеге прокладывают классическую лыжню у перевала. Атмосфера высокогорья без толп, прокат лучше брать в Вене.",
-        "en": "Classic tracks set near the pass when snow is sufficient. Quiet alpine atmosphere; best to rent gear in Vienna."
+        "ru": "При хорошем снеге прокладывают классическую лыжню у перевала.",
+        "en": "Classic tracks set near the pass when snow is sufficient."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Preiner+Gscheid",
       "info": "https://www.wieneralpen.at/langlaufen",
@@ -1194,44 +1194,44 @@
       "ticket": 0,
       "status": "check",
       "wx": {
-        "ru": "⛅ 4…7°C · облачно, ~25 км/ч",
-        "en": "⛅ 4…7°C · partly cloudy, ~25 km/h"
+        "ru": "☁️ 0…3°C · облачно",
+        "en": "☁️ 0…3°C · cloudy"
       },
       "wxSlots": [
         [
           "08:00",
           "☁️",
-          4,
-          31
+          0,
+          8
         ],
         [
           "10:00",
           "⛅",
-          5,
-          32
+          1,
+          10
         ],
         [
           "12:00",
           "⛅",
-          6,
-          24
+          3,
+          11
         ],
         [
           "14:00",
-          "⛅",
-          7,
-          21
+          "☁️",
+          2,
+          10
         ],
         [
           "16:00",
-          "⛅",
-          6,
-          15
+          "☁️",
+          1,
+          8
         ]
       ],
       "note": {
-        "ru": "Самое близкое плато (~60 мин). Короткие видовые круги при достаточном натуральном снеге; отличный вариант на 2–3 часа.",
-        "en": "Closest plateau to Vienna (~60 min). Short scenic loops when natural snow allows; ideal for a quick 2–3 hour outing."
+        "ru": "Самое близкое плато (~60 мин). Короткие видовые круги при натуральном снеге.",
+        "en": "Closest plateau to Vienna (~60 min). Short scenic loops when snow allows."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Hohe+Wand+Naturpark",
       "info": "https://www.naturpark-hohewand.at/",
@@ -1260,44 +1260,44 @@
       "ticket": 0,
       "status": "open",
       "wx": {
-        "ru": "⛅ 6…8°C · облачно, ~20 км/ч",
-        "en": "⛅ 6…8°C · partly cloudy, ~20 km/h"
+        "ru": "🌨️ −1…1°C · лёгкий снег",
+        "en": "🌨️ −1…1°C · light snow"
       },
       "wxSlots": [
         [
           "08:00",
-          "🌧️",
-          6,
-          25
+          "☁️",
+          -1,
+          9
         ],
         [
           "10:00",
-          "⛅",
-          6,
-          26
+          "🌨️",
+          0,
+          10
         ],
         [
           "12:00",
-          "⛅",
-          8,
-          21
+          "🌨️",
+          1,
+          12
         ],
         [
           "14:00",
-          "⛅",
-          8,
-          16
+          "☁️",
+          1,
+          11
         ],
         [
           "16:00",
-          "⛅",
-          7,
-          12
+          "☁️",
+          0,
+          9
         ]
       ],
       "note": {
-        "ru": "Пологие кольцевые трассы у подножия Шнееберга — отличный вариант для новичков и прогулки с детьми. Вход свободный.",
-        "en": "Gentle valley loops at the foot of Mt. Schneeberg — great for beginners and families with kids. Free entry."
+        "ru": "Пологие кольцевые трассы у подножия Шнееберга. Вход свободный.",
+        "en": "Gentle valley loops at the foot of Mt. Schneeberg. Free entry."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Puchberg+am+Schneeberg+Langlaufloipe",
       "info": "https://www.puchberg.at/langlaufen",
@@ -1326,47 +1326,47 @@
       "ticket": 10,
       "status": "open",
       "wx": {
-        "ru": "⛅ 3…6°C · облачно, ~7 км/ч",
-        "en": "⛅ 3…6°C · partly cloudy, ~7 km/h"
+        "ru": "🌨️ −2…0°C · лёгкий снег",
+        "en": "🌨️ −2…0°C · light snow"
       },
       "wxSlots": [
         [
           "08:00",
-          "⛅",
-          3,
-          6
+          "☁️",
+          -2,
+          11
         ],
         [
           "10:00",
-          "⛅",
-          4,
-          10
+          "🌨️",
+          -1,
+          12
         ],
         [
           "12:00",
-          "⛅",
-          6,
-          10
+          "🌨️",
+          0,
+          13
         ],
         [
           "14:00",
-          "⛅",
-          6,
-          6
+          "☁️",
+          0,
+          12
         ],
         [
           "16:00",
-          "⛅",
-          4,
-          4
+          "☁️",
+          -2,
+          10
         ]
       ],
       "note": {
-        "ru": "Подключение к сети Векселя с лесными участками. Удобно совместить беговые лыжи с горнолыжным днём для семьи.",
-        "en": "Connects into the Wechsel trail network through forest. Easy to combine with a downhill ski day for the family."
+        "ru": "Подключение к сети Векселя с лесными участками.",
+        "en": "Connects into the Wechsel trail network through forest."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=M%C3%B6nichkirchen+Langlaufloipe",
-      "info": "https://www.wechsel-loipe.at/loipenticket",
+      "info": "https://www.wieneralpen.at/langlaufen",
       "lat": 47.5303,
       "lon": 16.0342
     },
@@ -1392,44 +1392,44 @@
       "ticket": 10,
       "status": "open",
       "wx": {
-        "ru": "⛅ 4…7°C · облачно, ~9 км/ч",
-        "en": "⛅ 4…7°C · partly cloudy, ~9 km/h"
+        "ru": "🌨️ −2…0°C · лёгкий снег",
+        "en": "🌨️ −2…0°C · light snow"
       },
       "wxSlots": [
         [
           "08:00",
-          "⛅",
-          4,
-          7
+          "☁️",
+          -2,
+          10
         ],
         [
           "10:00",
-          "☁️",
-          5,
-          9
+          "🌨️",
+          -1,
+          11
         ],
         [
           "12:00",
-          "⛅",
-          7,
-          14
+          "🌨️",
+          0,
+          12
         ],
         [
           "14:00",
-          "⛅",
-          7,
+          "☁️",
+          0,
           11
         ],
         [
           "16:00",
-          "⛅",
-          5,
-          5
+          "☁️",
+          -1,
+          10
         ]
       ],
       "note": {
-        "ru": "Учебная лыжня рядом с Wexl Arena и выход к панорамной сети выше. Удобный прокат снаряжения прямо на месте.",
-        "en": "Training loop next to Wexl Arena with access to the higher panoramic network. Convenient on-site gear rental."
+        "ru": "Учебная лыжня рядом с Wexl Arena и выход к панорамной сети выше.",
+        "en": "Training loop next to Wexl Arena with access to the higher network."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Wexl+Trails+St.+Corona+am+Wechsel",
       "info": "https://wexlarena.axess.shop/",
@@ -1458,44 +1458,44 @@
       "ticket": 9,
       "status": "open",
       "wx": {
-        "ru": "☁️ 5…8°C · пасмурно, ~12 км/ч",
-        "en": "☁️ 5…8°C · cloudy, ~12 km/h"
+        "ru": "🌨️ −3…0°C · снег",
+        "en": "🌨️ −3…0°C · snow"
       },
       "wxSlots": [
         [
           "08:00",
-          "🌧️",
-          5,
-          13
+          "☁️",
+          -3,
+          8
         ],
         [
           "10:00",
-          "☁️",
-          6,
-          13
+          "🌨️",
+          -1,
+          9
         ],
         [
           "12:00",
-          "☁️",
-          7,
-          13
+          "🌨️",
+          0,
+          10
         ],
         [
           "14:00",
-          "⛅",
-          8,
-          11
+          "☁️",
+          -1,
+          9
         ],
         [
           "16:00",
           "☁️",
-          6,
-          10
+          -2,
+          8
         ]
       ],
       "note": {
-        "ru": "Один из главных центров беговых лыж Нижней Австрии (~80 км в сети). Есть освещённый вечерний круг и прокат.",
-        "en": "One of Lower Austria's premier cross-country hubs (~80 km network). Features a lit evening loop and on-site rentals."
+        "ru": "Один из главных центров беговых лыж Нижней Австрии (~80 км в сети).",
+        "en": "One of Lower Austria's premier cross-country hubs (~80 km network)."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Nordisches+Zentrum+St.+Aegyd+am+Neuwalde",
       "info": "https://www.staegyd.at/langlaufen",
@@ -1524,44 +1524,44 @@
       "ticket": 8,
       "status": "open",
       "wx": {
-        "ru": "☁️ 2…4°C · пасмурно, ~22 км/ч",
-        "en": "☁️ 2…4°C · cloudy, ~22 km/h"
+        "ru": "🌨️ −3…0°C · лёгкий снег",
+        "en": "🌨️ −3…0°C · light snow"
       },
       "wxSlots": [
         [
           "08:00",
-          "🌧️",
-          2,
-          24
+          "☁️",
+          -3,
+          8
         ],
         [
           "10:00",
-          "☁️",
-          2,
-          22
+          "🌨️",
+          -1,
+          9
         ],
         [
           "12:00",
-          "☁️",
-          3,
-          22
+          "🌨️",
+          0,
+          11
         ],
         [
           "14:00",
-          "⛅",
-          4,
-          22
+          "☁️",
+          -1,
+          10
         ],
         [
           "16:00",
           "☁️",
-          3,
-          19
+          -2,
+          9
         ]
       ],
       "note": {
-        "ru": "Живописные петли вдоль горных лугов и лесов (~25 км). Хорошо держит снег благодаря высоте; рядом горнолыжка.",
-        "en": "Scenic loops across mountain meadows and forests (~25 km). Reliable snow thanks to elevation; right next to the ski area."
+        "ru": "Живописные петли вдоль горных лугов и лесов (~25 км).",
+        "en": "Scenic loops across mountain meadows and forests (~25 km)."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Joachimsberg+Langlaufloipe+Annaberg",
       "info": "https://www.annaberg.info/langlaufen",
@@ -1590,44 +1590,44 @@
       "ticket": 8,
       "status": "open",
       "wx": {
-        "ru": "☁️ 3…5°C · пасмурно, ~9 км/ч",
-        "en": "☁️ 3…5°C · cloudy, ~9 km/h"
+        "ru": "🌨️ −4…0°C · снег",
+        "en": "🌨️ −4…0°C · snow"
       },
       "wxSlots": [
         [
           "08:00",
-          "🌧️",
-          3,
-          14
+          "☁️",
+          -4,
+          9
         ],
         [
           "10:00",
-          "☁️",
-          4,
-          8
+          "🌨️",
+          -2,
+          11
         ],
         [
           "12:00",
-          "☁️",
-          5,
-          8
+          "🌨️",
+          0,
+          12
         ],
         [
           "14:00",
-          "⛅",
-          5,
-          10
+          "🌨️",
+          -1,
+          11
         ],
         [
           "16:00",
           "☁️",
-          4,
-          4
+          -3,
+          9
         ]
       ],
       "note": {
-        "ru": "Красивая сеть (~30 км) вокруг Мариацелля, озера Эрлауфзее и Миттербаха с видами на базилику и горы.",
-        "en": "Scenic trail network (~30 km) around Mariazell, Lake Erlaufsee and Mitterbach with views of the basilica and peaks."
+        "ru": "Красивая сеть (~30 км) вокруг Мариацелля, озера Эрлауфзее и Миттербаха.",
+        "en": "Scenic trail network (~30 km) around Mariazell and Lake Erlaufsee."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Erlaufsee+Mitterbach+Langlaufloipe",
       "info": "https://www.mariazellerland-blog.at/",
@@ -1657,44 +1657,44 @@
       "ticket": 10,
       "status": "open",
       "wx": {
-        "ru": "☁️ 4…5°C · пасмурно, ~4 км/ч",
-        "en": "☁️ 4…5°C · cloudy, ~4 km/h"
+        "ru": "🌨️ −6…−2°C · снег",
+        "en": "🌨️ −6…−2°C · snow"
       },
       "wxSlots": [
         [
           "08:00",
-          "🌧️",
-          4,
-          3
+          "☁️",
+          -6,
+          5
         ],
         [
           "10:00",
-          "☁️",
-          4,
+          "🌨️",
+          -4,
           6
         ],
         [
           "12:00",
-          "☁️",
-          5,
-          2
+          "🌨️",
+          -2,
+          7
         ],
         [
           "14:00",
-          "☁️",
-          5,
-          2
+          "🌨️",
+          -3,
+          6
         ],
         [
           "16:00",
           "☁️",
-          4,
-          6
+          -5,
+          5
         ]
       ],
       "note": {
-        "ru": "Знаменитое снежное плато между Гёстлингом и Хохкаром (~25 км). Очень стабильный натуральный снег, есть освещённый круг.",
-        "en": "Famous high plateau between Göstling and Hochkar (~25 km). Very reliable natural snow plus a lit evening loop."
+        "ru": "Знаменитое снежное плато между Гёстлингом и Хохкаром (~25 км).",
+        "en": "Famous high plateau between Göstling and Hochkar (~25 km)."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Langlaufzentrum+Hochreit+G%C3%B6stling",
       "info": "https://www.goestling-hochkar.at/langlaufen",
@@ -1724,44 +1724,44 @@
       "ticket": 9,
       "status": "open",
       "wx": {
-        "ru": "☁️ 2…4°C · пасмурно, ~20 км/ч",
-        "en": "☁️ 2…4°C · cloudy, ~20 km/h"
+        "ru": "🌨️ −5…−1°C · лёгкий снег",
+        "en": "🌨️ −5…−1°C · light snow"
       },
       "wxSlots": [
         [
           "08:00",
-          "🌧️",
-          2,
-          23
+          "☁️",
+          -5,
+          8
         ],
         [
           "10:00",
-          "☁️",
-          2,
-          21
+          "🌨️",
+          -3,
+          9
         ],
         [
           "12:00",
-          "☁️",
-          3,
-          21
+          "🌨️",
+          -1,
+          10
         ],
         [
           "14:00",
-          "☁️",
-          4,
-          20
+          "🌨️",
+          -2,
+          9
         ],
         [
           "16:00",
           "☁️",
-          3,
-          17
+          -4,
+          8
         ]
       ],
       "note": {
-        "ru": "Ухоженные петли у подножия горы Эчер (~20 км). Тихо и живописно, есть прокат и лыжные школы.",
-        "en": "Well-groomed loops at the foot of Mt. Ötscher (~20 km). Quiet and scenic with rentals and ski schools."
+        "ru": "Ухоженные петли у подножия горы Эчер (~20 км).",
+        "en": "Well-groomed loops at the foot of Mt. Ötscher (~20 km)."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Lackenhof+am+%C3%96tscher+Langlaufloipe",
       "info": "https://www.oetscher.at/langlaufen",
@@ -1794,9 +1794,10 @@
         "eve": 16,
         "day": 25
       },
-      "shortText": {
-        "ru": "3 ч ~€30",
-        "en": "3h ~€30"
+      "smallPrices": {
+        "h3": 0,
+        "eve": 0,
+        "day": 0
       },
       "sauna": {
         "ru": "+€15",
@@ -1805,39 +1806,39 @@
       "status": "open",
       "chg": "",
       "wx": {
-        "ru": "☁️ 8…10°C · пасмурно, ~16 км/ч",
-        "en": "☁️ 8…10°C · cloudy, ~16 km/h"
+        "ru": "☁️ 0…3°C · облачно",
+        "en": "☁️ 0…3°C · cloudy"
       },
       "wxSlots": [
         [
           "08:00",
           "☁️",
-          8,
-          13
+          0,
+          11
         ],
         [
           "10:00",
-          "☁️",
-          8,
-          15
+          "⛅",
+          1,
+          12
         ],
         [
           "12:00",
-          "☁️",
-          9,
-          16
+          "⛅",
+          3,
+          13
         ],
         [
           "14:00",
-          "⛅",
-          10,
-          18
+          "☁️",
+          2,
+          12
         ],
         [
           "16:00",
           "☁️",
-          9,
-          16
+          1,
+          10
         ]
       ],
       "chgText": {
@@ -1845,8 +1846,8 @@
         "en": "(29.12) Regular hours"
       },
       "note": {
-        "ru": "Крупнейший городской термальный комплекс Европы (метро U1 Oberlaa). Горки, большая детская зона; дети от ~€20.",
-        "en": "Largest urban thermal spa in Europe (U1 Oberlaa). Slides, large kids zone; children from ~€20."
+        "ru": "Крупнейший городской термальный комплекс Европы (U1 Oberlaa).",
+        "en": "Largest urban thermal spa in Europe (U1 Oberlaa)."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Therme+Wien+Oberlaa",
       "info": "https://www.thermewien.at/",
@@ -1877,9 +1878,10 @@
         "eve": 12,
         "day": 17
       },
-      "shortText": {
-        "ru": "3 ч €21–25",
-        "en": "3h €21–25"
+      "smallPrices": {
+        "h3": 0,
+        "eve": 0,
+        "day": 0
       },
       "sauna": {
         "ru": "+€13.50",
@@ -1888,38 +1890,38 @@
       "status": "open",
       "chg": "",
       "wx": {
-        "ru": "⛅ 8…10°C · облачно, ~13 км/ч",
-        "en": "⛅ 8…10°C · partly cloudy, ~13 km/h"
+        "ru": "☁️ 0…3°C · облачно",
+        "en": "☁️ 0…3°C · cloudy"
       },
       "wxSlots": [
         [
           "08:00",
-          "⛅",
-          8,
-          14
+          "☁️",
+          0,
+          10
         ],
         [
           "10:00",
           "⛅",
-          9,
-          16
+          1,
+          11
         ],
         [
           "12:00",
-          "☁️",
-          10,
-          15
+          "⛅",
+          3,
+          12
         ],
         [
           "14:00",
           "☁️",
-          10,
-          12
+          2,
+          11
         ],
         [
           "16:00",
-          "⛅",
-          9,
+          "☁️",
+          1,
           9
         ]
       ],
@@ -1928,8 +1930,8 @@
         "en": "(29.12) Regular hours"
       },
       "note": {
-        "ru": "Исторический комплекс с серными термальными водами, бесплатная парковка. День €26,50–31,50.",
-        "en": "Historic sulfur thermal baths with free parking. Day pass €26.50–31.50."
+        "ru": "Исторический комплекс с серными термальными водами, бесплатная парковка.",
+        "en": "Historic sulfur thermal baths with free parking."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=R%C3%B6mertherme+Baden+bei+Wien",
       "info": "https://www.roemertherme.at/",
@@ -1960,9 +1962,10 @@
         "eve": 0,
         "day": 0
       },
-      "shortText": {
-        "ru": "с 16:00 ~€37",
-        "en": "from 16:00 ~€37"
+      "smallPrices": {
+        "h3": 0,
+        "eve": 0,
+        "day": 0
       },
       "sauna": {
         "ru": "включ.",
@@ -1971,39 +1974,39 @@
       "status": "open",
       "chg": "",
       "wx": {
-        "ru": "⛅ 7…10°C · облачно, ~9 км/ч",
-        "en": "⛅ 7…10°C · partly cloudy, ~9 km/h"
+        "ru": "☁️ 0…2°C · облачно",
+        "en": "☁️ 0…2°C · cloudy"
       },
       "wxSlots": [
         [
           "08:00",
-          "⛅",
-          7,
-          6
+          "☁️",
+          0,
+          10
         ],
         [
           "10:00",
           "⛅",
-          9,
-          13
+          1,
+          11
         ],
         [
           "12:00",
           "⛅",
-          10,
+          2,
           12
         ],
         [
           "14:00",
           "☁️",
-          10,
-          9
+          2,
+          11
         ],
         [
           "16:00",
           "☁️",
-          8,
-          6
+          0,
+          9
         ]
       ],
       "chgText": {
@@ -2011,8 +2014,8 @@
         "en": ""
       },
       "note": {
-        "ru": "8 термальных бассейнов и 9 саун в азиатском минималистичном стиле. Полная тишина, строго 16+.",
-        "en": "8 thermal pools and 9 saunas in minimalist Asian style. Quiet retreat, strictly 16+."
+        "ru": "8 термальных бассейнов и 9 саун в азиатском стиле. Строго 16+.",
+        "en": "8 thermal pools and 9 saunas in Asian style. Strictly 16+."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Linsberg+Asia+Therme+Bad+Erlach",
       "info": "https://www.linsbergasia.at/",
@@ -2043,9 +2046,10 @@
         "eve": 15,
         "day": 25
       },
-      "shortText": {
-        "ru": "с 17:00 ~€24,5",
-        "en": "from 17:00 ~€24.5"
+      "smallPrices": {
+        "h3": 0,
+        "eve": 0,
+        "day": 0
       },
       "sauna": {
         "ru": "+€16.50",
@@ -2054,39 +2058,39 @@
       "status": "open",
       "chg": "",
       "wx": {
-        "ru": "☁️ 7…10°C · пасмурно, ~10 км/ч",
-        "en": "☁️ 7…10°C · cloudy, ~10 km/h"
+        "ru": "⛅ 0…3°C · ветрено",
+        "en": "⛅ 0…3°C · breezy"
       },
       "wxSlots": [
         [
           "08:00",
           "☁️",
-          7,
-          5
+          0,
+          14
         ],
         [
           "10:00",
-          "☁️",
-          8,
-          11
+          "⛅",
+          1,
+          16
         ],
         [
           "12:00",
-          "☁️",
-          10,
-          14
+          "⛅",
+          3,
+          17
         ],
         [
           "14:00",
           "☁️",
-          10,
-          14
+          2,
+          15
         ],
         [
           "16:00",
           "☁️",
-          9,
-          8
+          1,
+          13
         ]
       ],
       "chgText": {
@@ -2094,8 +2098,8 @@
         "en": ""
       },
       "note": {
-        "ru": "6 крытых и 4 открытых бассейна, детская зона, сауны, озеро и нацпарк Seewinkel рядом.",
-        "en": "6 indoor & 4 outdoor pools, kids area, saunas, lake and Seewinkel National Park nearby."
+        "ru": "6 крытых и 4 открытых бассейна, детская зона, нацпарк Seewinkel рядом.",
+        "en": "6 indoor & 4 outdoor pools, kids area, Seewinkel National Park nearby."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=St.+Martins+Therme+Lodge+Frauenkirchen",
       "info": "https://www.stmartins.at/",
@@ -2126,9 +2130,10 @@
         "eve": 18,
         "day": 28
       },
-      "shortText": {
-        "ru": "3 ч ~€29,80",
-        "en": "3h ~€29.80"
+      "smallPrices": {
+        "h3": 0,
+        "eve": 0,
+        "day": 0
       },
       "sauna": {
         "ru": "от €14+",
@@ -2137,39 +2142,39 @@
       "status": "open",
       "chg": "",
       "wx": {
-        "ru": "☁️ 6…8°C · пасмурно, ~11 км/ч",
-        "en": "☁️ 6…8°C · cloudy, ~11 km/h"
+        "ru": "☁️ −1…2°C · облачно",
+        "en": "☁️ −1…2°C · cloudy"
       },
       "wxSlots": [
         [
           "08:00",
           "☁️",
-          6,
+          -1,
           10
         ],
         [
           "10:00",
           "☁️",
-          7,
-          13
+          0,
+          11
         ],
         [
           "12:00",
-          "☁️",
-          8,
+          "⛅",
+          2,
           12
         ],
         [
           "14:00",
-          "🌧️",
-          8,
-          8
+          "☁️",
+          1,
+          11
         ],
         [
           "16:00",
           "☁️",
-          8,
-          12
+          0,
+          9
         ]
       ],
       "chgText": {
@@ -2177,8 +2182,8 @@
         "en": ""
       },
       "note": {
-        "ru": "Солёный и термальные бассейны, водная горка 90 м, сауны (14+) и отдельный тихий премиум Silent Spa (16+).",
-        "en": "Brine & thermal pools, 90 m slide, saunas (14+) plus separate Silent Spa (16+)."
+        "ru": "Солёный и термальные бассейны, водная горка 90 м, отдельный Silent Spa (16+).",
+        "en": "Brine & thermal pools, 90 m slide, separate Silent Spa (16+)."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Therme+Laa+an+der+Thaya",
       "info": "https://www.therme-laa.at/",
@@ -2209,9 +2214,10 @@
         "eve": 0,
         "day": 0
       },
-      "shortText": {
-        "ru": "с 17:00 ~€27",
-        "en": "from 17:00 ~€27"
+      "smallPrices": {
+        "h3": 0,
+        "eve": 0,
+        "day": 0
       },
       "sauna": {
         "ru": "включ.",
@@ -2220,39 +2226,39 @@
       "status": "open",
       "chg": "",
       "wx": {
-        "ru": "☁️ 6…8°C · пасмурно, ~10 км/ч",
-        "en": "☁️ 6…8°C · cloudy, ~10 km/h"
+        "ru": "☁️ −1…2°C · облачно",
+        "en": "☁️ −1…2°C · cloudy"
       },
       "wxSlots": [
         [
           "08:00",
           "☁️",
-          6,
-          7
+          -1,
+          9
         ],
         [
           "10:00",
           "⛅",
-          7,
-          13
+          0,
+          10
         ],
         [
           "12:00",
-          "☁️",
-          8,
+          "⛅",
+          2,
           11
         ],
         [
           "14:00",
           "☁️",
-          8,
-          11
+          1,
+          10
         ],
         [
           "16:00",
           "☁️",
-          8,
-          6
+          0,
+          8
         ]
       ],
       "chgText": {
@@ -2260,8 +2266,8 @@
         "en": ""
       },
       "note": {
-        "ru": "Камерный винный SPA-центр при отеле в регионе Вайнфиртель. DaySPA ~€50, LateSPA ~€27.",
-        "en": "Boutique wine SPA hotel in Weinviertel. DaySPA ~€50, LateSPA ~€27."
+        "ru": "Камерный винный SPA-центр при отеле в регионе Вайнфиртель.",
+        "en": "Boutique wine SPA hotel in Weinviertel."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Althof+Retz+VinoSPA",
       "info": "https://www.althof.at/",
@@ -2292,9 +2298,10 @@
         "eve": 15,
         "day": 21
       },
-      "shortText": {
-        "ru": "тариф от €25",
-        "en": "from ~€25"
+      "smallPrices": {
+        "h3": 0,
+        "eve": 0,
+        "day": 0
       },
       "sauna": {
         "ru": "доп.",
@@ -2303,39 +2310,39 @@
       "status": "open",
       "chg": "",
       "wx": {
-        "ru": "⛅ 5…11°C · облачно, ~3 км/ч",
-        "en": "⛅ 5…11°C · partly cloudy, ~3 km/h"
+        "ru": "☁️ −1…2°C · облачно",
+        "en": "☁️ −1…2°C · cloudy"
       },
       "wxSlots": [
         [
           "08:00",
           "☁️",
-          5,
-          4
+          -1,
+          8
         ],
         [
           "10:00",
           "⛅",
-          6,
-          1
+          0,
+          9
         ],
         [
           "12:00",
           "⛅",
-          10,
-          2
+          2,
+          10
         ],
         [
           "14:00",
-          "☀️",
-          11,
-          6
+          "☁️",
+          1,
+          9
         ],
         [
           "16:00",
-          "⛅",
-          8,
-          3
+          "☁️",
+          0,
+          8
         ]
       ],
       "chgText": {
@@ -2343,7 +2350,7 @@
         "en": ""
       },
       "note": {
-        "ru": "Большой водный термальный комплекс в Бад-Вальтерсдорфе, ориентированный на семьи с детьми.",
+        "ru": "Большой водный термальный комплекс в Бад-Вальтерсдорфе для семей.",
         "en": "Large family-focused thermal waterpark in Bad Waltersdorf."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=H2O+Hotel-Therme-Resort+Bad+Waltersdorf",
@@ -2375,9 +2382,10 @@
         "eve": 18,
         "day": 26
       },
-      "shortText": {
-        "ru": "от ~€35–45",
-        "en": "from ~€35–45"
+      "smallPrices": {
+        "h3": 0,
+        "eve": 0,
+        "day": 0
       },
       "sauna": {
         "ru": "доп.",
@@ -2386,39 +2394,39 @@
       "status": "open",
       "chg": "",
       "wx": {
-        "ru": "☁️ 4…9°C · пасмурно, ~4 км/ч",
-        "en": "☁️ 4…9°C · cloudy, ~4 km/h"
+        "ru": "☁️ −1…2°C · облачно",
+        "en": "☁️ −1…2°C · cloudy"
       },
       "wxSlots": [
         [
           "08:00",
           "☁️",
-          4,
-          2
+          -1,
+          9
         ],
         [
           "10:00",
-          "☁️",
-          6,
-          4
+          "⛅",
+          0,
+          10
         ],
         [
           "12:00",
-          "☁️",
-          8,
-          4
+          "⛅",
+          2,
+          11
         ],
         [
           "14:00",
-          "⛅",
-          9,
-          5
+          "☁️",
+          1,
+          10
         ],
         [
           "16:00",
-          "⛅",
-          7,
-          3
+          "☁️",
+          0,
+          8
         ]
       ],
       "chgText": {
@@ -2458,9 +2466,10 @@
         "eve": 30,
         "day": 38
       },
-      "shortText": {
-        "ru": "с 17:00 ~€48,9",
-        "en": "from 17:00 ~€48.9"
+      "smallPrices": {
+        "h3": 0,
+        "eve": 0,
+        "day": 0
       },
       "sauna": {
         "ru": "включ.",
@@ -2509,8 +2518,8 @@
         "en": ""
       },
       "note": {
-        "ru": "Знаменитый архитектурный комплекс Хундертвассера и горячее озеро Vulkania (37°C). Выходные ~€71.",
-        "en": "Iconic Hundertwasser thermal resort with Vulkania hot spring lake (37°C). Weekends ~€71."
+        "ru": "Знаменитый комплекс Хундертвассера и горячее озеро Vulkania (37°C).",
+        "en": "Iconic Hundertwasser thermal resort with Vulkania hot spring lake (37°C)."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Rogner+Bad+Blumau",
       "info": "https://www.blumau.com/",
@@ -2605,7 +2614,8 @@
         {
           "title": "Asterix und das Königreich Nubien",
           "genres": [
-            "animation"
+            "animation",
+            "family"
           ],
           "kids": true,
           "age": "0+",
@@ -2625,46 +2635,6 @@
               "hall": {
                 "ru": "Зал 13",
                 "en": "Hall 13"
-              }
-            }
-          ]
-        },
-        {
-          "title": "Der Kater mit Hut",
-          "genres": [
-            "animation",
-            "comedy",
-            "adventure"
-          ],
-          "kids": true,
-          "age": "0+",
-          "duration": "1:55",
-          "showtimes": [
-            {
-              "time": "15:15",
-              "format": "2D",
-              "hall": {
-                "ru": "Зал 6",
-                "en": "Hall 6"
-              }
-            }
-          ]
-        },
-        {
-          "title": "Rafadan Tayfa: Gordion",
-          "genres": [
-            "animation"
-          ],
-          "kids": true,
-          "age": "6+",
-          "duration": "1:30",
-          "showtimes": [
-            {
-              "time": "15:15",
-              "format": "2D OmU",
-              "hall": {
-                "ru": "Зал 5",
-                "en": "Hall 5"
               }
             }
           ]
@@ -2705,6 +2675,35 @@
               }
             }
           ]
+        },
+        {
+          "title": "Dune: Messiah (Preview)",
+          "genres": [
+            "scifi",
+            "adventure",
+            "action"
+          ],
+          "kids": false,
+          "age": "12+",
+          "duration": "2:35",
+          "showtimes": [
+            {
+              "time": "17:15",
+              "format": "3D",
+              "hall": {
+                "ru": "Dolby Atmos",
+                "en": "Dolby Atmos"
+              }
+            },
+            {
+              "time": "20:00",
+              "format": "3D OV",
+              "hall": {
+                "ru": "Зал 1",
+                "en": "Hall 1"
+              }
+            }
+          ]
         }
       ]
     },
@@ -2740,16 +2739,16 @@
               "time": "13:45",
               "format": "2D",
               "hall": {
-                "ru": "",
-                "en": ""
+                "ru": "Зал 3",
+                "en": "Hall 3"
               }
             },
             {
               "time": "15:30",
               "format": "2D",
               "hall": {
-                "ru": "",
-                "en": ""
+                "ru": "Зал 3",
+                "en": "Hall 3"
               }
             }
           ]
@@ -2769,16 +2768,16 @@
               "time": "14:00",
               "format": "2D",
               "hall": {
-                "ru": "",
-                "en": ""
+                "ru": "Зал 5",
+                "en": "Hall 5"
               }
             },
             {
               "time": "16:00",
               "format": "3D",
               "hall": {
-                "ru": "",
-                "en": ""
+                "ru": "Зал 5",
+                "en": "Hall 5"
               }
             }
           ]
@@ -2798,24 +2797,16 @@
               "time": "15:15",
               "format": "3D",
               "hall": {
-                "ru": "",
-                "en": ""
-              }
-            },
-            {
-              "time": "17:30",
-              "format": "3D",
-              "hall": {
-                "ru": "",
-                "en": ""
+                "ru": "Зал 1",
+                "en": "Hall 1"
               }
             },
             {
               "time": "20:15",
               "format": "3D OV",
               "hall": {
-                "ru": "",
-                "en": ""
+                "ru": "Зал 1",
+                "en": "Hall 1"
               }
             }
           ]
@@ -2854,45 +2845,37 @@
               "time": "14:30",
               "format": "2D OV",
               "hall": {
-                "ru": "",
-                "en": ""
-              }
-            },
-            {
-              "time": "16:30",
-              "format": "2D OV",
-              "hall": {
-                "ru": "",
-                "en": ""
+                "ru": "Зал 2",
+                "en": "Hall 2"
               }
             }
           ]
         },
         {
-          "title": "Jumanji: Open World (OV)",
+          "title": "Dune: Messiah (OV)",
           "genres": [
-            "comedy",
-            "action",
-            "adventure"
+            "scifi",
+            "adventure",
+            "action"
           ],
           "kids": false,
-          "age": "10+",
-          "duration": "2:02",
+          "age": "12+",
+          "duration": "2:35",
           "showtimes": [
             {
-              "time": "15:00",
+              "time": "17:45",
               "format": "2D OV",
               "hall": {
-                "ru": "",
-                "en": ""
+                "ru": "Зал 1",
+                "en": "Hall 1"
               }
             },
             {
-              "time": "18:00",
+              "time": "20:45",
               "format": "3D OV",
               "hall": {
-                "ru": "",
-                "en": ""
+                "ru": "Зал 1",
+                "en": "Hall 1"
               }
             }
           ]
@@ -2930,8 +2913,8 @@
               "time": "14:00",
               "format": "2D OV",
               "hall": {
-                "ru": "",
-                "en": ""
+                "ru": "Зал 1",
+                "en": "Hall 1"
               }
             }
           ]
@@ -2951,8 +2934,29 @@
               "time": "16:15",
               "format": "2D OmU",
               "hall": {
-                "ru": "",
-                "en": ""
+                "ru": "Зал 2",
+                "en": "Hall 2"
+              }
+            }
+          ]
+        },
+        {
+          "title": "The Odyssey (OV)",
+          "genres": [
+            "action",
+            "adventure",
+            "drama"
+          ],
+          "kids": false,
+          "age": "12+",
+          "duration": "2:28",
+          "showtimes": [
+            {
+              "time": "18:30",
+              "format": "2D OV",
+              "hall": {
+                "ru": "Зал 1",
+                "en": "Hall 1"
               }
             }
           ]
@@ -2991,8 +2995,8 @@
               "time": "14:15",
               "format": "2D",
               "hall": {
-                "ru": "",
-                "en": ""
+                "ru": "Зал 1",
+                "en": "Hall 1"
               }
             }
           ]
@@ -3012,16 +3016,16 @@
               "time": "14:45",
               "format": "2D",
               "hall": {
-                "ru": "",
-                "en": ""
+                "ru": "Зал 2",
+                "en": "Hall 2"
               }
             },
             {
               "time": "16:30",
               "format": "3D",
               "hall": {
-                "ru": "",
-                "en": ""
+                "ru": "Зал 2",
+                "en": "Hall 2"
               }
             }
           ]
@@ -3041,16 +3045,8 @@
               "time": "15:30",
               "format": "3D",
               "hall": {
-                "ru": "",
-                "en": ""
-              }
-            },
-            {
-              "time": "18:30",
-              "format": "3D",
-              "hall": {
-                "ru": "",
-                "en": ""
+                "ru": "Зал 1",
+                "en": "Hall 1"
               }
             }
           ]
