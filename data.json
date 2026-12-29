@@ -1,11 +1,11 @@
 {
   "meta": {
-    "version": "v5.4",
+    "version": "v5.5",
     "updatedAt": {
-      "ru": "вторник, 29 декабря 2026, 12:17 CET",
-      "en": "Tuesday, December 29, 2026, 12:17 CET"
+      "ru": "вторник, 29 декабря 2026, 12:33 CET",
+      "en": "Tuesday, December 29, 2026, 12:33 CET"
     },
-    "updatedIso": "2026-12-29 12:17 CET"
+    "updatedIso": "2026-12-29 12:33 CET"
   },
   "dl": [
     {
@@ -388,7 +388,7 @@
       "drive": 70,
       "altMin": 840,
       "altMax": 1210,
-      "open": 0,
+      "open": 1,
       "lifts": 3,
       "snowM": 30,
       "snowV": 30,
@@ -396,7 +396,7 @@
       "child": 26.5,
       "small": 0,
       "walkup": 95.5,
-      "status": "weekend",
+      "status": "open",
       "chg": "ok",
       "wx": {
         "ru": "⛅ 5…8°C · облачно, ~21 км/ч",
@@ -443,8 +443,8 @@
         "en": "Combo ticket: €34.50 adult, €26.50 child; under 6 free."
       },
       "note": {
-        "ru": "0/3 подъёмников, снег 30/30 см. Комбинированный билет: €34,50 взр., €26,50 реб.; до 6 лет бесплатно.",
-        "en": "0/3 lifts, snow 30/30 cm. Combo ticket: €34.50 adult, €26.50 child; under 6 free."
+        "ru": "1/3 подъёмников, снег 30/30 см. Комбинированный билет: €34,50 взр., €26,50 реб.; до 6 лет бесплатно.",
+        "en": "1/3 lifts, snow 30/30 cm. Combo ticket: €34.50 adult, €26.50 child; under 6 free."
       },
       "maps": "https://www.google.com/maps/dir/?api=1&destination=Schneeberg+Sesselbahn+Puchberg",
       "tickets": "https://www.schneebergsesselbahn.at/preise-im-sommer",
