@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.18).
+Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.19).
 - 3-source tiered fetching with freshest-date selection:
   1) Official resort site (urllib -> Playwright fallback)
   2) bergfex.at (Playwright fallback)
@@ -384,14 +384,23 @@ def main():
     ru_date = f"{RU_WEEKDAYS[now.weekday()]}, {now.day} {RU_MONTHS[now.month]} {now.year}, {time_str}"
     en_date = f"{now.strftime('%A, %B')} {now.day}, {now.year}, {time_str}"
 
-    print(f"Updater v5.18 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
+    print(f"Updater v5.19 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
 
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    data["meta"]["version"] = "v5.18"
+    data["meta"]["version"] = "v5.19"
     data["meta"]["updatedIso"] = f"{today_iso} {time_str}"
     data["meta"]["updatedAt"] = {"ru": ru_date, "en": en_date}
+
+    # Strip any legacy trailing " [source, date]" or " [date]" from existing chgText entries
+    for _sec in ("dl", "xc"):
+        for _r in data.get(_sec, []):
+            _ct = _r.get("chgText")
+            if isinstance(_ct, dict):
+                for _lang in ("ru", "en"):
+                    if _lang in _ct and isinstance(_ct[_lang], str):
+                        _ct[_lang] = re.sub(r"\s*\[[^\]]*\]\s*$", "", _ct[_lang])
 
     for section in ("dl", "xc", "spa"):
         for r in data.get(section, []):
