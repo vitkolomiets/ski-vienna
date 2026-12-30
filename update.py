@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.12).
+Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.13).
 - No bergfex.com (fast ~35-60s runtime, no Cloudflare 403 / 429).
 - Compares yesterday's snow/lifts against today's fresh values and writes an
   explicit green/red diff line into chgText & chg ("ok"/"bad").
@@ -33,15 +33,33 @@ OFFICIAL_URLS_DL = {
     "corona": "https://www.wexlarena.at/de/service-infos/service/wetterwebcam",
     "moenich": "https://www.erlebnisalm.com/liftstatus-schneehoehen",
     "stuhleck": "https://www.stuhleck.at/de/skiregion/aktuell/pisten-and-schneebericht",
+    "zauberberg": "https://www.semmering.com/en/winter/lifts-slopes",
     "annaberg": "https://www.annaberg.info/schneebericht",
-    "puchberg": "https://www.schneebergsesselbahn.at/",
+    "puchberg": "https://www.schneebergsesselbahn.at/berichte",
     "brunnalm": "https://www.brunnalm-hoheveitsch.at/",
     "hauereck": "https://content.bergfex.at/schneebericht/170/",
     "niederalpl": "https://www.niederalpl.at/",
     "gemeindealpe": "https://www.gemeindealpe.at/wetter-webcams",
-    "buergeralpe": "https://www.buergeralpe.at/winter/schneebericht/",
+    "buergeralpe": "https://content.bergfex.at/lifte/28/",
     "lackenhof": "https://www.oetscher.at/wetter-webcams",
     "hochkar": "https://www.hochkar.com/liftstatus",
+}
+
+# Targeted bergfex.at fallback (used ONLY if official site returns nothing)
+BERGFEX_FALLBACK_DL = {
+    "corona": "https://www.bergfex.at/stcorona-wechsel/schneebericht/",
+    "moenich": "https://www.bergfex.at/moenichkirchen-mariensee/schneebericht/",
+    "stuhleck": "https://www.bergfex.at/semmering-stuhleck/schneebericht/",
+    "zauberberg": "https://www.bergfex.at/semmering-hirschenkogel/schneebericht/",
+    "annaberg": "https://www.bergfex.at/annaberg/schneebericht/",
+    "puchberg": "https://www.bergfex.at/puchberg-schneeberg/schneebericht/",
+    "brunnalm": "https://www.bergfex.at/veitsch-brunnalm/schneebericht/",
+    "hauereck": "https://www.bergfex.at/hauereck/schneebericht/",
+    "niederalpl": "https://www.bergfex.at/niederalpl/schneebericht/",
+    "gemeindealpe": "https://www.bergfex.at/gemeindealpe/schneebericht/",
+    "buergeralpe": "https://www.bergfex.at/mariazell-buergeralpe/schneebericht/",
+    "lackenhof": "https://www.bergfex.at/oetscher-lackenhof/schneebericht/",
+    "hochkar": "https://www.bergfex.at/hochkar/schneebericht/",
 }
 
 OFFICIAL_URLS_XC = {
@@ -201,6 +219,14 @@ def parse_snow_dl(page: str) -> dict:
         m2 = re.search(r"(\d{1,2})\s*(?:/|von|of)\s*(\d{1,2})\s*(?:Lifte|Anlagen|Lifts|geöffnet|offen)", text, re.IGNORECASE)
         if m2:
             res["open"], res["lifts"] = int(m2.group(1)), int(m2.group(2))
+    # Fallback: if no Berg/Tal labels matched, grab highest non-zero cm value (e.g. Stuhleck "65cm", "55cm")
+    if "snowM" not in res:
+        all_cm = [int(x) for x in re.findall(r"\b(\d{1,3})\s*cm\b", text, re.IGNORECASE)]
+        all_cm = [x for x in all_cm if 5 <= x <= 400]
+        if all_cm:
+            res["snowM"] = max(all_cm)
+            if len(all_cm) >= 2 and "snowV" not in res:
+                res["snowV"] = min(all_cm)
     return res
 
 
@@ -291,12 +317,12 @@ def main():
     ru_date = f"{RU_WEEKDAYS[now.weekday()]}, {now.day} {RU_MONTHS[now.month]} {now.year}, {time_str}"
     en_date = f"{now.strftime('%A, %B')} {now.day}, {now.year}, {time_str}"
 
-    print(f"Updater v5.12 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
+    print(f"Updater v5.13 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
 
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    data["meta"]["version"] = "v5.12"
+    data["meta"]["version"] = "v5.13"
     data["meta"]["updatedIso"] = f"{today_iso} {time_str}"
     data["meta"]["updatedAt"] = {"ru": ru_date, "en": en_date}
 
@@ -347,14 +373,23 @@ def main():
             off_url = OFFICIAL_URLS_DL.get(rid)
             if not off_url: continue
             try:
-                page_html = get_page(off_url, pw_first=False, wait_ms=1500)
+                page_html = get_page(off_url, pw_first=False, wait_ms=1200)
                 info = parse_snow_dl(page_html)
+                src_tag = "DL OK"
+                if not info and rid in BERGFEX_FALLBACK_DL:
+                    try:
+                        bf_html = get_page(BERGFEX_FALLBACK_DL[rid], pw_first=False, wait_ms=1200)
+                        info = parse_snow_dl(bf_html)
+                        if info:
+                            src_tag = "DL OK (bergfex)"
+                    except Exception:
+                        pass
                 if info:
                     update_diff_dl(r, info, now)
                     for k in ("snowM", "snowV", "open", "lifts"):
                         if k in info: r[k] = info[k]
                     if "open" in info: r["status"] = "open" if info["open"] > 0 else "closed"
-                    print(f"[DL OK] {rid}: {info}")
+                    print(f"[{src_tag}] {rid}: {info}")
                 else:
                     txt = html_to_text(page_html)
                     cms = re.findall(r"\b\d{1,3}\s*cm\b", txt, re.IGNORECASE)[:5]
