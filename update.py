@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.9).
+Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.10).
 - No bergfex.com (fast ~35-60s runtime, no Cloudflare 403 / 429).
 - Compares yesterday's snow/lifts against today's fresh values and writes an
   explicit green/red diff line into chgText & chg ("ok"/"bad").
@@ -188,16 +188,19 @@ def fetch_weather(lat: float, lon: float, today_iso: str):
 def parse_snow_dl(page: str) -> dict:
     res = {}
     text = html_to_text(page)
-    m = re.search(r"(?:Berg|Mountain|Gipfel|Schneehöhe\s*Berg)[^0-9]{0,60}?(\d{1,3})\s*cm", text, re.IGNORECASE)
-    if m: res["snowM"] = int(m.group(1))
-    m = re.search(r"(?:Tal|Valley|Ort|Schneehöhe\s*Tal)[^0-9]{0,60}?(\d{1,3})\s*cm", text, re.IGNORECASE)
-    if m: res["snowV"] = int(m.group(1))
-    m = re.search(r"(?:Offene\s+Lifte|Lifte\s+geöffnet|Anlagen|Lifte|Lifts)[^0-9]{0,50}?(\d{1,2})\s*(?:/|von|of)\s*(\d{1,2})", text, re.IGNORECASE)
+    m = re.search(r"(?:Bergstation|Berg|Mountain|Gipfel|Schneehöhe\s*Berg)[^0-9]{0,60}?(\d{1,3})\s*cm", text, re.IGNORECASE)
+    if m:
+        res["snowM"] = int(m.group(1))
+    m = re.search(r"(?:Talstation|Tal|Valley|Ort|Schneehöhe\s*Tal)[^0-9]{0,60}?(\d{1,3})\s*cm", text, re.IGNORECASE)
+    if m:
+        res["snowV"] = int(m.group(1))
+    m = re.search(r"(?:Geöffnete\s+Anlagen|Offene\s+Lifte|Lifte\s+geöffnet|Lifte\s+offen|Anlagen\s+offen|Anlagen|Lifte|Lifts)[^0-9]{0,50}?(\d{1,2})\s*(?:/|von|of)\s*(\d{1,2})", text, re.IGNORECASE)
     if m:
         res["open"], res["lifts"] = int(m.group(1)), int(m.group(2))
     else:
-        m2 = re.search(r"(\d{1,2})\s*(?:/|von|of)\s*(\d{1,2})\s*(?:Lifte|Anlagen|Lifts)", text, re.IGNORECASE)
-        if m2: res["open"], res["lifts"] = int(m2.group(1)), int(m2.group(2))
+        m2 = re.search(r"(\d{1,2})\s*(?:/|von|of)\s*(\d{1,2})\s*(?:Lifte|Anlagen|Lifts|geöffnet|offen)", text, re.IGNORECASE)
+        if m2:
+            res["open"], res["lifts"] = int(m2.group(1)), int(m2.group(2))
     return res
 
 
@@ -288,12 +291,12 @@ def main():
     ru_date = f"{RU_WEEKDAYS[now.weekday()]}, {now.day} {RU_MONTHS[now.month]} {now.year}, {time_str}"
     en_date = f"{now.strftime('%A, %B')} {now.day}, {now.year}, {time_str}"
 
-    print(f"Updater v5.9 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
+    print(f"Updater v5.10 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
 
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    data["meta"]["version"] = "v5.9"
+    data["meta"]["version"] = "v5.10"
     data["meta"]["updatedIso"] = f"{today_iso} {time_str}"
     data["meta"]["updatedAt"] = {"ru": ru_date, "en": en_date}
 
@@ -326,15 +329,21 @@ def main():
             off_url = OFFICIAL_URLS_DL.get(rid)
             if not off_url: continue
             try:
-                info = parse_snow_dl(get_page(off_url))
+                page_html = get_page(off_url)
+                info = parse_snow_dl(page_html)
                 if info:
                     update_diff_dl(r, info, now)
                     for k in ("snowM", "snowV", "open", "lifts"):
                         if k in info: r[k] = info[k]
                     if "open" in info: r["status"] = "open" if info["open"] > 0 else "closed"
                     print(f"[DL OK] {rid}: {info}")
+                else:
+                    txt = html_to_text(page_html)
+                    cms = re.findall(r"\b\d{1,3}\s*cm\b", txt, re.IGNORECASE)[:5]
+                    fracs = re.findall(r"\b\d{1,2}\s*(?:/|von|of)\s*\d{1,2}\b", txt)[:5]
+                    print(f"[DL MISS] {rid} len={len(page_html)} cms={cms} fracs={fracs}")
             except Exception as e:
-                print(f"[DL MISS] {rid}: {e}")
+                print(f"[DL ERR] {rid}: {e}")
 
         for r in data.get("xc", []):
             off_url = OFFICIAL_URLS_XC.get(r["id"])
@@ -357,9 +366,13 @@ def main():
             try:
                 html = fetch_html_smart(c["tickets"], pw_browser=pw_browser, use_pw_first=True, wait_ms=2500, wait_networkidle=("cineplexx.at" in base_url))
                 parsed = parse_cineplexx_dom(html)
-                if parsed:
+                if len(parsed) >= 2:
                     c["movies"] = parsed
                     print(f"[CINEMA OK] {c['id']}: {len(parsed)} movies")
+                elif len(parsed) == 1:
+                    print(f"[CINEMA KEEP] {c['id']}: only 1 movie parsed, keeping previous {len(c.get('movies', []))}")
+                else:
+                    print(f"[CINEMA KEEP] {c['id']}: 0 movies parsed (len={len(html)}), keeping previous {len(c.get('movies', []))}")
             except Exception as e:
                 print(f"[CINEMA MISS] {c['id']}: {e}")
     finally:
