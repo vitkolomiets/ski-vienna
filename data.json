@@ -2,10 +2,10 @@
   "meta": {
     "version": "v5.21",
     "updatedAt": {
-      "ru": "среда, 30 декабря 2026, 18:52 CET",
-      "en": "Wednesday, December 30, 2026, 18:52 CET"
+      "ru": "среда, 30 декабря 2026, 23:49 CET",
+      "en": "Wednesday, December 30, 2026, 23:49 CET"
     },
-    "updatedIso": "2026-12-30 18:52 CET"
+    "updatedIso": "2026-12-30 23:49 CET"
   },
   "dl": [
     {
@@ -2926,6 +2926,41 @@
       "tickets": "https://www.haydnkino.at/",
       "movies": [
         {
+          "title": "Dune: Part Three",
+          "genres": [
+            "action"
+          ],
+          "kids": false,
+          "age": "14+",
+          "duration": "",
+          "showtimes": [
+            {
+              "time": "16",
+              "format": "2D",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "18",
+              "format": "2D",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            },
+            {
+              "time": "19",
+              "format": "2D",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            }
+          ]
+        },
+        {
           "title": "Avengers: Doomsday -2D-",
           "genres": [
             "action"
@@ -2935,7 +2970,7 @@
           "duration": "",
           "showtimes": [
             {
-              "time": "19",
+              "time": "16",
               "format": "2D",
               "hall": {
                 "ru": "",
@@ -2943,7 +2978,26 @@
               }
             },
             {
-              "time": "20",
+              "time": "19",
+              "format": "2D",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            }
+          ]
+        },
+        {
+          "title": "Wild Horse Nine",
+          "genres": [
+            "action"
+          ],
+          "kids": false,
+          "age": "16+",
+          "duration": "",
+          "showtimes": [
+            {
+              "time": "16",
               "format": "2D",
               "hall": {
                 "ru": "",
@@ -2962,7 +3016,7 @@
           "duration": "",
           "showtimes": [
             {
-              "time": "20",
+              "time": "16",
               "format": "2D",
               "hall": {
                 "ru": "",
@@ -2972,16 +3026,35 @@
           ]
         },
         {
-          "title": "Dune: Part Three",
+          "title": "You Can See Everything",
           "genres": [
             "action"
           ],
           "kids": false,
-          "age": "14+",
+          "age": "10+",
           "duration": "",
           "showtimes": [
             {
-              "time": "20",
+              "time": "18",
+              "format": "2D",
+              "hall": {
+                "ru": "",
+                "en": ""
+              }
+            }
+          ]
+        },
+        {
+          "title": "FLEABAG",
+          "genres": [
+            "action"
+          ],
+          "kids": false,
+          "age": "16+",
+          "duration": "",
+          "showtimes": [
+            {
+              "time": "19",
               "format": "2D",
               "hall": {
                 "ru": "",
