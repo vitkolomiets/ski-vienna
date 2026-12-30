@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Зима и досуг под Веной / Vienna Winter Hub — v5.7</title>
+<title>Vienna Family Hub — v5.9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
 <style>
@@ -34,10 +34,8 @@ body[data-mode=spa] .tbtn.active{color:#7e22ce}
 body[data-mode=cinema] .tbtn.active{color:#b91c1c}
 .mode-tabs{display:inline-flex;flex-wrap:wrap;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:22px;padding:3px;gap:4px;margin:10px 0 12px}
 .mtab{background:transparent;border:none;color:#fff;padding:6px 13px;border-radius:18px;font-size:13.5px;font-weight:700;transition:background .15s,color .15s;white-space:nowrap}
-#tabDl:not(.active){background:rgba(23,71,230,.45)}
-#tabXc:not(.active){background:rgba(15,118,110,.45)}
-#tabSpa:not(.active){background:rgba(126,34,206,.45)}
-#tabCinema:not(.active){background:rgba(185,28,28,.45)}
+.mtab:not(.active){background:transparent;color:rgba(255,255,255,.92)}
+.mtab:not(.active):hover{background:rgba(255,255,255,.14);color:#fff}
 .mtab.active{background:#fff;color:#1747e6}
 body[data-mode=xc] .mtab.active{color:#0f766e}
 body[data-mode=spa] .mtab.active{color:#7e22ce}
@@ -85,6 +83,7 @@ body[data-mode=cinema] .chip.multi.active{background:#b91c1c;border-color:#b91c1
 .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .c h3{font-size:23px;font-weight:700}
 .meta{font-size:12.5px;color:var(--mute)}
+.dist-badge{color:light-dark(#1d4ed8,#60a5fa);font-weight:800;white-space:nowrap}
 .badge-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
 .alt-badge,.wx-badge,.spa-badge,.cin-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:6px}
 .alt-badge{color:var(--alt);background:var(--alt-bg)}
@@ -98,7 +97,9 @@ body[data-mode=cinema] .chip.multi.active{background:#b91c1c;border-color:#b91c1
 .st.closed{color:var(--bad);background:var(--bad-bg)}
 .trip-badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;white-space:nowrap;color:var(--trip);background:var(--trip-bg)}
 /* Green inline change banner for snow & lifts */
-.chg-strip{font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:8px;display:flex;align-items:center;gap:6px;line-height:1.3}
+.chg-strip{font-size:12.5px;font-weight:700;padding:7px 11px;border-radius:8px;display:flex;align-items:flex-start;gap:10px;line-height:1.35}
+.chg-strip .chg-ico{flex:0 0 auto;line-height:1.25;margin-top:1px;display:inline-flex}
+.chg-strip .chg-txt{flex:1 1 auto;min-width:0}
 .chg-strip.ok{background:var(--ok-bg);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 35%,transparent)}
 .chg-strip.bad{background:var(--bad-bg);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 35%,transparent)}
 .chg-strip.neutral{background:var(--bg);color:var(--mute);font-weight:500;border:1px solid var(--line)}
@@ -147,6 +148,15 @@ body[data-mode=cinema] .price .big{color:light-dark(#b91c1c,#fca5a5)}
 .abtn.free{background:#475569}
 .abtn.cam{background:#0369a1;padding:8px 11px}
 .cmp{background:var(--blue2);margin-top:16px}
+.cmp-card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px 18px 14px;box-shadow:0 4px 18px rgba(15,23,42,.07)}
+.cmp-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 12px}
+.cmp-note{margin:12px 0 0;color:var(--mute);font-size:12px;line-height:1.4;border-top:1px dashed var(--line);padding-top:9px}
+.br.chg-ok{border:2px solid var(--ok);border-radius:8px;padding:4px 8px;background:color-mix(in srgb,var(--ok-bg) 35%,transparent);margin:3px 0}
+.br.chg-bad{border:2px solid var(--bad);border-radius:8px;padding:4px 8px;background:color-mix(in srgb,var(--bad-bg) 35%,transparent);margin:3px 0}
+.cmp-tab{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--ink)}
+.cmp-tab.active{background:var(--ok);border-color:var(--ok);color:#fff}
+.rec-box{background:var(--ok-bg);border:1.5px solid var(--ok);color:var(--ok);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.4;margin-top:12px}
+.rec-box strong{font-weight:800}
 body[data-mode=xc] .cmp{background:var(--xc2)}
 body[data-mode=spa] .cmp{background:var(--spa2)}
 body[data-mode=cinema] .cmp{background:var(--cin2)}
@@ -180,7 +190,7 @@ footer .wrap{padding-top:16px;padding-bottom:30px;font-size:12.5px;color:var(--m
   </svg>
   <div class="wrap">
     <div class="hero-top">
-      <p class="upd"><span id="upd">Загрузка data.json…</span> <span class="ver-pill" id="verPill">v5.7</span></p>
+      <p class="upd"><span id="upd">Loading data.json…</span> <span class="ver-pill" id="verPill">v5.9</span></p>
       <div class="toggles">
         <button class="tbtn" id="langRu">RU</button>
         <button class="tbtn" id="langEn">EN</button>
@@ -188,12 +198,12 @@ footer .wrap{padding-top:16px;padding-bottom:30px;font-size:12.5px;color:var(--m
       </div>
     </div>
     <div class="mode-tabs" role="tablist">
-      <button class="mtab" id="tabDl" role="tab">⛷ Горные (13)</button>
-      <button class="mtab" id="tabXc" role="tab">🎿 Беговые (12)</button>
-      <button class="mtab" id="tabSpa" role="tab">♨️ SPA / Термы (9)</button>
-      <button class="mtab" id="tabCinema" role="tab">🎬 Кино (5)</button>
+      <button class="mtab" id="tabDl" role="tab">⛷ Downhill (13)</button>
+      <button class="mtab" id="tabXc" role="tab">🎿 Cross-country (12)</button>
+      <button class="mtab" id="tabSpa" role="tab">♨️ SPA / Thermal (9)</button>
+      <button class="mtab" id="tabCinema" role="tab">🎬 Cinema (5)</button>
     </div>
-    <h1 id="headline">Зима и досуг под Веной</h1>
+    <h1 id="headline">Vienna Family Hub</h1>
     <div class="kpis" id="kpis"></div>
   </div>
 </header>
@@ -203,8 +213,8 @@ footer .wrap{padding-top:16px;padding-bottom:30px;font-size:12.5px;color:var(--m
     <div class="fam-bar" id="famBar">
       <span class="fam-summary" id="famSummary">—</span>
       <div class="fam-actions">
-        <button type="button" class="fam-reset-q" id="famResetQ" onclick="event.stopPropagation();resetCurrentFilters()">✕ Сброс</button>
-        <button type="button" class="fam-toggle" id="famToggle" aria-expanded="false">Фильтры ▾</button>
+        <button type="button" class="fam-reset-q" id="famResetQ" onclick="event.stopPropagation();resetCurrentFilters()">✕ Reset</button>
+        <button type="button" class="fam-toggle" id="famToggle" aria-expanded="false">Filters ▾</button>
       </div>
     </div>
     <div class="fam-panel" id="famPanel">
@@ -219,9 +229,16 @@ footer .wrap{padding-top:16px;padding-bottom:30px;font-size:12.5px;color:var(--m
 
 <section class="cmp" id="cmpSec">
   <div class="wrap">
-    <h2 id="cmpTitle"></h2>
-    <p id="cmpSub"></p>
-    <div id="bars"></div>
+    <div class="cmp-card">
+      <h2 id="cmpTitle"></h2>
+      <div class="cmp-tabs" id="cmpTabs" style="display:none">
+        <button type="button" class="cmp-tab" id="cmpOptA" onclick="st.cmpOpt='a';save();render()">Option A</button>
+        <button type="button" class="cmp-tab" id="cmpOptB" onclick="st.cmpOpt='b';save();render()">Option B</button>
+      </div>
+      <div class="rec-box" id="recBox" style="display:none;margin-top:0;margin-bottom:12px"></div>
+      <div id="bars"></div>
+      <p class="cmp-note" id="cmpSub"></p>
+    </div>
   </div>
 </section>
 
@@ -235,7 +252,7 @@ footer .wrap{padding-top:16px;padding-bottom:30px;font-size:12.5px;color:var(--m
 <div class="modal-backdrop" id="wxModal" role="dialog" aria-modal="true">
   <div class="modal">
     <div class="modal-head">
-      <h3 id="wxModalTitle">7 дней</h3>
+      <h3 id="wxModalTitle">7 days</h3>
       <button class="chip" id="wxModalClose">✕</button>
     </div>
     <div id="wxModalBody"></div>
@@ -247,19 +264,20 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const loc = v => (v && typeof v === "object") ? (v[st.lang] ?? v.ru ?? v.en ?? "") : (v ?? "");
 const fmtTemp = t => (t > 0 ? `+${t}°` : `${t}°`);
+const distKm = r => r.km || Math.round((r.drive || 0) * 1.15);
 const KC = 2.5;
 
-let DATA = { meta: { version: "v5.7", updatedAt: { ru: "", en: "" }, updatedIso: "" }, dl: [], xc: [], spa: [], cinema: [] };
+let DATA = { meta: { version: "v5.9", updatedAt: { ru: "", en: "" }, updatedIso: "" }, dl: [], xc: [], spa: [], cinema: [] };
 let st = {
-  mode: "dl", lang: "ru", theme: "",
+  mode: "dl", lang: "en", theme: "",
   a: 2, k: 1, s: 1,
   // Multi-select priority sort arrays (e.g. ["price", "snow"] = cheapest + best snow)
   dlSorts: ["price"], dlOnlyOpen: false, dlOnlyChg: false,
   xcSorts: ["drive"], xcStyles: [], xcEntry: "all",
   spaSorts: ["drive"], spaFmts: [], spaDur: "day",
-  cinQ: "", cinCinemas: [], cinCat: "all", cinPark: false
+  cinQ: "", cinCinemas: [], cinCat: "all", cinPark: false, cmpOpt: "a"
 };
-try { st = Object.assign(st, JSON.parse(localStorage.getItem("ski-vienna-v57") || "{}")); } catch(_) {}
+try { st = Object.assign(st, JSON.parse(localStorage.getItem("ski-vienna-v59") || "{}")); } catch(_) {}
 if (!Array.isArray(st.dlSorts)) st.dlSorts = ["price"];
 if (!Array.isArray(st.xcSorts)) st.xcSorts = ["drive"];
 if (!Array.isArray(st.xcStyles)) st.xcStyles = [];
@@ -277,7 +295,7 @@ function setMenuOpen(v) {
 }
 $("famBar").addEventListener("click", () => setMenuOpen(!menuOpen));
 document.addEventListener("click", e => { if (menuOpen && !$("famNav").contains(e.target)) setMenuOpen(false); });
-function save() { try { localStorage.setItem("ski-vienna-v57", JSON.stringify(st)); } catch(_) {} }
+function save() { try { localStorage.setItem("ski-vienna-v59", JSON.stringify(st)); } catch(_) {} }
 
 // Toggle item inside a multi-select array
 function toggleMulti(arrKey, val, keepOne = false) {
@@ -347,7 +365,7 @@ function renderChgStrip(r) {
   else if (r.chg === "warn") { cls = "neutral"; icon = "ℹ️"; }
   else if (/закры|closed/i.test(txt)) { cls = "bad"; icon = "🔻"; }
   else if (/\+\d|откры|open/i.test(txt)) { cls = "ok"; icon = "🟢"; }
-  return `<div class="chg-strip ${cls}"><span>${icon}</span><span>${esc(txt)}</span></div>`;
+  return `<div class="chg-strip ${cls}"><span class="chg-ico">${icon}</span><span class="chg-txt">${esc(txt)}</span></div>`;
 }
 
 function renderFilters() {
@@ -495,8 +513,8 @@ function render() {
   $("langRu").classList.toggle("active", ru);
   $("langEn").classList.toggle("active", !ru);
   $("themeBtn").textContent = st.theme === "dark" ? "☀️" : "🌙";
-  $("upd").textContent = `${ru?"Обновлено: ":"Updated: "}${loc(DATA.meta.updatedAt)} · ${DATA.meta.version||"v5.7"}`;
-  $("verPill").textContent = DATA.meta.version || "v5.7";
+  $("upd").textContent = `${ru?"Обновлено: ":"Updated: "}${loc(DATA.meta.updatedAt)} · ${DATA.meta.version||"v5.9"}`;
+  $("verPill").textContent = DATA.meta.version || "v5.9";
   $("tabDl").textContent = `${ru?"⛷ Горные":"⛷ Downhill"} (${DATA.dl.length})`;
   $("tabXc").textContent = `${ru?"🎿 Беговые":"🎿 Cross-country"} (${DATA.xc.length})`;
   $("tabSpa").textContent = `${ru?"♨️ SPA / Термы":"♨️ SPA / Thermal"} (${DATA.spa.length})`;
@@ -506,7 +524,7 @@ function render() {
   $("tabSpa").classList.toggle("active", st.mode==="spa");
   $("tabCinema").classList.toggle("active", st.mode==="cinema");
   $("cmpSec").style.display = st.mode === "cinema" ? "none" : "block";
-  $("foot").textContent = `${DATA.meta.version||"v5.7"} · ${loc(DATA.meta.updatedAt)} (${DATA.dl.length} DL + ${DATA.xc.length} XC + ${DATA.spa.length} SPA + ${DATA.cinema.length} Cinema)`;
+  $("foot").textContent = `${DATA.meta.version||"v5.9"} · ${loc(DATA.meta.updatedAt)} (${DATA.dl.length} DL + ${DATA.xc.length} XC + ${DATA.spa.length} SPA + ${DATA.cinema.length} Cinema)`;
   $("foot2").textContent = ru ? "Мультивыбор сортировки учитывает порядок кликов (1, 2, 3…). Изменения по снегу и подъёмникам со вчерашнего дня выделены зелёной рамкой и строкой." : "Multi-select sorting combines criteria in click order (1, 2, 3…). Snow & lift changes since yesterday are highlighted in green.";
 
   renderFilters();
@@ -543,7 +561,7 @@ function render() {
       const stLbl = r.status==="open"?(ru?"Открыт":"Open"):(r.status==="closed"?(ru?"Закрыт":"Closed"):(ru?"Выходные":"Weekends"));
       return `<article class="c ${r.longTrip?"longtrip":""} ${chgCls} ${r.status!=="open"?"off":""}">
         <div class="top">
-          <div><h3>${esc(r.name)}</h3><div class="meta">${esc(loc(r.reg))} · ~${r.drive} ${ru?"мин":"min"}</div>
+          <div><h3>${esc(r.name)}</h3><div class="meta">${esc(loc(r.reg))} · <span class="dist-badge">~${r.drive} ${ru?"мин":"min"} · ~${distKm(r)} ${ru?"км":"km"}</span></div>
             <div class="badge-row"><span class="alt-badge">⛰️ ${r.altMin}–${r.altMax} ${ru?"м":"m"}</span>${r.wx?`<span class="wx-badge">${esc(loc(r.wx))}</span>`:""}</div>
           </div>
           <div class="badges"><span class="st ${stCls}">${stLbl}</span>${r.longTrip?`<span class="trip-badge">🚗 2ч+</span>`:""}</div>
@@ -569,11 +587,59 @@ function render() {
       </article>`;
     }).join("");
 
-    $("cmpTitle").textContent = ru ? "Сравнение стоимости для семьи" : "Family Price Comparison";
-    $("cmpSub").textContent = ru ? "Красным отмечен самый выгодный открытый курорт." : "Red marks the best-value open resort.";
-    const byP = DATA.dl.slice().sort((a,b)=>famDl(a)-famDl(b));
-    const mx = Math.max(...byP.map(famDl), 1);
-    $("bars").innerHTML = byP.map(r=>`<div class="br ${r.status!=='open'?'off':''} ${best&&r.id===best.id?'best':''}"><span class="nm">${esc(r.name)}</span><span class="t"><i style="width:${famDl(r)/mx*100}%"></i></span><b>${eur(famDl(r))}</b></div>`).join("");
+    $("cmpTabs").style.display = "flex";
+    $("cmpOptA").classList.toggle("active", st.cmpOpt !== "b");
+    $("cmpOptB").classList.toggle("active", st.cmpOpt === "b");
+    $("cmpOptA").textContent = ru ? "Опция А: Комплексный рейтинг" : "Option A: Composite Score";
+    $("cmpOptB").textContent = ru ? "Опция Б: По выбранным фильтрам" : "Option B: Selected Filters";
+
+    if (st.cmpOpt !== "b") {
+      // Option A: Composite score based on (1) active lifts, (2.1) mountain snow, (2.2) valley snow, (3) drive time, (4) family price
+      const openDl = DATA.dl.filter(r => r.status === "open" && r.open > 0);
+      const maxL = Math.max(...openDl.map(r => r.open), 1);
+      const maxSM = Math.max(...openDl.map(r => r.snowM || 0), 1);
+      const maxSV = Math.max(...openDl.map(r => r.snowV || 0), 1);
+      const minD = Math.min(...openDl.map(r => r.drive || 60));
+      const maxD = Math.max(...openDl.map(r => r.drive || 120), minD + 1);
+      const minP = Math.min(...openDl.map(r => famDl(r)));
+      const maxP = Math.max(...openDl.map(r => famDl(r)), minP + 1);
+
+      const scored = DATA.dl.map(r => {
+        if (r.status !== "open" || !r.open) return { r, score: 0 };
+        const sLifts = (r.open / maxL) * 30;
+        const sSnowM = ((r.snowM || 0) / maxSM) * 20;
+        const sSnowV = ((r.snowV || 0) / maxSV) * 10;
+        const sDrive = (1 - (r.drive - minD) / (maxD - minD)) * 20;
+        const sPrice = (1 - (famDl(r) - minP) / (maxP - minP)) * 20;
+        return { r, score: Math.round(sLifts + sSnowM + sSnowV + sDrive + sPrice) };
+      }).sort((a, b) => b.score - a.score);
+
+      const top = scored[0]?.r;
+      const chgOkNames = DATA.dl.filter(r => r.chg === "ok").map(r => r.name.split(" (")[0]).join(", ");
+      $("cmpTitle").textContent = ru ? "Опция А — Рекомендованные курорты (комплексный балл)" : "Option A — Recommended Resorts (Composite Score)";
+      $("cmpSub").textContent = ru
+        ? "Сумма критериев (0–100): 1) открытые лифты (30%), 2.1) снег на горе (20%), 2.2) снег в долине (10%), 3) время в пути (20%), 4) цена для семьи (20%)."
+        : "Weighted score (0–100): 1) active lifts (30%), 2.1) mountain snow (20%), 2.2) valley snow (10%), 3) drive time (20%), 4) family price (20%).";
+      $("bars").innerHTML = scored.map(({r, score}) => `<div class="br ${r.status!=='open'?'off':''} ${top&&r.id===top.id?'best':''} ${r.chg==='ok'?'chg-ok':(r.chg==='bad'?'chg-bad':'')}"><span class="nm">${esc(r.name)}</span><span class="t"><i style="width:${score}%"></i></span><b>${score}/100</b></div>`).join("");
+      $("recBox").style.display = "block";
+      $("recBox").innerHTML = ru
+        ? `<strong>💡 Рекомендация (Опция А):</strong> Лидер рейтинга — <strong>${esc(top?.name||"—")}</strong> (${scored[0]?.score||0}/100 баллов: ${top?.open}/${top?.lifts} лифтов, снег ${top?.snowM}/${top?.snowV} см, ~${top?.drive} мин, ${eur(top?famDl(top):0)}).${chgOkNames ? ` Положительные изменения за день: <strong>${esc(chgOkNames)}</strong>.` : ""}`
+        : `<strong>💡 Recommendation (Option A):</strong> Top overall pick is <strong>${esc(top?.name||"—")}</strong> (${scored[0]?.score||0}/100 pts: ${top?.open}/${top?.lifts} lifts, snow ${top?.snowM}/${top?.snowV} cm, ~${top?.drive} min, ${eur(top?famDl(top):0)}).${chgOkNames ? ` Positive updates today: <strong>${esc(chgOkNames)}</strong>.` : ""}`;
+    } else {
+      // Option B: Ranked by currently selected multi-select filters
+      const mx = Math.max(...items.map(famDl), 1);
+      const top = items[0];
+      const filterNames = st.dlSorts.map(k => SORT_LABELS[k][st.lang]).join(" + ");
+      $("cmpTitle").textContent = ru ? `Опция Б — Сравнение по фильтрам (${filterNames})` : `Option B — Ranked by Filters (${filterNames})`;
+      $("cmpSub").textContent = ru
+        ? "Порядок строк точно повторяет выбранные выше приоритеты мультивыбора; длина полосы показывает стоимость для вашей семьи."
+        : "Row order matches your active multi-select priorities above; bar length shows your family ticket cost.";
+      $("bars").innerHTML = items.map((r, i) => `<div class="br ${r.status!=='open'?'off':''} ${i===0?'best':''} ${r.chg==='ok'?'chg-ok':(r.chg==='bad'?'chg-bad':'')}"><span class="nm">${esc(r.name)}</span><span class="t"><i style="width:${famDl(r)/mx*100}%"></i></span><b>${eur(famDl(r))}</b></div>`).join("");
+      $("recBox").style.display = "block";
+      $("recBox").innerHTML = ru
+        ? `<strong>💡 Рекомендация (Опция Б):</strong> По вашему сочетанию фильтров (<strong>${esc(filterNames)}</strong>) лучший вариант — <strong>${esc(top?.name||"—")}</strong> (${top?eur(famDl(top)):"—"}, ~${top?.drive||0} мин, снег ${top?.snowM||0}/${top?.snowV||0} см).`
+        : `<strong>💡 Recommendation (Option B):</strong> Based on your selected filters (<strong>${esc(filterNames)}</strong>), the best match is <strong>${esc(top?.name||"—")}</strong> (${top?eur(famDl(top)):"—"}, ~${top?.drive||0} min, snow ${top?.snowM||0}/${top?.snowV||0} cm).`;
+    }
   } else if (st.mode === "xc") {
     let items = DATA.xc.filter(r => (!st.xcStyles.length || st.xcStyles.includes(r.style)) && (st.xcEntry==="all" || (st.xcEntry==="free"?!r.paid:r.paid)));
     items = multiScore(items, st.xcSorts, { drive: r => r.drive, km: r => -(r.totalKm||0), alt: r => -(r.altMax||0) });
@@ -590,7 +656,7 @@ function render() {
       const pct = r.kmKnown ? Math.round((r.openKm/Math.max(1,r.totalKm))*100) : 0;
       return `<article class="c ${r.longTrip?"longtrip":""} ${r.chg==="ok"?"chg-ok":""}">
         <div class="top">
-          <div><h3>${esc(r.name)}</h3><div class="meta">${esc(loc(r.reg))} · ~${r.drive} ${ru?"мин":"min"}</div>
+          <div><h3>${esc(r.name)}</h3><div class="meta">${esc(loc(r.reg))} · <span class="dist-badge">~${r.drive} ${ru?"мин":"min"} · ~${distKm(r)} ${ru?"км":"km"}</span></div>
             <div class="badge-row"><span class="alt-badge">⛰️ ${r.altMin}–${r.altMax} ${ru?"м":"m"}</span>${r.wx?`<span class="wx-badge">${esc(loc(r.wx))}</span>`:""}</div>
           </div>
           <span class="st ${r.status==='open'?'open':'we'}">${r.status==='open'?(ru?"Открыта":"Open"):(ru?"Проверить":"Check")}</span>
@@ -614,11 +680,11 @@ function render() {
       </article>`;
     }).join("");
 
-    $("cmpTitle").textContent = ru ? "Протяжённость сети трасс (км)" : "Trail Network Length (km)";
+    $("cmpTabs").style.display = "none"; $("recBox").style.display = "none"; $("cmpTitle").textContent = ru ? "Протяжённость сети трасс (км)" : "Trail Network Length (km)";
     $("cmpSub").textContent = "";
     const byK = DATA.xc.slice().sort((a,b)=>b.totalKm-a.totalKm);
     const mx = Math.max(...byK.map(r=>r.totalKm), 1);
-    $("bars").innerHTML = byK.map(r=>`<div class="br ${r.id==='wechsel'?'best':''}"><span class="nm">${esc(r.name)}</span><span class="t"><i style="width:${r.totalKm/mx*100}%"></i></span><b>${r.totalKm} км</b></div>`).join("");
+    $("bars").innerHTML = byK.map(r=>`<div class="br ${r.id==='wechsel'?'best':''}"><span class="nm">${esc(r.name)}</span><span class="t"><i style="width:${r.totalKm/mx*100}%"></i></span><b>${r.totalKm} ${ru?"км":"km"}</b></div>`).join("");
   } else {
     let items = DATA.spa.filter(r => !st.spaFmts.length || st.spaFmts.includes(r.format));
     items = multiScore(items, st.spaSorts, { drive: r => r.drive, price: r => spaFam(r) });
@@ -633,7 +699,7 @@ function render() {
 
     $("list").innerHTML = items.map(r => `<article class="c ${r.chg==='ok'?'chg-ok':''}">
       <div class="top">
-        <div><h3>${esc(r.name)}</h3><div class="meta">${esc(loc(r.reg))} · ~${r.drive} ${ru?"мин":"min"}</div>
+        <div><h3>${esc(r.name)}</h3><div class="meta">${esc(loc(r.reg))} · <span class="dist-badge">~${r.drive} ${ru?"мин":"min"} · ~${distKm(r)} ${ru?"км":"km"}</span></div>
           <div class="badge-row"><span class="spa-badge">♨️ ${esc(loc(r.fmtLbl))}</span>${r.wx?`<span class="wx-badge">${esc(loc(r.wx))}</span>`:""}</div>
         </div>
         <span class="st open">${ru?"Открыт":"Open"}</span>
@@ -649,7 +715,7 @@ function render() {
       </div>
     </article>`).join("");
 
-    $("cmpTitle").textContent = ru ? "Стоимость SPA для вашей семьи" : "SPA Family Cost Comparison";
+    $("cmpTabs").style.display = "none"; $("recBox").style.display = "none"; $("cmpTitle").textContent = ru ? "Стоимость SPA для вашей семьи" : "SPA Family Cost Comparison";
     $("cmpSub").textContent = "";
     const byP = DATA.spa.slice().sort((a,b)=>spaFam(a)-spaFam(b));
     const mx = Math.max(...byP.map(spaFam), 1);
