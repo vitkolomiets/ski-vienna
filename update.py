@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.19).
+Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.21).
 - 3-source tiered fetching with freshest-date selection:
   1) Official resort site (urllib -> Playwright fallback)
   2) bergfex.at (Playwright fallback)
@@ -384,12 +384,12 @@ def main():
     ru_date = f"{RU_WEEKDAYS[now.weekday()]}, {now.day} {RU_MONTHS[now.month]} {now.year}, {time_str}"
     en_date = f"{now.strftime('%A, %B')} {now.day}, {now.year}, {time_str}"
 
-    print(f"Updater v5.19 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
+    print(f"Updater v5.21 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
 
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    data["meta"]["version"] = "v5.19"
+    data["meta"]["version"] = "v5.21"
     data["meta"]["updatedIso"] = f"{today_iso} {time_str}"
     data["meta"]["updatedAt"] = {"ru": ru_date, "en": en_date}
 
@@ -402,7 +402,21 @@ def main():
                     if _lang in _ct and isinstance(_ct[_lang], str):
                         _ct[_lang] = re.sub(r"\s*\[[^\]]*\]\s*$", "", _ct[_lang])
 
-    for section in ("dl", "xc", "spa"):
+    # Calendar rules for seasonal ice rinks
+    today_d = now.date()
+    for _r in data.get("ice", []):
+        if _r.get("id") == "eistraum_xmas":
+            if today_d == date(2026, 12, 31) or date(2027, 1, 7) <= today_d <= date(2027, 1, 21):
+                _r["status"] = "closed"
+            elif today_d >= date(2027, 1, 22):
+                _r["status"] = "open"
+                _r["name"] = "Wiener Eistraum 2027 (Sky Rink)"
+                _r["hours"] = {
+                    "ru": "22.01–7.03.2027: 10:00–22:00",
+                    "en": "Jan 22–Mar 7, 2027: 10:00–22:00"
+                }
+
+    for section in ("dl", "xc", "spa", "ice"):
         for r in data.get(section, []):
             try:
                 slots, w_ru, w_en = fetch_weather(r["lat"], r["lon"], today_iso)
