@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """
-Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.13).
-- No bergfex.com (fast ~35-60s runtime, no Cloudflare 403 / 429).
-- Compares yesterday's snow/lifts against today's fresh values and writes an
-  explicit green/red diff line into chgText & chg ("ok"/"bad").
-- Updates Open-Meteo weather (34 locations), official resort sites, and Cinema.
+Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.15).
+- 3-source tiered fetching with freshest-date selection:
+  1) Official resort site (urllib -> Playwright fallback)
+  2) bergfex.at (Playwright fallback)
+  3) skiresort.at (urllib -> Playwright fallback)
+- Parses publication/update dates (e.g. "Aktualisiert am: 29. Dez.", "29.12.2026")
+  from each available source, picks the freshest valid report (or first available
+  with data), and records source name + update date in r["snowSource"] and r["snowDate"].
+- Updates Open-Meteo weather (34 locations), resorts, and Cinema (with >=2 overwrite guard).
 """
 
 import json
 import re
 import time
 import urllib.request
-from datetime import datetime
+from datetime import datetime, date
 from zoneinfo import ZoneInfo
 
 try:
@@ -33,19 +37,18 @@ OFFICIAL_URLS_DL = {
     "corona": "https://www.wexlarena.at/de/service-infos/service/wetterwebcam",
     "moenich": "https://www.erlebnisalm.com/liftstatus-schneehoehen",
     "stuhleck": "https://www.stuhleck.at/de/skiregion/aktuell/pisten-and-schneebericht",
-    "zauberberg": "https://www.semmering.com/en/winter/lifts-slopes",
+    "zauberberg": "https://www.semmering.com/en/slopes-lifts/",
     "annaberg": "https://www.annaberg.info/schneebericht",
     "puchberg": "https://www.schneebergsesselbahn.at/berichte",
     "brunnalm": "https://www.brunnalm-hoheveitsch.at/",
     "hauereck": "https://content.bergfex.at/schneebericht/170/",
     "niederalpl": "https://www.niederalpl.at/",
-    "gemeindealpe": "https://www.gemeindealpe.at/wetter-webcams",
+    "gemeindealpe": "https://www.gemeindealpe.at/liftstatus-und-schneehoehen",
     "buergeralpe": "https://content.bergfex.at/lifte/28/",
     "lackenhof": "https://www.oetscher.at/wetter-webcams",
     "hochkar": "https://www.hochkar.com/liftstatus",
 }
 
-# Targeted bergfex.at fallback (used ONLY if official site returns nothing)
 BERGFEX_FALLBACK_DL = {
     "corona": "https://www.bergfex.at/stcorona-wechsel/schneebericht/",
     "moenich": "https://www.bergfex.at/moenichkirchen-mariensee/schneebericht/",
@@ -62,6 +65,22 @@ BERGFEX_FALLBACK_DL = {
     "hochkar": "https://www.bergfex.at/hochkar/schneebericht/",
 }
 
+SKIRESORT_URLS_DL = {
+    "corona": "https://www.skiresort.at/skigebiet/wexl-arena-st-corona-am-wechsel/schneebericht/",
+    "moenich": "https://www.skiresort.at/skigebiet/moenichkirchen-mariensee/schneebericht/",
+    "stuhleck": "https://www.skiresort.at/skigebiet/stuhleck-spital-am-semmering/schneebericht/",
+    "zauberberg": "https://www.skiresort.at/skigebiet/zauberberg-semmering/schneebericht/",
+    "annaberg": "https://www.skiresort.at/skigebiet/annaberg/schneebericht/",
+    "puchberg": "https://www.skiresort.at/skigebiet/schneeberg/",
+    "brunnalm": "https://www.skiresort.at/skigebiet/brunnalm-hohe-veitsch-veitsch-st-barbara-im-muerztal/",
+    "hauereck": "https://www.skiresort.at/skigebiet/hauereck-st-kathrein-am-hauenstein/schneebericht/",
+    "niederalpl": "https://www.skiresort.at/skigebiet/niederalpl-muerzsteg-neuberg-an-der-muerz/schneebericht/",
+    "gemeindealpe": "https://www.skiresort.at/skigebiet/gemeindealpe-mitterbach-am-erlaufsee/schneebericht/",
+    "buergeralpe": "https://www.skiresort.at/skigebiet/buergeralpe-mariazell/schneebericht/",
+    "lackenhof": "https://www.skiresort.at/skigebiet/oetscher-lackenhof-gaming/schneebericht/",
+    "hochkar": "https://www.skiresort.at/skigebiet/hochkar-goestling/schneebericht/",
+}
+
 OFFICIAL_URLS_XC = {
     "staegyd": "https://www.staegyd.at/langlaufen",
     "annaberg_xc": "https://www.annaberg.info/langlaufen",
@@ -74,6 +93,12 @@ OFFICIAL_URLS_XC = {
 RU_WEEKDAYS = ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"]
 RU_MONTHS = ["", "января", "февраля", "марта", "апреля", "мая", "июня",
              "июля", "августа", "сентября", "октября", "ноября", "декабря"]
+
+DE_MONTHS = {
+    "jan": 1, "janner": 1, "jänner": 1, "feb": 2, "mär": 3, "mar": 3, "maerz": 3,
+    "apr": 4, "mai": 5, "may": 5, "jun": 6, "jul": 7, "aug": 8,
+    "sep": 9, "okt": 10, "oct": 10, "nov": 11, "dez": 12, "dec": 12,
+}
 
 BROWSER_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
@@ -104,6 +129,45 @@ def html_to_text(page: str) -> str:
     if HAS_BS4:
         return BeautifulSoup(page, "html.parser").get_text(" ", strip=True)
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", page))
+
+
+def extract_update_date(text: str, now: datetime):
+    """Extract publication/update date from report text. Returns (date_obj | None, display_str)."""
+    # 1. "Aktualisiert am: 29. Dez." or "Aktualisiert am 29. Dez. 2026"
+    m = re.search(
+        r"(?:Aktualisiert(?:\s+am)?|Zuletzt\s+aktualisiert|Updated(?:\s+on)?|Stand|Schneebericht,?)[\s:]*?(\d{1,2})\.\s*([A-Za-zÄäÖöÜü]{3,9})\.?\s*(20\d{2})?",
+        text, re.IGNORECASE
+    )
+    if m:
+        day = int(m.group(1))
+        mon_key = m.group(2).lower()[:3]
+        mon = DE_MONTHS.get(mon_key)
+        if mon and 1 <= day <= 31:
+            yr = int(m.group(3)) if m.group(3) else now.year
+            if not m.group(3) and mon > now.month + 1:
+                yr -= 1
+            try:
+                d = date(yr, mon, day)
+                return d, f"{day:02d}.{mon:02d}.{yr}"
+            except ValueError:
+                pass
+
+    # 2. "Aktualisiert am: 29.12.2026" or "Stand: 29.12.2026"
+    m2 = re.search(
+        r"(?:Aktualisiert(?:\s+am)?|Zuletzt\s+aktualisiert|Updated(?:\s+on)?|Stand|Schneebericht,?)[\s:]*?(\d{1,2})\.(\d{1,2})\.(20\d{2})?",
+        text, re.IGNORECASE
+    )
+    if m2:
+        day, mon = int(m2.group(1)), int(m2.group(2))
+        yr = int(m2.group(3)) if m2.group(3) else now.year
+        if 1 <= mon <= 12 and 1 <= day <= 31:
+            try:
+                d = date(yr, mon, day)
+                return d, f"{day:02d}.{mon:02d}.{yr}"
+            except ValueError:
+                pass
+
+    return None, ""
 
 
 def fetch_html_urllib(url: str, timeout: int = 10) -> str:
@@ -178,7 +242,7 @@ def fetch_weather(lat: float, lon: float, today_iso: str):
         f"?latitude={lat}&longitude={lon}&hourly=temperature_2m,weathercode,windspeed_10m"
         f"&timezone=Europe%2FVienna&start_date={today_iso}&end_date={today_iso}"
     )
-    req = urllib.request.Request(url, headers={"User-Agent": "vienna-winter-dashboard/5.7"})
+    req = urllib.request.Request(url, headers={"User-Agent": "vienna-winter-dashboard/5.15"})
     with urllib.request.urlopen(req, timeout=15) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     hourly = data["hourly"]
@@ -206,20 +270,32 @@ def fetch_weather(lat: float, lon: float, today_iso: str):
 def parse_snow_dl(page: str) -> dict:
     res = {}
     text = html_to_text(page)
-    m = re.search(r"(?:Bergstation|Berg|Mountain|Gipfel|Schneehöhe\s*Berg)[^0-9]{0,60}?(\d{1,3})\s*cm", text, re.IGNORECASE)
+    # skiresort.at style: "50 cm Berg (1039 m)" / "40 cm Tal (865 m)"
+    m = re.search(r"(\d{1,3})\s*cm\s*Berg\s*\(", text, re.IGNORECASE)
     if m:
         res["snowM"] = int(m.group(1))
-    m = re.search(r"(?:Talstation|Tal|Valley|Ort|Schneehöhe\s*Tal)[^0-9]{0,60}?(\d{1,3})\s*cm", text, re.IGNORECASE)
+    else:
+        m = re.search(r"(?:Bergstation|Berg|Mountain|Gipfel|Schneehöhe\s*Berg)[^0-9]{0,60}?(\d{1,3})\s*cm", text, re.IGNORECASE)
+        if m:
+            res["snowM"] = int(m.group(1))
+
+    m = re.search(r"(\d{1,3})\s*cm\s*Tal\s*\(", text, re.IGNORECASE)
     if m:
         res["snowV"] = int(m.group(1))
-    m = re.search(r"(?:Geöffnete\s+Anlagen|Offene\s+Lifte|Lifte\s+geöffnet|Lifte\s+offen|Anlagen\s+offen|Anlagen|Lifte|Lifts)[^0-9]{0,50}?(\d{1,2})\s*(?:/|von|of)\s*(\d{1,2})", text, re.IGNORECASE)
+    else:
+        m = re.search(r"(?:Talstation|Tal|Valley|Ort|Schneehöhe\s*Tal)[^0-9]{0,60}?(\d{1,3})\s*cm", text, re.IGNORECASE)
+        if m:
+            res["snowV"] = int(m.group(1))
+
+    # skiresort.at style: "5 von 6 Lifte/Bahnen"
+    m = re.search(r"(\d{1,2})\s*(?:/|von|of)\s*(\d{1,2})\s*(?:Lifte/Bahnen|Lifte|Anlagen|Lifts|geöffnet|offen)", text, re.IGNORECASE)
     if m:
         res["open"], res["lifts"] = int(m.group(1)), int(m.group(2))
     else:
-        m2 = re.search(r"(\d{1,2})\s*(?:/|von|of)\s*(\d{1,2})\s*(?:Lifte|Anlagen|Lifts|geöffnet|offen)", text, re.IGNORECASE)
+        m2 = re.search(r"(?:Geöffnete\s+Anlagen|Offene\s+Lifte|Lifte\s+geöffnet|Lifte\s+offen|Anlagen\s+offen|Anlagen|Lifte|Lifts)[^0-9]{0,50}?(\d{1,2})\s*(?:/|von|of)\s*(\d{1,2})", text, re.IGNORECASE)
         if m2:
             res["open"], res["lifts"] = int(m2.group(1)), int(m2.group(2))
-    # Fallback: if no Berg/Tal labels matched, grab highest non-zero cm value (e.g. Stuhleck "65cm", "55cm")
+
     if "snowM" not in res:
         all_cm = [int(x) for x in re.findall(r"\b(\d{1,3})\s*cm\b", text, re.IGNORECASE)]
         all_cm = [x for x in all_cm if 5 <= x <= 400]
@@ -260,40 +336,35 @@ def parse_cineplexx_dom(html: str) -> list:
     return movies
 
 
-def update_diff_dl(r: dict, info: dict, now: datetime):
+def update_diff_dl(r: dict, info: dict, now: datetime, src_label: str = "", pub_date: str = ""):
     tag = f"({now.day:02d}.{now.month:02d}) "
-    parts_ru, parts_en = [], []
-    is_pos = False
-    is_neg = False
+    meta_note = ""
+    if src_label and pub_date:
+        meta_note = f" [{src_label}, {pub_date}]"
+    elif src_label:
+        meta_note = f" [{src_label}]"
 
+    parts_ru, parts_en = [], []
     old_o, old_m, old_v = r.get("open", 0), r.get("snowM", 0), r.get("snowV", 0)
     if "open" in info and info["open"] != old_o:
         d = info["open"] - old_o
         parts_ru.append(f"лифты: {old_o} → {info['open']} ({d:+d})")
         parts_en.append(f"lifts: {old_o} → {info['open']} ({d:+d})")
-        if d > 0: is_pos = True
-        else: is_neg = True
     if "snowM" in info and info["snowM"] != old_m:
         d = info["snowM"] - old_m
         parts_ru.append(f"снег гора: {old_m} → {info['snowM']} см ({d:+d})")
         parts_en.append(f"snow mtn: {old_m} → {info['snowM']} cm ({d:+d})")
-        if d > 0: is_pos = True
-        else: is_neg = True
     if "snowV" in info and info["snowV"] != old_v:
         d = info["snowV"] - old_v
         parts_ru.append(f"долина: {old_v} → {info['snowV']} см ({d:+d})")
         parts_en.append(f"valley: {old_v} → {info['snowV']} cm ({d:+d})")
-        if d > 0: is_pos = True
-        else: is_neg = True
 
     if parts_ru:
         d_open  = info.get("open", old_o)  - old_o
         d_snowM = info.get("snowM", old_m) - old_m
         d_snowV = info.get("snowV", old_v) - old_v
-
         score = d_open * 3 + d_snowM * 2 + d_snowV * 1
 
-        # Если курорт полностью закрылся (0 лифтов) — всегда bad
         if info.get("open", old_o) == 0:
             r["chg"] = "bad"
         elif score > 0:
@@ -304,8 +375,8 @@ def update_diff_dl(r: dict, info: dict, now: datetime):
             r["chg"] = "warn"
 
         r["chgText"] = {
-            "ru": tag + "Со вчера: " + ", ".join(parts_ru),
-            "en": tag + "Since yesterday: " + ", ".join(parts_en),
+            "ru": tag + "Со вчера: " + ", ".join(parts_ru) + meta_note,
+            "en": tag + "Since yesterday: " + ", ".join(parts_en) + meta_note,
         }
 
 
@@ -317,12 +388,12 @@ def main():
     ru_date = f"{RU_WEEKDAYS[now.weekday()]}, {now.day} {RU_MONTHS[now.month]} {now.year}, {time_str}"
     en_date = f"{now.strftime('%A, %B')} {now.day}, {now.year}, {time_str}"
 
-    print(f"Updater v5.13 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
+    print(f"Updater v5.15 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
 
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    data["meta"]["version"] = "v5.13"
+    data["meta"]["version"] = "v5.15"
     data["meta"]["updatedIso"] = f"{today_iso} {time_str}"
     data["meta"]["updatedAt"] = {"ru": ru_date, "en": en_date}
 
@@ -343,61 +414,60 @@ def main():
             print(f"[PW WARN] {e}")
 
     cache = {}
-    def get_page(url, pw_first=False, wait_ms=1500):
-        if url not in cache:
-            cache[url] = fetch_html_smart(url, pw_browser=pw_browser, use_pw_first=pw_first, wait_ms=wait_ms, wait_networkidle=pw_first)
-            time.sleep(0.2)
-        return cache[url]
-
-    def find_widget_urls(page_html: str) -> list:
-        """Find embedded iframe/script/link URLs for snow reports and ski widgets."""
-        if not HAS_BS4:
-            return []
-        soup = BeautifulSoup(page_html, "html.parser")
-        kws = ("intermaps", "feratel", "schnee", "snow", "lift", "bergfex", "skiresort", "panomax", "wetter", "widget")
-        found = []
-        for tag in soup.find_all(["iframe", "script", "a"]):
-            u = tag.get("src") or tag.get("href") or ""
-            if not u or u.startswith("#") or u.startswith("javascript:"):
-                continue
-            ul = u.lower()
-            if any(k in ul for k in kws) and u not in found:
-                found.append(u[:140])
-            if len(found) >= 3:
-                break
-        return found
+    def get_page(url, pw_first=False, wait_ms=1200):
+        key = (url, pw_first)
+        if key not in cache:
+            cache[key] = fetch_html_smart(url, pw_browser=pw_browser, use_pw_first=pw_first, wait_ms=wait_ms, wait_networkidle=pw_first)
+            time.sleep(0.15)
+        return cache[key]
 
     try:
         for r in data.get("dl", []):
             rid = r["id"]
-            off_url = OFFICIAL_URLS_DL.get(rid)
-            if not off_url: continue
-            try:
-                page_html = get_page(off_url, pw_first=False, wait_ms=1200)
-                info = parse_snow_dl(page_html)
-                src_tag = "DL OK"
-                if not info and rid in BERGFEX_FALLBACK_DL:
-                    try:
-                        bf_html = get_page(BERGFEX_FALLBACK_DL[rid], pw_first=False, wait_ms=1200)
-                        info = parse_snow_dl(bf_html)
-                        if info:
-                            src_tag = "DL OK (bergfex)"
-                    except Exception:
-                        pass
-                if info:
-                    update_diff_dl(r, info, now)
-                    for k in ("snowM", "snowV", "open", "lifts"):
-                        if k in info: r[k] = info[k]
-                    if "open" in info: r["status"] = "open" if info["open"] > 0 else "closed"
-                    print(f"[{src_tag}] {rid}: {info}")
-                else:
-                    txt = html_to_text(page_html)
-                    cms = re.findall(r"\b\d{1,3}\s*cm\b", txt, re.IGNORECASE)[:5]
-                    fracs = re.findall(r"\b\d{1,2}\s*(?:/|von|of)\s*\d{1,2}\b", txt)[:5]
-                    widgets = find_widget_urls(page_html)
-                    print(f"[DL MISS] {rid} len={len(page_html)} cms={cms} fracs={fracs} widgets={widgets}")
-            except Exception as e:
-                print(f"[DL ERR] {rid}: {e}")
+            candidates = []  # list of (priority, date_obj, date_str, src_name, info)
+
+            sources = [
+                (1, "official", OFFICIAL_URLS_DL.get(rid), False, 1200),
+                (2, "bergfex", BERGFEX_FALLBACK_DL.get(rid), True, 2000),
+                (3, "skiresort.at", SKIRESORT_URLS_DL.get(rid), False, 1500),
+            ]
+
+            for prio, src_name, url, pw_first, wait_ms in sources:
+                if not url:
+                    continue
+                try:
+                    page_html = get_page(url, pw_first=pw_first, wait_ms=wait_ms)
+                    info = parse_snow_dl(page_html)
+                    if info:
+                        txt = html_to_text(page_html)
+                        d_obj, d_str = extract_update_date(txt, now)
+                        candidates.append((prio, d_obj, d_str, src_name, info))
+                except Exception as e:
+                    print(f"[DL SRC ERR] {rid} ({src_name}): {e}")
+
+            if candidates:
+                # Pick the candidate with the newest publication date;
+                # tie-breaker: completeness (has lifts+snow) then source priority (official > bergfex > skiresort.at)
+                def sort_key(item):
+                    prio, d_obj, d_str, src_name, info = item
+                    has_date = 1 if d_obj is not None else 0
+                    date_ord = d_obj.toordinal() if d_obj is not None else 0
+                    completeness = len(info)
+                    return (has_date, date_ord, completeness, -prio)
+
+                best_prio, best_d_obj, best_d_str, best_src, best_info = max(candidates, key=sort_key)
+                date_label = best_d_str if best_d_str else f"{now.day:02d}.{now.month:02d}.{now.year} (checked)"
+                update_diff_dl(r, best_info, now, src_label=best_src, pub_date=date_label)
+                for k in ("snowM", "snowV", "open", "lifts"):
+                    if k in best_info:
+                        r[k] = best_info[k]
+                if "open" in best_info:
+                    r["status"] = "open" if best_info["open"] > 0 else "closed"
+                r["snowSource"] = best_src
+                r["snowDate"] = date_label
+                print(f"[DL OK] {rid} via {best_src} ({date_label}): {best_info}")
+            else:
+                print(f"[DL MISS] {rid}: no data from official / bergfex / skiresort.at")
 
         for r in data.get("xc", []):
             off_url = OFFICIAL_URLS_XC.get(r["id"])
