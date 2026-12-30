@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.15).
+Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.16).
 - 3-source tiered fetching with freshest-date selection:
   1) Official resort site (urllib -> Playwright fallback)
   2) bergfex.at (Playwright fallback)
@@ -388,12 +388,12 @@ def main():
     ru_date = f"{RU_WEEKDAYS[now.weekday()]}, {now.day} {RU_MONTHS[now.month]} {now.year}, {time_str}"
     en_date = f"{now.strftime('%A, %B')} {now.day}, {now.year}, {time_str}"
 
-    print(f"Updater v5.15 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
+    print(f"Updater v5.16 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
 
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    data["meta"]["version"] = "v5.15"
+    data["meta"]["version"] = "v5.16"
     data["meta"]["updatedIso"] = f"{today_iso} {time_str}"
     data["meta"]["updatedAt"] = {"ru": ru_date, "en": en_date}
 
@@ -426,13 +426,12 @@ def main():
             rid = r["id"]
             candidates = []  # list of (priority, date_obj, date_str, src_name, info)
 
-            sources = [
+            # Step 1 & 2: fast urllib-first checks (official + skiresort.at)
+            fast_sources = [
                 (1, "official", OFFICIAL_URLS_DL.get(rid), False, 1200),
-                (2, "bergfex", BERGFEX_FALLBACK_DL.get(rid), True, 2000),
-                (3, "skiresort.at", SKIRESORT_URLS_DL.get(rid), False, 1500),
+                (2, "skiresort.at", SKIRESORT_URLS_DL.get(rid), False, 1200),
             ]
-
-            for prio, src_name, url, pw_first, wait_ms in sources:
+            for prio, src_name, url, pw_first, wait_ms in fast_sources:
                 if not url:
                     continue
                 try:
@@ -444,6 +443,18 @@ def main():
                         candidates.append((prio, d_obj, d_str, src_name, info))
                 except Exception as e:
                     print(f"[DL SRC ERR] {rid} ({src_name}): {e}")
+
+            # Step 3: slow Playwright bergfex fallback ONLY if neither fast source returned data
+            if not candidates and rid in BERGFEX_FALLBACK_DL:
+                try:
+                    bf_html = get_page(BERGFEX_FALLBACK_DL[rid], pw_first=True, wait_ms=2000)
+                    info = parse_snow_dl(bf_html)
+                    if info:
+                        txt = html_to_text(bf_html)
+                        d_obj, d_str = extract_update_date(txt, now)
+                        candidates.append((3, d_obj, d_str, "bergfex", info))
+                except Exception as e:
+                    print(f"[DL SRC ERR] {rid} (bergfex): {e}")
 
             if candidates:
                 # Pick the candidate with the newest publication date;
