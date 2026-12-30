@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.10).
+Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.11).
 - No bergfex.com (fast ~35-60s runtime, no Cloudflare 403 / 429).
 - Compares yesterday's snow/lifts against today's fresh values and writes an
   explicit green/red diff line into chgText & chg ("ok"/"bad").
@@ -291,12 +291,12 @@ def main():
     ru_date = f"{RU_WEEKDAYS[now.weekday()]}, {now.day} {RU_MONTHS[now.month]} {now.year}, {time_str}"
     en_date = f"{now.strftime('%A, %B')} {now.day}, {now.year}, {time_str}"
 
-    print(f"Updater v5.10 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
+    print(f"Updater v5.11 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
 
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    data["meta"]["version"] = "v5.10"
+    data["meta"]["version"] = "v5.11"
     data["meta"]["updatedIso"] = f"{today_iso} {time_str}"
     data["meta"]["updatedAt"] = {"ru": ru_date, "en": en_date}
 
@@ -317,11 +317,29 @@ def main():
             print(f"[PW WARN] {e}")
 
     cache = {}
-    def get_page(url):
+    def get_page(url, pw_first=False, wait_ms=1500):
         if url not in cache:
-            cache[url] = fetch_html_smart(url, pw_browser=pw_browser, use_pw_first=False, wait_ms=1200)
+            cache[url] = fetch_html_smart(url, pw_browser=pw_browser, use_pw_first=pw_first, wait_ms=wait_ms, wait_networkidle=pw_first)
             time.sleep(0.2)
         return cache[url]
+
+    def find_widget_urls(page_html: str) -> list:
+        """Find embedded iframe/script/link URLs for snow reports and ski widgets."""
+        if not HAS_BS4:
+            return []
+        soup = BeautifulSoup(page_html, "html.parser")
+        kws = ("intermaps", "feratel", "schnee", "snow", "lift", "bergfex", "skiresort", "panomax", "wetter", "widget")
+        found = []
+        for tag in soup.find_all(["iframe", "script", "a"]):
+            u = tag.get("src") or tag.get("href") or ""
+            if not u or u.startswith("#") or u.startswith("javascript:"):
+                continue
+            ul = u.lower()
+            if any(k in ul for k in kws) and u not in found:
+                found.append(u[:140])
+            if len(found) >= 3:
+                break
+        return found
 
     try:
         for r in data.get("dl", []):
@@ -329,7 +347,7 @@ def main():
             off_url = OFFICIAL_URLS_DL.get(rid)
             if not off_url: continue
             try:
-                page_html = get_page(off_url)
+                page_html = get_page(off_url, pw_first=True, wait_ms=2000)
                 info = parse_snow_dl(page_html)
                 if info:
                     update_diff_dl(r, info, now)
@@ -341,7 +359,8 @@ def main():
                     txt = html_to_text(page_html)
                     cms = re.findall(r"\b\d{1,3}\s*cm\b", txt, re.IGNORECASE)[:5]
                     fracs = re.findall(r"\b\d{1,2}\s*(?:/|von|of)\s*\d{1,2}\b", txt)[:5]
-                    print(f"[DL MISS] {rid} len={len(page_html)} cms={cms} fracs={fracs}")
+                    widgets = find_widget_urls(page_html)
+                    print(f"[DL MISS] {rid} len={len(page_html)} cms={cms} fracs={fracs} widgets={widgets}")
             except Exception as e:
                 print(f"[DL ERR] {rid}: {e}")
 
