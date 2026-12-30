@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.11).
+Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.12).
 - No bergfex.com (fast ~35-60s runtime, no Cloudflare 403 / 429).
 - Compares yesterday's snow/lifts against today's fresh values and writes an
   explicit green/red diff line into chgText & chg ("ok"/"bad").
@@ -31,17 +31,17 @@ TZ = ZoneInfo("Europe/Vienna")
 
 OFFICIAL_URLS_DL = {
     "corona": "https://www.wexlarena.at/de/service-infos/service/wetterwebcam",
-    "moenich": "https://www.erlebnisalm.com/wetter-webcam",
-    "stuhleck": "https://www.stuhleck.at/de/skigebiet/schneebericht",
+    "moenich": "https://www.erlebnisalm.com/liftstatus-schneehoehen",
+    "stuhleck": "https://www.stuhleck.at/de/skiregion/aktuell/pisten-and-schneebericht",
     "annaberg": "https://www.annaberg.info/schneebericht",
     "puchberg": "https://www.schneebergsesselbahn.at/",
     "brunnalm": "https://www.brunnalm-hoheveitsch.at/",
-    "hauereck": "https://www.hauereck.com/",
+    "hauereck": "https://content.bergfex.at/schneebericht/170/",
     "niederalpl": "https://www.niederalpl.at/",
     "gemeindealpe": "https://www.gemeindealpe.at/wetter-webcams",
-    "buergeralpe": "https://www.buergeralpe.at/winter/",
+    "buergeralpe": "https://www.buergeralpe.at/winter/schneebericht/",
     "lackenhof": "https://www.oetscher.at/wetter-webcams",
-    "hochkar": "https://www.hochkar.com/wetter-webcams",
+    "hochkar": "https://www.hochkar.com/liftstatus",
 }
 
 OFFICIAL_URLS_XC = {
@@ -291,12 +291,12 @@ def main():
     ru_date = f"{RU_WEEKDAYS[now.weekday()]}, {now.day} {RU_MONTHS[now.month]} {now.year}, {time_str}"
     en_date = f"{now.strftime('%A, %B')} {now.day}, {now.year}, {time_str}"
 
-    print(f"Updater v5.11 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
+    print(f"Updater v5.12 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
 
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    data["meta"]["version"] = "v5.11"
+    data["meta"]["version"] = "v5.12"
     data["meta"]["updatedIso"] = f"{today_iso} {time_str}"
     data["meta"]["updatedAt"] = {"ru": ru_date, "en": en_date}
 
@@ -347,7 +347,7 @@ def main():
             off_url = OFFICIAL_URLS_DL.get(rid)
             if not off_url: continue
             try:
-                page_html = get_page(off_url, pw_first=True, wait_ms=2000)
+                page_html = get_page(off_url, pw_first=False, wait_ms=1500)
                 info = parse_snow_dl(page_html)
                 if info:
                     update_diff_dl(r, info, now)
