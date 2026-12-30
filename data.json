@@ -1,11 +1,11 @@
 {
   "meta": {
-    "version": "v5.12",
+    "version": "v5.13",
     "updatedAt": {
-      "ru": "среда, 30 декабря 2026, 01:57 CET",
-      "en": "Wednesday, December 30, 2026, 01:57 CET"
+      "ru": "среда, 30 декабря 2026, 02:06 CET",
+      "en": "Wednesday, December 30, 2026, 02:06 CET"
     },
-    "updatedIso": "2026-12-30 01:57 CET"
+    "updatedIso": "2026-12-30 02:06 CET"
   },
   "dl": [
     {
@@ -168,14 +168,14 @@
       "altMax": 1782,
       "open": 6,
       "lifts": 11,
-      "snowM": 70,
-      "snowV": 40,
+      "snowM": 95,
+      "snowV": 15,
       "adult": 67,
       "child": 33.5,
       "small": 0,
       "walkup": 167.5,
       "status": "open",
-      "chg": "",
+      "chg": "ok",
       "wx": {
         "ru": "☁️ -1…3°C · пасмурно, ~7 км/ч",
         "en": "☁️ -1…3°C · cloudy, ~7 km/h"
@@ -213,8 +213,8 @@
         ]
       ],
       "chgText": {
-        "ru": "(29.12) Без изменений со вчера",
-        "en": "(29.12) No changes since yesterday"
+        "ru": "(30.12) Со вчера: снег гора: 70 → 95 см (+25), долина: 40 → 15 см (-25)",
+        "en": "(30.12) Since yesterday: snow mtn: 70 → 95 cm (+25), valley: 40 → 15 cm (-25)"
       },
       "baseNote": {
         "ru": "Дневной 2026/27: €67 взр., €33,50 реб.; до 6 лет бесплатно.",
