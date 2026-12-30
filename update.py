@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.16).
+Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.18).
 - 3-source tiered fetching with freshest-date selection:
   1) Official resort site (urllib -> Playwright fallback)
   2) bergfex.at (Playwright fallback)
@@ -339,10 +339,6 @@ def parse_cineplexx_dom(html: str) -> list:
 def update_diff_dl(r: dict, info: dict, now: datetime, src_label: str = "", pub_date: str = ""):
     tag = f"({now.day:02d}.{now.month:02d}) "
     meta_note = ""
-    if src_label and pub_date:
-        meta_note = f" [{src_label}, {pub_date}]"
-    elif src_label:
-        meta_note = f" [{src_label}]"
 
     parts_ru, parts_en = [], []
     old_o, old_m, old_v = r.get("open", 0), r.get("snowM", 0), r.get("snowV", 0)
@@ -388,12 +384,12 @@ def main():
     ru_date = f"{RU_WEEKDAYS[now.weekday()]}, {now.day} {RU_MONTHS[now.month]} {now.year}, {time_str}"
     en_date = f"{now.strftime('%A, %B')} {now.day}, {now.year}, {time_str}"
 
-    print(f"Updater v5.16 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
+    print(f"Updater v5.18 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
 
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    data["meta"]["version"] = "v5.16"
+    data["meta"]["version"] = "v5.18"
     data["meta"]["updatedIso"] = f"{today_iso} {time_str}"
     data["meta"]["updatedAt"] = {"ru": ru_date, "en": en_date}
 
