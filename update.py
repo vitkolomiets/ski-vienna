@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.25).
+Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.27).
 - 3-source tiered fetching with freshest-date selection:
   1) Official resort site (urllib -> Playwright fallback)
   2) bergfex.at (Playwright fallback)
@@ -363,10 +363,16 @@ def update_diff_dl(r: dict, info: dict, now: datetime, src_label: str = "", pub_
 
         if info.get("open", old_o) == 0:
             r["chg"] = "bad"
-        elif score > 0:
-            r["chg"] = "ok"
-        elif score < 0:
+        elif d_open < 0 or d_snowM < 0:
+            # Red if either lifts or mountain snow decreased
             r["chg"] = "bad"
+        elif d_open > 0 or d_snowM > 0:
+            # Green if either lifts or mountain snow increased (even if valley snow dropped)
+            r["chg"] = "ok"
+        elif d_snowV < 0:
+            r["chg"] = "warn"
+        elif d_snowV > 0:
+            r["chg"] = "ok"
         else:
             r["chg"] = "warn"
 
@@ -394,12 +400,12 @@ def main():
     ru_date = f"{RU_WEEKDAYS[now.weekday()]}, {now.day} {RU_MONTHS[now.month]} {now.year}, {time_str}"
     en_date = f"{now.strftime('%A, %B')} {now.day}, {now.year}, {time_str}"
 
-    print(f"Updater v5.25 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
+    print(f"Updater v5.27 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
 
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    data["meta"]["version"] = "v5.25"
+    data["meta"]["version"] = "v5.27"
     data["meta"]["updatedIso"] = f"{today_iso} {time_str}"
     data["meta"]["updatedAt"] = {"ru": ru_date, "en": en_date}
 
