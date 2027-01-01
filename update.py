@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.27).
+Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.30).
 - 3-source tiered fetching with freshest-date selection:
   1) Official resort site (urllib -> Playwright fallback)
   2) bergfex.at (Playwright fallback)
@@ -47,6 +47,7 @@ OFFICIAL_URLS_DL = {
     "buergeralpe": "https://content.bergfex.at/lifte/28/",
     "lackenhof": "https://www.oetscher.at/wetter-webcams",
     "hochkar": "https://www.hochkar.com/liftstatus",
+    "kirchbach": "https://www.schidorfkirchbach.at/",
 }
 
 BERGFEX_FALLBACK_DL = {
@@ -63,6 +64,7 @@ BERGFEX_FALLBACK_DL = {
     "buergeralpe": "https://www.bergfex.at/mariazell-buergeralpe/schneebericht/",
     "lackenhof": "https://www.bergfex.at/oetscher-lackenhof/schneebericht/",
     "hochkar": "https://www.bergfex.at/hochkar/schneebericht/",
+    "kirchbach": "https://www.bergfex.at/kirchbach/",
 }
 
 SKIRESORT_URLS_DL = {
@@ -79,6 +81,7 @@ SKIRESORT_URLS_DL = {
     "buergeralpe": "https://www.skiresort.at/skigebiet/buergeralpe-mariazell/schneebericht/",
     "lackenhof": "https://www.skiresort.at/skigebiet/oetscher-lackenhof-gaming/schneebericht/",
     "hochkar": "https://www.skiresort.at/skigebiet/hochkar-goestling/schneebericht/",
+    "kirchbach": "https://www.skiresort.at/skigebiet/kirchbach/",
 }
 
 OFFICIAL_URLS_XC = {
@@ -363,12 +366,12 @@ def update_diff_dl(r: dict, info: dict, now: datetime, src_label: str = "", pub_
 
         if info.get("open", old_o) == 0:
             r["chg"] = "bad"
-        elif d_open < 0 or d_snowM < 0:
-            # Red if either lifts or mountain snow decreased
-            r["chg"] = "bad"
         elif d_open > 0 or d_snowM > 0:
-            # Green if either lifts or mountain snow increased (even if valley snow dropped)
+            # Always keep green if there was any positive change for lifts or mountain snow
             r["chg"] = "ok"
+        elif d_open < 0 or d_snowM < 0:
+            # Red if lifts or mountain snow decreased (with no positive change)
+            r["chg"] = "bad"
         elif d_snowV < 0:
             r["chg"] = "warn"
         elif d_snowV > 0:
@@ -400,12 +403,12 @@ def main():
     ru_date = f"{RU_WEEKDAYS[now.weekday()]}, {now.day} {RU_MONTHS[now.month]} {now.year}, {time_str}"
     en_date = f"{now.strftime('%A, %B')} {now.day}, {now.year}, {time_str}"
 
-    print(f"Updater v5.27 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
+    print(f"Updater v5.30 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
 
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    data["meta"]["version"] = "v5.27"
+    data["meta"]["version"] = "v5.30"
     data["meta"]["updatedIso"] = f"{today_iso} {time_str}"
     data["meta"]["updatedAt"] = {"ru": ru_date, "en": en_date}
 
