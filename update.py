@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.30).
+Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.32).
 - 3-source tiered fetching with freshest-date selection:
   1) Official resort site (urllib -> Playwright fallback)
   2) bergfex.at (Playwright fallback)
@@ -47,7 +47,7 @@ OFFICIAL_URLS_DL = {
     "buergeralpe": "https://content.bergfex.at/lifte/28/",
     "lackenhof": "https://www.oetscher.at/wetter-webcams",
     "hochkar": "https://www.hochkar.com/liftstatus",
-    "kirchbach": "https://www.schidorfkirchbach.at/",
+    "kirchbach": "https://www.bergfex.at/kirchbach/schneebericht/",
 }
 
 BERGFEX_FALLBACK_DL = {
@@ -81,7 +81,7 @@ SKIRESORT_URLS_DL = {
     "buergeralpe": "https://www.skiresort.at/skigebiet/buergeralpe-mariazell/schneebericht/",
     "lackenhof": "https://www.skiresort.at/skigebiet/oetscher-lackenhof-gaming/schneebericht/",
     "hochkar": "https://www.skiresort.at/skigebiet/hochkar-goestling/schneebericht/",
-    "kirchbach": "https://www.skiresort.at/skigebiet/kirchbach/",
+    "kirchbach": "https://www.bergfex.at/kirchbach/",
 }
 
 OFFICIAL_URLS_XC = {
@@ -403,12 +403,12 @@ def main():
     ru_date = f"{RU_WEEKDAYS[now.weekday()]}, {now.day} {RU_MONTHS[now.month]} {now.year}, {time_str}"
     en_date = f"{now.strftime('%A, %B')} {now.day}, {now.year}, {time_str}"
 
-    print(f"Updater v5.30 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
+    print(f"Updater v5.32 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
 
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    data["meta"]["version"] = "v5.30"
+    data["meta"]["version"] = "v5.32"
     data["meta"]["updatedIso"] = f"{today_iso} {time_str}"
     data["meta"]["updatedAt"] = {"ru": ru_date, "en": en_date}
 
@@ -514,6 +514,13 @@ def main():
                     r["status"] = "open" if best_info["open"] > 0 else "closed"
                 r["snowSource"] = best_src
                 r["snowDate"] = date_label
+                # Rebuild note from live stats + baseNote + promo so text never stays stale
+                _base_ru = (r.get("baseNote") or {}).get("ru", "")
+                _base_en = (r.get("baseNote") or {}).get("en", "")
+                r["note"] = {
+                    "ru": f"{r.get('open',0)}/{r.get('lifts',0)} подъёмников, снег {r.get('snowM',0)}/{r.get('snowV',0)} см. {_base_ru}".strip(),
+                    "en": f"{r.get('open',0)}/{r.get('lifts',0)} lifts, snow {r.get('snowM',0)}/{r.get('snowV',0)} cm. {_base_en}".strip(),
+                }
                 print(f"[DL OK] {rid} via {best_src} ({date_label}): {best_info}")
             else:
                 print(f"[DL MISS] {rid}: no data from official / bergfex / skiresort.at")
