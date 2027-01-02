@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.33).
+Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.34).
 - 3-source tiered fetching with freshest-date selection:
   1) Official resort site (urllib -> Playwright fallback)
   2) bergfex.at (Playwright fallback)
@@ -349,7 +349,8 @@ def update_diff_dl(r: dict, info: dict, now: datetime, src_label: str = "", pub_
     meta_note = ""
 
     parts_ru, parts_en = [], []
-    old_o, old_m, old_v = r.get("open", 0), r.get("snowM", 0), r.get("snowV", 0)
+    base = r.get("prevDay") or r
+    old_o, old_m, old_v = base.get("open", r.get("open", 0)), base.get("snowM", r.get("snowM", 0)), base.get("snowV", r.get("snowV", 0))
     if "open" in info and info["open"] != old_o:
         d = info["open"] - old_o
         parts_ru.append(f"лифты: {old_o} → {info['open']} ({d:+d})")
@@ -406,14 +407,28 @@ def main():
     ru_date = f"{RU_WEEKDAYS[now.weekday()]}, {now.day} {RU_MONTHS[now.month]} {now.year}, {time_str}"
     en_date = f"{now.strftime('%A, %B')} {now.day}, {now.year}, {time_str}"
 
-    print(f"Updater v5.33 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
+    print(f"Updater v5.34 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
 
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    data["meta"]["version"] = "v5.33"
+    data["meta"]["version"] = "v5.34"
     data["meta"]["updatedIso"] = f"{today_iso} {time_str}"
     data["meta"]["updatedAt"] = {"ru": ru_date, "en": en_date}
+
+    # Snapshot previous-day baseline once per calendar day (first run of the day)
+    # so subsequent intraday runs (08:17, 12:17, 16:17, 18:17, 23:17) compare against yesterday,
+    # NOT against the previous intraday run.
+    if data["meta"].get("baselineDate") != today_iso:
+        for _r in data.get("dl", []):
+            _r["prevDay"] = {
+                "open": _r.get("open", 0),
+                "lifts": _r.get("lifts", 0),
+                "snowM": _r.get("snowM", 0),
+                "snowV": _r.get("snowV", 0),
+            }
+        data["meta"]["baselineDate"] = today_iso
+
 
     # Strip any legacy trailing " [source, date]" or " [date]" from existing chgText entries
     for _sec in ("dl", "xc"):
