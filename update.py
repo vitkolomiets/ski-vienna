@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.32).
+Fast & reliable daily updater for Vienna Winter & Cinema Dashboard (v5.33).
 - 3-source tiered fetching with freshest-date selection:
   1) Official resort site (urllib -> Playwright fallback)
   2) bergfex.at (Playwright fallback)
@@ -306,6 +306,11 @@ def parse_snow_dl(page: str) -> dict:
             res["snowM"] = max(all_cm)
             if len(all_cm) >= 2 and "snowV" not in res:
                 res["snowV"] = min(all_cm)
+    if "lifts" in res and "open" in res:
+        if res["open"] > res["lifts"]:
+            res["open"] = res["lifts"]
+        if res["open"] < 0:
+            res["open"] = 0
     return res
 
 
@@ -364,13 +369,11 @@ def update_diff_dl(r: dict, info: dict, now: datetime, src_label: str = "", pub_
         d_snowV = info.get("snowV", old_v) - old_v
         score = d_open * 3 + d_snowM * 2 + d_snowV * 1
 
-        if info.get("open", old_o) == 0:
-            r["chg"] = "bad"
-        elif d_open > 0 or d_snowM > 0:
-            # Always keep green if there was any positive change for lifts or mountain snow
+        if d_open > 0 or d_snowM > 0:
+            # Keep green if lifts or mountain snow increased vs previous day
             r["chg"] = "ok"
-        elif d_open < 0 or d_snowM < 0:
-            # Red if lifts or mountain snow decreased (with no positive change)
+        elif info.get("open", old_o) == 0 or d_open < 0 or d_snowM < 0:
+            # Red if closed or lifts / mountain snow decreased
             r["chg"] = "bad"
         elif d_snowV < 0:
             r["chg"] = "warn"
@@ -403,12 +406,12 @@ def main():
     ru_date = f"{RU_WEEKDAYS[now.weekday()]}, {now.day} {RU_MONTHS[now.month]} {now.year}, {time_str}"
     en_date = f"{now.strftime('%A, %B')} {now.day}, {now.year}, {time_str}"
 
-    print(f"Updater v5.32 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
+    print(f"Updater v5.33 | BS4={HAS_BS4} | Playwright={HAS_PLAYWRIGHT}")
 
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    data["meta"]["version"] = "v5.32"
+    data["meta"]["version"] = "v5.33"
     data["meta"]["updatedIso"] = f"{today_iso} {time_str}"
     data["meta"]["updatedAt"] = {"ru": ru_date, "en": en_date}
 
